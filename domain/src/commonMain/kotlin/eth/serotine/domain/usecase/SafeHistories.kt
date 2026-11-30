@@ -25,7 +25,14 @@ class ObserveSafeHistory(private val index: LogIndex, private val starts: Histor
         },
         decode = { log ->
             SafeEvents.decode(log.log.topics, log.log.data)?.let {
-                SafeChainEvent(it, log.blockNumber, log.transactionHash, log.logIndex, log.blockTimestamp)
+                SafeChainEvent(
+                    it,
+                    log.blockNumber,
+                    log.transactionHash,
+                    log.logIndex,
+                    log.blockTimestamp,
+                    log.blockHash,
+                )
             }
         },
     ).observe()
@@ -33,7 +40,7 @@ class ObserveSafeHistory(private val index: LogIndex, private val starts: Histor
 
 /**
  * A Safe's [event], in block [blockNumber], logged by transaction [transactionHash] at [logIndex]
- * in the block, which was produced at [blockTimestamp] (unix seconds; null when the engine did not say).
+ * in the block [blockHash], which was produced at [blockTimestamp] (unix seconds; null when the engine did not say).
  */
 data class SafeChainEvent(
     val event: SafeEvent,
@@ -41,4 +48,5 @@ data class SafeChainEvent(
     override val transactionHash: String,
     override val logIndex: Int,
     override val blockTimestamp: Long? = null,
+    override val blockHash: String? = null,
 ) : IndexedEvent

@@ -604,16 +604,33 @@ answered with an empty list.
     carry theirs), when the engine reports it from the walk that verified
     the block's header, dates the event (`IndexedLog.blockTimestamp`); the
     Activity dates and orders its rows by it. From an engine that does not
-    report it (none did as of Myotis 0.1.20) the event is dated by its block
-    alone, never by a time counted back from the head: a block's time is
-    verified or not shown. Reading a block's header for it instead is no
-    answer: `getBlockByNumber` serves one header window anchored at the
-    head (512 blocks) on Gnosis Chain and Sepolia, and a history reaches
-    further back. On Ethereum, from Myotis 0.1.21, and on Gnosis Chain, from
-    Myotis 0.1.25 (Myotis #934), it also serves a deeper block through the
-    engine's bundled checkpoint table (its rule D1), with a walk down from
-    the finalized block: a heavy read per block, not one for every event of
-    a history.
+    report it (none does as of Myotis 0.1.25; Myotis #940 asks for it),
+    the block's header is read instead (`EngineBlockTimes`): the verified
+    `getBlockByNumber` without transactions, as for the finalized block's
+    time, taken only when its `number` is the block and its `hash` the
+    log's block hash. `getBlockByNumber` serves one header window anchored
+    at the head (512 blocks) on Gnosis Chain and Sepolia; on Ethereum, from
+    Myotis 0.1.21, and on Gnosis Chain, from Myotis 0.1.25 (Myotis #934), it
+    also serves a deeper block through the engine's bundled checkpoint
+    table (its rule D1), with a walk down from the finalized block: a heavy
+    read per block. So each distinct block is read once ever and kept, per
+    network, in `block-times/block-times-<chain id>.json` (`BlockTimesFile`:
+    hash, time, and whether the block was finalized when read; a header of
+    the block's number is kept whichever hash was asked, since it is the
+    verified block at that number). Reads run one at a time, only while the
+    light client is synced and awake, and only while the heavy downloads
+    may run (off a metered connection unless the user allows it, as the
+    history's own walk): otherwise only kept times are given. Only the
+    blocks of rows the list shows are asked (a transfer of nothing, which
+    anyone can log in the account's name, costs no read), and the blocks of
+    sent rows no row dates. A block and hash whose read gave no time waits a
+    minute before it is read again, twice as long after each failure, up to
+    half an hour; asked without a hash, only a block finalized when read is
+    dated. A block whose header cannot
+    be verified is dated by its block alone, never by a time counted back
+    from the head: a block's time is verified or not shown. The same dates
+    an addr1 row the engine did not check, and its time is then written
+    into the kept list (`KeepAddressIndex.date`).
   - The engine takes an entry's `fromBlock` as saying nothing of it comes
     before that block, and answers a range reaching below it from there on.
     For an account not created here that is not so, so the adapter reads the

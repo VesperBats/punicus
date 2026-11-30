@@ -300,6 +300,7 @@ class SerotineWallet {
             broadcaster = node.broadcaster,
             receipts = node.receipts,
             blockTransactions = node.blockTransactions,
+            blockTimes = node.blockTimes,
             // iOS hands no payment link over yet (#255): several apps may claim `ethereum:`, the one
             // opened is undefined, and the engine's iOS reads have no verified block body.
             walletHandoff = NoWalletHandoff,

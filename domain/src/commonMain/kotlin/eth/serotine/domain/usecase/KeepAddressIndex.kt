@@ -5,6 +5,7 @@ import eth.serotine.domain.model.AddressIndexImporters
 import eth.serotine.domain.model.AddressIndexCoverage
 import eth.serotine.domain.model.AddressIndexEntry
 import eth.serotine.domain.model.AddressIndexRow
+import eth.serotine.domain.model.BlockRef
 import eth.serotine.domain.repository.AccountList
 import eth.serotine.domain.repository.AccountRepository
 import eth.serotine.domain.repository.AddressIndexArchive
@@ -84,10 +85,10 @@ class KeepAddressIndex(
         val contradicted = out.contradicted.fresh()
         val traceOnly = out.traceOnly.fresh()
         val waiting = recheck.fresh()
-        val kept = KeptAddressIndex(
+        fun kept(rows: List<AddressIndexRow>) = KeptAddressIndex(
             coverage = coverage,
             top = keptTop,
-            rows = final,
+            rows = rows,
             recheck = waiting,
             unverified = unverified,
             contradicted = contradicted,
@@ -98,10 +99,56 @@ class KeepAddressIndex(
             next = next?.cursor,
         )
         return changes.serialized(keys = false) {
-            val listed = (accounts.observeAccounts().first() as? AccountList.Loaded)?.accounts
-            if (listed?.any { it.id == account } != true) false else archive.write(account, kept)
+            if (!inWallet(account)) return@serialized false
+            // A row's time learned from its block's header since ([date]) stays with it.
+            val dated = archive.read(account)?.rows.orEmpty()
+                .mapNotNull { row -> row.blockTimestamp?.let { row.datedKey to it } }
+                .toMap()
+            archive.write(
+                account,
+                kept(final.map { row -> row.takeIf { it.blockTimestamp != null } ?: row.dated(dated[row.datedKey]) }),
+            )
         }
     }
+
+    /**
+     * Writes the verified [times] of their blocks into the rows kept of [account]'s history that have none (an engine
+     * that reported none with its rows), each only for its very block, by hash: a row stays dated after the next
+     * start. A row the engine dated keeps its time. Returns the blocks of [times] whose kept rows are all dated now,
+     * written or dated before; none when no list is kept under the pinned key, the account is no longer in the
+     * wallet, or the archive was not written. A block no kept row names is not among them: its row may be kept later.
+     */
+    suspend fun date(account: AccountId, times: Map<BlockRef, Long>): Set<BlockRef> {
+        if (times.isEmpty()) return emptySet()
+        return changes.serialized(keys = false) {
+            val kept = archive.read(account) ?: return@serialized emptySet()
+            if (kept.coverage.importer != pinned.of(account.network)) return@serialized emptySet()
+            var changed = false
+            val rows = kept.rows.map { row ->
+                if (row.blockTimestamp != null) return@map row
+                val time = times[row.datedKey] ?: return@map row
+                changed = true
+                row.copy(blockTimestamp = time)
+            }
+            val named = rows.mapTo(HashSet()) { it.datedKey }.filterTo(HashSet()) { it in times }
+            when {
+                !changed -> named
+                inWallet(account) && archive.write(account, kept.copy(rows = rows)) -> named
+                else -> emptySet()
+            }
+        }
+    }
+
+    /** Whether [account] is one of the wallet's: false too when the list of accounts cannot be read. */
+    private suspend fun inWallet(account: AccountId): Boolean =
+        (accounts.observeAccounts().first() as? AccountList.Loaded)?.accounts?.any { it.id == account } == true
+
+    /** This row's block, as a time learned for it is kept by: its number and its hash. */
+    private val AddressIndexRow.datedKey: BlockRef
+        get() = BlockRef(entry.block, blockHash)
+
+    /** This row with [time] as its block's, when there is one. */
+    private fun AddressIndexRow.dated(time: Long?): AddressIndexRow = time?.let { copy(blockTimestamp = it) } ?: this
 
     /**
      * Keeps nothing more of [account]'s history: on the checkpoint table's alarm, which withdraws the trust its rows

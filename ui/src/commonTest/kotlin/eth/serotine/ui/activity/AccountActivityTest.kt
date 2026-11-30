@@ -22,6 +22,7 @@ import eth.serotine.domain.model.DelayTransferPlan
 import eth.serotine.domain.model.SwapKind
 import eth.serotine.domain.model.TransferAsset
 import eth.serotine.domain.model.UInt256
+import eth.serotine.domain.repository.BlockTimes
 import eth.serotine.domain.repository.CowOrderEnd
 import eth.serotine.domain.repository.CowOrderRecord
 import eth.serotine.domain.repository.HistoryEntry
@@ -38,6 +39,7 @@ import eth.serotine.domain.repository.TokenSettings
 import eth.serotine.domain.repository.WaitingSwap
 import eth.serotine.domain.usecase.ObserveAccountCowOrders
 import eth.serotine.domain.usecase.ObserveAccountHistory
+import eth.serotine.domain.usecase.ObserveBlockTimes
 import eth.serotine.domain.usecase.ObserveAccounts
 import eth.serotine.domain.usecase.ObserveKnownTokens
 import eth.serotine.domain.usecase.ObserveSafeHistory
@@ -59,6 +61,7 @@ import eth.serotine.ui.components.GUARD_SET_WARNING
 import eth.serotine.ui.components.MODULE_DISABLED_WARNING
 import eth.serotine.ui.topicOf
 import kotlin.test.Test
+import kotlin.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -141,6 +144,7 @@ class AccountActivityTest {
     private fun TestScope.activity(
         address: Address = alice.address,
         hidden: Flow<Boolean> = flowOf(false),
+        blockTimes: BlockTimes? = null,
     ): StateFlow<ActivityUiState> =
         AccountActivity(
             ObserveAccountHistory(history),
@@ -152,6 +156,7 @@ class AccountActivityTest {
             ObserveAccountCowOrders(cowOrders),
             ObserveWaitingSwaps(waitingSwaps),
             ObserveOutbox(outbox),
+            observeBlockTimes = blockTimes?.let { ObserveBlockTimes(it, batch = Duration.ZERO) },
             now = { 600 },
             // A day is 100 seconds here: 600 is day 6, today.
             dates = ActivityDates(dayOf = { it / 100 }, dayName = { "day ${it / 100}" }, clock = { "clock $it" }),
@@ -1400,6 +1405,67 @@ class AccountActivityTest {
             (assertIs<ActivityUiState.Shown>(activity().value).simple() as ActivityUiState.Shown).rows[1].day,
             "simple mode names no block",
         )
+    }
+
+    /** Each block's verified header, as a test sets them: its hash and time, by number. */
+    private class FakeBlockTimes : BlockTimes {
+        val headers = mutableMapOf<Long, Pair<String, Long>>()
+        val asked = mutableListOf<Long>()
+
+        override suspend fun timeOf(network: Network, block: Long, blockHash: String?, mayRead: Boolean): Long? {
+            asked += block
+            val (hash, time) = headers[block] ?: return null
+            return time.takeIf { blockHash == null || blockHash == hash }
+        }
+    }
+
+    @Test
+    fun anEventTheEngineDidNotDateIsDatedByItsBlocksHeaderAndSoIsASentRowInThatBlock() = runTest {
+        // Sent at 400 by a peer's word; its block was produced at 380, as the header of the event's block says.
+        history.entries.value = listOf(HistoryEntry(native, SentOutcome.Included(9_410_000, succeeded = true)))
+        starts.starts.value = mapOf(alice.address to HistoryStart.Fixed(9_400_000))
+        index.coverage.value = LogCoverageReading.Read(
+            mapOf(LogWatchKey.Mention(alice.address) to LogCoverage(9_400_000, 9_400_000L..9_420_000L)),
+        )
+        index.logs = listOf(
+            tokenLog(usdc.address, 9_415_000, bob, alice.address, word("f4240"), "0x" + "e1".repeat(32))
+                .copy(blockTimestamp = 500),
+            tokenLog(usdc.address, 9_412_000, bob, alice.address, word("1e8480"), "0x" + "e2".repeat(32)),
+            tokenLog(usdc.address, 9_410_000, bob, alice.address, word("2dc6c0"), "0x" + "e3".repeat(32)),
+        )
+        val headers = FakeBlockTimes()
+        headers.headers[9_412_000] = "0x" + "bb".repeat(32) to 450
+        headers.headers[9_410_000] = "0x" + "bb".repeat(32) to 380
+
+        val rows = assertIs<ActivityUiState.Shown>(activity(blockTimes = headers).value).rows
+
+        assertEquals(
+            listOf("Received 1 USDC", "Received 2 USDC", "Sent 0.25 ETH", "Received 3 USDC"),
+            rows.map { it.title },
+        )
+        // The sent row says when a peer took it, and goes by its block's time.
+        assertEquals(listOf("at 500", "at 450", "at 400", "at 380"), rows.map { it.time }, "every row dated")
+        assertEquals(listOf("clock 500", "clock 450", "clock 380", "clock 380"), rows.map { it.clock })
+        assertTrue(rows.none { it.day == UNDATED_DAY }, "no row under the undated heading: ${rows.map { it.day }}")
+        assertEquals(listOf(9_412_000L, 9_410_000L), headers.asked, "the undated blocks alone, each once")
+    }
+
+    @Test
+    fun aHeaderOfAnotherBlockOfThatNumberDatesNothing() = runTest {
+        starts.starts.value = mapOf(alice.address to HistoryStart.Fixed(9_400_000))
+        index.coverage.value = LogCoverageReading.Read(
+            mapOf(LogWatchKey.Mention(alice.address) to LogCoverage(9_400_000, 9_400_000L..9_420_000L)),
+        )
+        index.logs = listOf(
+            tokenLog(usdc.address, 9_412_000, bob, alice.address, word("1e8480"), "0x" + "e2".repeat(32)),
+        )
+        val headers = FakeBlockTimes()
+        headers.headers[9_412_000] = "0x" + "cd".repeat(32) to 450
+
+        val row = assertIs<ActivityUiState.Shown>(activity(blockTimes = headers).value).rows.single()
+
+        assertEquals("Block 9,412,000", row.time)
+        assertEquals(UNDATED_DAY, row.day)
     }
 
     @Test
