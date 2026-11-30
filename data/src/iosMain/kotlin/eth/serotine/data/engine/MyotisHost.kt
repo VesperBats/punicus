@@ -213,7 +213,7 @@ class MyotisHost private constructor(
      */
     val blockTransactions: BlockTransactions = routed.blockTransactions
 
-    /** When past blocks were produced, from their verified headers, each read once and kept (per network). */
+    /** When past blocks were produced: none here, as this module reads no block by number ([BlockTimes.None]). */
     val blockTimes: BlockTimes = routed.blockTimes
 
     /** ENS names, resolved against beacon-finalized state. */
