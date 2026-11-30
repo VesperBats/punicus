@@ -170,6 +170,7 @@ class SerotineApplication : Application() {
             apiLog = debugLog,
             keptInputs = filesDir.resolve("kept-inputs.json").path,
             keptSafes = filesDir.resolve("kept-safes.json").path,
+            blockTimes = filesDir.resolve("block-times").path,
         ).also { host ->
             scope.launch { followNetworks(host) }
             // Values proven on demand in simple mode, at every head in Detailed view (docs/simple-ui.md).
@@ -477,6 +478,7 @@ class SerotineApplication : Application() {
             broadcaster = node.broadcaster,
             receipts = node.receipts,
             blockTransactions = node.blockTransactions,
+            blockTimes = node.blockTimes,
             walletHandoff = AndroidWalletHandoff(this) { foreground.current },
             names = node.names,
             signer = keyStore,

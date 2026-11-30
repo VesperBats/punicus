@@ -20,6 +20,7 @@ import eth.serotine.domain.repository.ApprovalReading
 import eth.serotine.domain.repository.BalanceReading
 import eth.serotine.domain.repository.BatchFinding
 import eth.serotine.domain.repository.BlockReading
+import eth.serotine.domain.repository.BlockTimes
 import eth.serotine.domain.repository.BlockTransactions
 import eth.serotine.domain.repository.Broadcast
 import eth.serotine.domain.repository.Broadcaster
@@ -310,6 +311,11 @@ class NetworkRoutedPorts(private val byNetwork: Map<Network, ChainPorts>) {
         override suspend fun logs(network: Network, query: LogQuery): LogsReading =
             of(network)?.logIndex?.logs(network, query) ?: LogsReading.Unavailable(ReadUnavailable.NO_ENGINE)
     }
+
+    val blockTimes: BlockTimes = object : BlockTimes {
+        override suspend fun timeOf(network: Network, block: Long, blockHash: String?): Long? =
+            of(network)?.blockTimes?.timeOf(network, block, blockHash)
+    }
 }
 
 /** The chain ports of one network's light client: what [NetworkRoutedPorts] routes a call to. */
@@ -337,4 +343,6 @@ class ChainPorts(
     val ensNfts: EnsNfts,
     val contractCodes: ContractCodes,
     val callTraces: CallTraces,
+    /** The verified times of past blocks, from their headers; none where the engine reads no header (iOS). */
+    val blockTimes: BlockTimes = BlockTimes.None,
 )

@@ -7,6 +7,7 @@ import eth.serotine.domain.model.AddressIndexEntry
 import eth.serotine.domain.model.AddressIndexRole
 import eth.serotine.domain.model.AddressIndexRow
 import eth.serotine.domain.model.AddressIndexVerdict
+import eth.serotine.domain.model.BlockRef
 import eth.serotine.domain.model.Network
 import eth.serotine.domain.repository.AddressIndexRefusal
 import eth.serotine.domain.repository.ReadUnavailable
@@ -70,6 +71,14 @@ class AddressIndexActivity(
         .distinctUntilChanged()
         .flatMapLatest { pinned -> if (pinned == null) flowOf(null) else pages(account, pinned, more) }
         .onStart { emit(null) }
+
+    /**
+     * Keeps the verified [times] of their blocks with the rows kept of [account]'s list that have none, so that they
+     * are dated at the next start without a header read: the blocks whose kept rows are all dated now
+     * ([KeepAddressIndex.date]); none where nothing is kept.
+     */
+    internal suspend fun keepTimes(account: AccountId, times: Map<BlockRef, Long>): Set<BlockRef> =
+        keep?.date(account, times).orEmpty()
 
     private fun pages(account: AccountId, pinned: Address, more: StateFlow<Int>): Flow<IndexPaging> = flow {
         var asked = more.value

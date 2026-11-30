@@ -3,6 +3,7 @@ package eth.serotine.ui.activity
 import eth.serotine.domain.model.AccountId
 import eth.serotine.domain.model.Address
 import eth.serotine.domain.model.AddressIndexEntry
+import eth.serotine.domain.model.BlockRef
 import eth.serotine.domain.model.CowOrder
 import eth.serotine.domain.model.Network
 import eth.serotine.domain.model.SafeEvent
@@ -26,6 +27,7 @@ import eth.serotine.domain.usecase.KnownToken
 import eth.serotine.domain.usecase.ObserveAccountCowOrders
 import eth.serotine.domain.usecase.ObserveAccountHistory
 import eth.serotine.domain.usecase.ObserveAccounts
+import eth.serotine.domain.usecase.ObserveBlockTimes
 import eth.serotine.domain.usecase.ObserveKnownTokens
 import eth.serotine.domain.usecase.ObserveOutbox
 import eth.serotine.domain.usecase.ObserveSafeHistory
@@ -48,6 +50,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
@@ -71,7 +74,9 @@ import kotlinx.coroutines.flow.stateIn
  * navigation; a queued one, its status. On the desktop and Android with its experimental setting on, the
  * verified rows of the addr1 index join them ([addressIndex]; owner ruling, 2026-11-21, #334),
  * page by page as the list nears its end, each once: a transaction the list holds already, sent
- * from here or in the log index, is that row alone.
+ * from here or in the log index, is that row alone. A row whose log or addr1 entry came without its block's time is
+ * dated by its block's verified header where one can be read ([observeBlockTimes]), and moves to its day once it is;
+ * a sent row or a CoW order's end in that block takes the same time.
  */
 class AccountActivity(
     private val observeAccountHistory: ObserveAccountHistory,
@@ -85,6 +90,11 @@ class AccountActivity(
     private val observeOutbox: ObserveOutbox,
     /** The addr1 index's verified rows, where the host offers its setting; null: none, the log index's alone. */
     private val addressIndex: AddressIndexActivity? = null,
+    /**
+     * The verified times of the blocks whose rows came without one, from their headers; null: such a row goes by its
+     * block alone.
+     */
+    private val observeBlockTimes: ObserveBlockTimes? = null,
     /** Now, in unix seconds: whether a queued transaction is past its hour, and waits for the user's answer. */
     private val now: () -> Long = ::epochSecondsNow,
     /** How the rows are grouped by day and timed: in the user's own time zone. */
@@ -141,20 +151,63 @@ class AccountActivity(
             ?.let { pages -> scope?.let { pages.stateIn(it, SharingStarted.Lazily, null) } ?: pages }
             ?: flowOf(null)
 
+        /**
+         * The blocks of the rows neither the log index nor the addr1 index dated, by number and hash: what their
+         * headers are read for ([observeBlockTimes]). Set as the sources change, before the list is drawn from them.
+         */
+        private val undated = MutableStateFlow<Set<BlockRef>>(emptySet())
+
+        /** Of [undated], the blocks of the addr1 index's rows: whose times are kept with its list. */
+        private val undatedFromIndex = MutableStateFlow<Set<BlockRef>>(emptySet())
+
+        /** The blocks whose times every row of the addr1 list kept names holds now: not written again. */
+        private val timesKept = HashSet<BlockRef>()
+
+        /** The times [undated]'s headers say, as they are learned, each addr1 row's kept with its list. */
+        private val headerTimes: Flow<Map<BlockRef, Long>> = observeBlockTimes
+            ?.invoke(account.network, undated)
+            ?.onEach(::keepIndexTimes)
+            ?: flowOf(emptyMap())
+
         val state: Flow<ActivityUiState> = combine(
             combine(
-                observeAccountHistory(account),
-                observeCowOrders(account),
-                observeWaitingSwaps(account),
-                hideAmounts,
-                queued,
-            ) { history, orders, waiting, hidden, queued -> SentHere(history, orders, waiting, hidden, queued) },
-            sources.parties,
-            sources.safeHistory,
-            sources.transfers,
-            combine(sources.tokens, index, ::Pair),
-        ) { sentHere, parties, safe, transfers, (tokens, index) ->
-            render(sentHere, parties, safe, transfers, tokens, index)
+                combine(
+                    observeAccountHistory(account),
+                    observeCowOrders(account),
+                    observeWaitingSwaps(account),
+                    hideAmounts,
+                    queued,
+                ) { history, orders, waiting, hidden, queued -> SentHere(history, orders, waiting, hidden, queued) },
+                sources.parties,
+                sources.safeHistory,
+                sources.transfers,
+                combine(sources.tokens, index, ::Pair),
+            ) { sentHere, parties, safe, transfers, (tokens, index) ->
+                Inputs(sentHere, parties, safe, transfers, tokens, index)
+            }.onEach(::noteUndated),
+            headerTimes,
+        ) { read, times ->
+            val dated = read.dated(times)
+            render(dated.sentHere, dated.parties, dated.safe, dated.transfers, dated.tokens, dated.index)
+        }
+
+        /** Sets [undated] from what [read] holds: each row with no time of its block, by its block. */
+        private fun noteUndated(read: Inputs) {
+            val fromIndex = read.index?.rows.orEmpty()
+                .filter { it.blockTimestamp == null }
+                .mapTo(HashSet()) { BlockRef(it.entry.block, it.blockHash) }
+            undatedFromIndex.value = fromIndex
+            undated.value = read.safe.undatedBlocks() + read.transfers.undatedBlocks() + fromIndex
+        }
+
+        /**
+         * Keeps the [times] learned of the addr1 rows' blocks with their kept list, so that they are dated at the next
+         * start without a header read; a block once its kept rows are all dated, written no more.
+         */
+        private suspend fun keepIndexTimes(times: Map<BlockRef, Long>) {
+            val index = addressIndex ?: return
+            val fresh = times.filterKeys { it in undatedFromIndex.value && it !in timesKept }
+            if (fresh.isNotEmpty()) timesKept += index.keepTimes(account, fresh)
         }
 
         private fun render(
@@ -186,11 +239,12 @@ class AccountActivity(
             val queued = sentHere.queued.map { rows.queuedRow(it, names, now()) }
             val safeEvents = (safe as? IndexedHistory.Read)?.events.orEmpty()
             val tokenEvents = (transfers as? IndexedHistory.Read)?.events.orEmpty()
-            // When each block was produced, as the engine reported it with any event in it: what a
-            // transaction seen in that block goes by, before when a peer took it.
+            // When each block was produced, as the engine reported it with any event or addr1 row in it, or as its
+            // verified header says: what a transaction seen in that block goes by, before when a peer took it.
             val allEvents: List<IndexedEvent> = safeEvents + tokenEvents
-            val blockTimes = allEvents.mapNotNull { event -> event.blockTimestamp?.let { event.blockNumber to it } }
-                .toMap()
+            val blockTimes = index?.rows.orEmpty()
+                .mapNotNull { row -> row.blockTimestamp?.let { row.entry.block to it } }
+                .toMap() + allEvents.mapNotNull { event -> event.blockTimestamp?.let { event.blockNumber to it } }
             // The CoW orders signed here among them: a live one waits for its end as a transaction
             // waits for its block, a filled or cancelled one goes by the block of its fill or its
             // cancellation, and one never filled by when it was signed (the block that proved it
@@ -258,7 +312,8 @@ class AccountActivity(
                     compareByDescending<Pair<ActivityRow, IndexedEvent>> { it.second.blockNumber }
                     .thenByDescending { it.second.logIndex },
                 )
-            // An event the engine dated goes by its time like a sent row; one it did not by its block.
+            // An event dated, by the engine or its block's header, goes by its time like a sent row; any other by its
+            // block.
             val dated = events.mapNotNull { (row, event) ->
                 event.blockTimestamp?.let {
                     Listed(row, event.blockNumber, pending = false, moment = it, event = true, anchored = true)
@@ -273,7 +328,8 @@ class AccountActivity(
                 tokens,
                 rows,
             )
-            // A row whose block's verified time the engine reported (Myotis 0.1.24 on) goes by it, as a dated event.
+            // A row whose block's verified time the engine reported (Myotis 0.1.24 on), or its header says, goes by
+            // it, as a dated event.
             val (datedFromIndex, undatedFromIndex) = byTime(index, fromIndex)
             val undated = (
                 events.filter { it.second.blockTimestamp == null }.map { (row, event) -> row to event.blockNumber } +
@@ -367,10 +423,10 @@ class AccountActivity(
         }
 
         /**
-         * [shown], rows of the addr1 index with their blocks, split by whether the engine reported their block's
-         * verified time (Myotis 0.1.24 on): those that have it, as rows dated by it, like a dated event (a verified
-         * entry's ghost too, while the tokens are read, so that it holds its row's place); and the others, the
-         * ghosts of entries still being checked among them, by their block alone.
+         * [shown], rows of the addr1 index with their blocks, split by whether their block's verified time is known
+         * (the engine's, Myotis 0.1.24 on, or its header's): those that have it, as rows dated by it, like a dated
+         * event (a verified entry's ghost too, while the tokens are read, so that it holds its row's place); and the
+         * others, the ghosts of entries still being checked among them, by their block alone.
          */
         private fun byTime(
             index: IndexPaging?,
@@ -450,6 +506,37 @@ class AccountActivity(
             } else {
                 "Step $done, the approval, failed in its block: nothing was swapped. Continue quotes it again."
             }
+        }
+    }
+
+    /** What the Activity of one account is drawn from, as last read. */
+    private class Inputs(
+        val sentHere: SentHere,
+        val parties: Parties,
+        val safe: IndexedHistory<SafeChainEvent>?,
+        val transfers: IndexedHistory<TokenTransferEvent>?,
+        val tokens: Map<Address, KnownToken>?,
+        val index: IndexPaging?,
+    ) {
+        /**
+         * These inputs with each event and addr1 row that came without its block's time dated by [times], its block's
+         * verified header's, for that very block (by number and hash): from then on it is said and placed as one the
+         * engine dated. A time the engine reported stands.
+         */
+        fun dated(times: Map<BlockRef, Long>): Inputs = if (times.isEmpty()) {
+            this
+        } else {
+            Inputs(
+                sentHere,
+                parties,
+                safe.datedBy(times),
+                transfers.datedBy(times),
+                tokens,
+                index?.copy(
+                    rows = index.rows.map { it.datedBy(times) },
+                    lastRows = index.lastRows.map { it.datedBy(times) },
+                ),
+            )
         }
     }
 

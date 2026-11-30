@@ -12,6 +12,7 @@ import eth.serotine.data.tokens.BuiltInTokens
 import eth.serotine.domain.model.Address
 import eth.serotine.domain.model.Network
 import eth.serotine.domain.repository.AddressKinds
+import eth.serotine.domain.repository.BlockTimes
 import eth.serotine.domain.repository.BlockTransactions
 import eth.serotine.domain.repository.Broadcaster
 import eth.serotine.domain.repository.CallTraces
@@ -211,6 +212,9 @@ class MyotisHost private constructor(
      * here; iOS does not offer Send from another wallet.
      */
     val blockTransactions: BlockTransactions = routed.blockTransactions
+
+    /** When past blocks were produced, from their verified headers, each read once and kept (per network). */
+    val blockTimes: BlockTimes = routed.blockTimes
 
     /** ENS names, resolved against beacon-finalized state. */
     val names: NameResolver = routed.names

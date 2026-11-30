@@ -238,19 +238,18 @@ private val mainActivity = main.copy(
                 amount = "+0.5 ETH",
                 headline = "Received ETH",
             ),
-            // Dated by its block alone: in simple mode, with no time.
+            // The engine reported no time with its log: dated by its block's verified header, read for it.
             ActivityRow(
                 key = "0x" + "c3".repeat(32) + ":0",
                 title = "Received 100 USDC",
                 detail = "From 0x5aAe…eAed",
                 about = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
-                time = "Block 23,590,120",
+                time = "Oct 24, 2026, 6:40 PM",
                 status = "On chain",
                 state = ActivityState.DONE,
                 opens = ActivityKey("0x" + "c3".repeat(32), 0),
-                simpleTime = null,
-                day = "Date not reported: in block order",
-                simpleDay = "Date not available",
+                day = "Saturday, October 24, 2026",
+                clock = "6:40 PM",
                 direction = ActivityDirection.IN,
                 amount = "+100 USDC",
                 headline = "Received USDC",

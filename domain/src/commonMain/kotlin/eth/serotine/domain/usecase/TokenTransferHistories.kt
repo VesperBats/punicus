@@ -34,7 +34,14 @@ class ObserveTokenTransfers(private val index: LogIndex, private val starts: His
                 TokenTransfers.decode(log.log.address, log.log.topics, log.log.data)
                     ?.takeIf { it.from == address || it.to == address }
                     ?.let {
-                        TokenTransferEvent(it, log.blockNumber, log.transactionHash, log.logIndex, log.blockTimestamp)
+                        TokenTransferEvent(
+                            it,
+                            log.blockNumber,
+                            log.transactionHash,
+                            log.logIndex,
+                            log.blockTimestamp,
+                            log.blockHash,
+                        )
                     }
             },
         ).observe()
@@ -43,7 +50,7 @@ class ObserveTokenTransfers(private val index: LogIndex, private val starts: His
 
 /**
  * A token's [transfer], in block [blockNumber], logged by transaction [transactionHash] at
- * [logIndex] in the block, which was produced at [blockTimestamp] (unix seconds; null when the
+ * [logIndex] in the block [blockHash], which was produced at [blockTimestamp] (unix seconds; null when the
  * engine did not say).
  */
 data class TokenTransferEvent(
@@ -52,4 +59,5 @@ data class TokenTransferEvent(
     override val transactionHash: String,
     override val logIndex: Int,
     override val blockTimestamp: Long? = null,
+    override val blockHash: String? = null,
 ) : IndexedEvent
