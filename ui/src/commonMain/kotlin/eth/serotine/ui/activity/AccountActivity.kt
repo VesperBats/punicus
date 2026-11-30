@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
 /**
  * What an account's Activity shows, its detail's Activity tab (docs/wallet-ux.md, screen 25;
@@ -152,20 +153,22 @@ class AccountActivity(
             ?: flowOf(null)
 
         /**
-         * The blocks of the rows neither the log index nor the addr1 index dated, by number and hash: what their
-         * headers are read for ([observeBlockTimes]). Set as the sources change, before the list is drawn from them.
+         * The blocks the list draws without a time, by number and hash: its rows' that neither the log index nor the
+         * addr1 index dated, and those of a sent transaction or a CoW order's end whose block no row dates. What
+         * their headers are read for ([observeBlockTimes]); set each time the list is drawn. Only rows the list shows:
+         * a transfer of nothing, which anyone can log in the account's name, costs no read.
          */
-        private val undated = MutableStateFlow<Set<BlockRef>>(emptySet())
+        private val wantedBlocks = MutableStateFlow<Set<BlockRef>>(emptySet())
 
-        /** Of [undated], the blocks of the addr1 index's rows: whose times are kept with its list. */
-        private val undatedFromIndex = MutableStateFlow<Set<BlockRef>>(emptySet())
+        /** The blocks of the addr1 index's rows ever in [wantedBlocks]: whose times are kept with its list. */
+        private val wantedFromIndex = MutableStateFlow<Set<BlockRef>>(emptySet())
 
         /** The blocks whose times every row of the addr1 list kept names holds now: not written again. */
         private val timesKept = HashSet<BlockRef>()
 
-        /** The times [undated]'s headers say, as they are learned, each addr1 row's kept with its list. */
+        /** The times [wantedBlocks]' headers say, as they are learned, each addr1 row's kept with its list. */
         private val headerTimes: Flow<Map<BlockRef, Long>> = observeBlockTimes
-            ?.invoke(account.network, undated)
+            ?.invoke(account.network, wantedBlocks)
             ?.onEach(::keepIndexTimes)
             ?: flowOf(emptyMap())
 
@@ -184,20 +187,31 @@ class AccountActivity(
                 combine(sources.tokens, index, ::Pair),
             ) { sentHere, parties, safe, transfers, (tokens, index) ->
                 Inputs(sentHere, parties, safe, transfers, tokens, index)
-            }.onEach(::noteUndated),
+            },
             headerTimes,
         ) { read, times ->
             val dated = read.dated(times)
             render(dated.sentHere, dated.parties, dated.safe, dated.transfers, dated.tokens, dated.index)
         }
 
-        /** Sets [undated] from what [read] holds: each row with no time of its block, by its block. */
-        private fun noteUndated(read: Inputs) {
-            val fromIndex = read.index?.rows.orEmpty()
-                .filter { it.blockTimestamp == null }
-                .mapTo(HashSet()) { BlockRef(it.entry.block, it.blockHash) }
-            undatedFromIndex.value = fromIndex
-            undated.value = read.safe.undatedBlocks() + read.transfers.undatedBlocks() + fromIndex
+        /**
+         * Sets [wantedBlocks]: the blocks of [events] and of the addr1 index's rows [fromIndex] (of [index]) that the
+         * list draws without a time, and [sent], those of sent transactions and CoW orders' ends no row dates.
+         */
+        private fun want(
+            index: IndexPaging?,
+            fromIndex: List<Pair<ActivityRow, Long>>,
+            events: List<IndexedEvent>,
+            sent: Set<BlockRef>,
+        ) {
+            val rows = index?.rows.orEmpty().associateBy { "index:${it.entry.block}:${it.entry.slot}" }
+            // A ghost names no verified block: none is read for it.
+            val indexBlocks = fromIndex.mapNotNullTo(HashSet()) { (row, _) ->
+                rows[row.key]?.takeIf { it.blockTimestamp == null }?.let { BlockRef(it.entry.block, it.blockHash) }
+            }
+            wantedFromIndex.update { it + indexBlocks }
+            wantedBlocks.value = events.filter { it.blockTimestamp == null }
+                .mapTo(HashSet()) { BlockRef(it.blockNumber, it.blockHash) } + indexBlocks + sent
         }
 
         /**
@@ -206,7 +220,7 @@ class AccountActivity(
          */
         private suspend fun keepIndexTimes(times: Map<BlockRef, Long>) {
             val index = addressIndex ?: return
-            val fresh = times.filterKeys { it in undatedFromIndex.value && it !in timesKept }
+            val fresh = times.filterKeys { it in wantedFromIndex.value && it !in timesKept }
             if (fresh.isNotEmpty()) timesKept += index.keepTimes(account, fresh)
         }
 
@@ -265,12 +279,19 @@ class AccountActivity(
                 val moment = blockTime ?: it.signedAt
                 Listed(rows.orderRow(it), block, pending = it.live, moment = moment, anchored = blockTime != null)
             }
+            // A sent row or a CoW order's end in a block no row dates: that block's header dates it, by the hash of a
+            // log or an addr1 row in it, listed or not.
+            val hashes = index?.rows.orEmpty().associate { it.entry.block to it.blockHash } +
+                allEvents.mapNotNull { event -> event.blockHash?.let { event.blockNumber to it } }
+            val sentBlocks = sent.mapNotNull { it.block }.filterNot { it in blockTimes }
+                .mapNotNullTo(HashSet()) { block -> hashes[block]?.let { BlockRef(block, it) } }
             // A transaction listed already, sent from here or as a CoW order's fill, is that row alone.
             val listedHere = entries.mapTo(HashSet()) { it.transfer.hash.lowercase() } +
                 orders.mapNotNull { (it.end as? CowOrderEnd.Filled)?.transactionHash?.lowercase() }
             if (transfers == null) {
                 val fromIndexHere = indexed(index, listedHere, parties, tokens, rows)
                 val (datedHere, undatedHere) = byTime(index, fromIndexHere)
+                want(index, undatedHere, emptyList(), sentBlocks)
                 return ActivityUiState.Shown(
                     merged(sent + datedHere, undatedHere).byDay(dates, now()),
                     COVERAGE,
@@ -331,6 +352,7 @@ class AccountActivity(
             // A row whose block's verified time the engine reported (Myotis 0.1.24 on), or its header says, goes by
             // it, as a dated event.
             val (datedFromIndex, undatedFromIndex) = byTime(index, fromIndex)
+            want(index, undatedFromIndex, events.map { it.second }, sentBlocks)
             val undated = (
                 events.filter { it.second.blockTimestamp == null }.map { (row, event) -> row to event.blockNumber } +
                     undatedFromIndex

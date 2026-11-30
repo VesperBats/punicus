@@ -61,6 +61,7 @@ import eth.serotine.ui.components.GUARD_SET_WARNING
 import eth.serotine.ui.components.MODULE_DISABLED_WARNING
 import eth.serotine.ui.topicOf
 import kotlin.test.Test
+import kotlin.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -155,7 +156,7 @@ class AccountActivityTest {
             ObserveAccountCowOrders(cowOrders),
             ObserveWaitingSwaps(waitingSwaps),
             ObserveOutbox(outbox),
-            observeBlockTimes = blockTimes?.let { ObserveBlockTimes(it) },
+            observeBlockTimes = blockTimes?.let { ObserveBlockTimes(it, batch = Duration.ZERO) },
             now = { 600 },
             // A day is 100 seconds here: 600 is day 6, today.
             dates = ActivityDates(dayOf = { it / 100 }, dayName = { "day ${it / 100}" }, clock = { "clock $it" }),
@@ -1411,7 +1412,7 @@ class AccountActivityTest {
         val headers = mutableMapOf<Long, Pair<String, Long>>()
         val asked = mutableListOf<Long>()
 
-        override suspend fun timeOf(network: Network, block: Long, blockHash: String?): Long? {
+        override suspend fun timeOf(network: Network, block: Long, blockHash: String?, mayRead: Boolean): Long? {
             asked += block
             val (hash, time) = headers[block] ?: return null
             return time.takeIf { blockHash == null || blockHash == hash }

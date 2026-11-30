@@ -1233,7 +1233,9 @@ Screens 22 to 24 are the swap screens (docs/swaps.md).
     reports with the log. From an engine that does not report it, the
     block's header is read for it (the engine's verified
     `getBlockByNumber`, once per block, kept across restarts; only while
-    the light client is synced and awake), the header taken only when its
+    the light client is synced and awake, and off a metered connection
+    unless the user allows the heavy downloads there; only for the rows the
+    list shows), the header taken only when its
     number and hash are the event's block's; until then, and for a block
     whose header cannot be verified (a pre-merge Gnosis block, for one), the
     event names its block alone ("Block 9,415,302") and goes among the

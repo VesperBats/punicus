@@ -101,6 +101,44 @@ class EngineBlockTimesTest {
     }
 
     @Test
+    fun aFreshHeaderOfABlockNotFinalDatesItOnlyByItsHash() = runTest {
+        chain.snapshot = running(finalized = 37_000_000)
+        chain.blocks[38_000_000] = header(38_000_000)
+        val times = times()
+
+        assertNull(times.timeOf(Network.GNOSIS, 38_000_000, null), "a reorganisation may still replace it")
+        assertEquals(1_763_000_000, times.timeOf(Network.GNOSIS, 38_000_000, hash), "kept, and its own")
+        assertEquals(1, reads.size)
+        assertNull(times.timeOf(Network.GNOSIS, 38_000_000, null), "backed off, not read again")
+        assertEquals(1, reads.size)
+    }
+
+    @Test
+    fun aRowOfAReplacedBlockBacksOffOnlyItselfAndTheBlockAtThatNumberIsDatedAtOnce() = runTest {
+        chain.blocks[38_000_000] = header(38_000_000, hash = sibling)
+        val times = times()
+
+        assertNull(times.timeOf(Network.GNOSIS, 38_000_000, hash), "the orphan a stale row names")
+        assertEquals(1_763_000_000, times.timeOf(Network.GNOSIS, 38_000_000, sibling), "the canonical block's")
+        assertEquals(1, reads.size, "dated by the header already read")
+        assertNull(times.timeOf(Network.GNOSIS, 38_000_000, hash))
+        assertEquals(1, reads.size, "the orphan backed off")
+    }
+
+    @Test
+    fun withoutLeaveToReadOnlyATimeKeptIsGiven() = runTest {
+        chain.blocks[38_000_000] = header(38_000_000)
+        chain.blocks[38_000_001] = header(38_000_001)
+        val times = times()
+        assertEquals(1_763_000_000, times.timeOf(Network.GNOSIS, 38_000_000, hash))
+
+        assertEquals(1_763_000_000, times.timeOf(Network.GNOSIS, 38_000_000, hash, mayRead = false))
+        assertNull(times.timeOf(Network.GNOSIS, 38_000_001, hash, mayRead = false))
+        assertEquals(listOf(38_000_000L), reads, "no header read for it")
+        assertEquals(1_763_000_000, times.timeOf(Network.GNOSIS, 38_000_001, hash), "not backed off for that")
+    }
+
+    @Test
     fun aFailedReadIsBackedOffLongerEachTime() = runTest {
         val times = times(kept = false)
         assertNull(times.timeOf(Network.GNOSIS, 38_000_000, hash))

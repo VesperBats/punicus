@@ -63,6 +63,7 @@ import eth.serotine.ui.indexRow
 import eth.serotine.ui.topicOf
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -138,7 +139,7 @@ class ActivityDetailViewModelTest {
             ObserveAmountsHidden(amountsHidden),
             ToggleAmountsHidden(amountsHidden),
             check,
-            blockTimes?.let { ObserveBlockTimes(it) },
+            blockTimes?.let { ObserveBlockTimes(it, batch = Duration.ZERO) },
         ) { "at $it" }
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
@@ -233,7 +234,7 @@ class ActivityDetailViewModelTest {
         val tx = "0x" + "e2".repeat(32)
         index.logs = listOf(tokenLog(usdc.address, bob, alice.address, word("f4240"), tx))
         val headers = object : BlockTimes {
-            override suspend fun timeOf(network: Network, block: Long, blockHash: String?): Long? =
+            override suspend fun timeOf(network: Network, block: Long, blockHash: String?, mayRead: Boolean): Long? =
                 1_795_600_000L.takeIf { block == 9_402_000L && blockHash == "0x" + "bb".repeat(32) }
         }
 

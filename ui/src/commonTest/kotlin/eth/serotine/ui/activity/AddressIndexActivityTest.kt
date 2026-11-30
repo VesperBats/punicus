@@ -76,6 +76,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlin.time.Duration.Companion.minutes
 import kotlin.test.Test
+import kotlin.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -125,7 +126,7 @@ class AddressIndexActivityTest {
                     keep = archive?.let { kept -> KeepAddressIndex(kept, accounts, WalletChanges(), it) },
                 )
             },
-            observeBlockTimes = blockTimes?.let { ObserveBlockTimes(it) },
+            observeBlockTimes = blockTimes?.let { ObserveBlockTimes(it, batch = Duration.ZERO) },
             now = { 600 },
         ) { "at $it" }
             .of(AccountId(network, alice.address), flowOf(false), more)
@@ -839,7 +840,7 @@ class AddressIndexActivityTest {
         val headers = object : BlockTimes {
             val asked = mutableListOf<Long>()
 
-            override suspend fun timeOf(network: Network, block: Long, blockHash: String?): Long? {
+            override suspend fun timeOf(network: Network, block: Long, blockHash: String?, mayRead: Boolean): Long? {
                 asked += block
                 return 450L.takeIf { block == 9_200_000L && blockHash == undated.blockHash }
             }

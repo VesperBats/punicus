@@ -615,10 +615,18 @@ answered with an empty list.
     table (its rule D1), with a walk down from the finalized block: a heavy
     read per block. So each distinct block is read once ever and kept, per
     network, in `block-times/block-times-<chain id>.json` (`BlockTimesFile`:
-    hash, time, and whether the block was finalized when read); reads run
-    one at a time, only while the light client is synced and awake, and a
-    block whose read failed waits a minute before it is read again, twice as
-    long after each failure, up to half an hour. A block whose header cannot
+    hash, time, and whether the block was finalized when read; a header of
+    the block's number is kept whichever hash was asked, since it is the
+    verified block at that number). Reads run one at a time, only while the
+    light client is synced and awake, and only while the heavy downloads
+    may run (off a metered connection unless the user allows it, as the
+    history's own walk): otherwise only kept times are given. Only the
+    blocks of rows the list shows are asked (a transfer of nothing, which
+    anyone can log in the account's name, costs no read), and the blocks of
+    sent rows no row dates. A block and hash whose read gave no time waits a
+    minute before it is read again, twice as long after each failure, up to
+    half an hour; asked without a hash, only a block finalized when read is
+    dated. A block whose header cannot
     be verified is dated by its block alone, never by a time counted back
     from the head: a block's time is verified or not shown. The same dates
     an addr1 row the engine did not check, and its time is then written

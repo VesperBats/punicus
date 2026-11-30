@@ -1090,8 +1090,15 @@ class AppGraph(
         ObserveWaitingSwaps(waitingSwaps),
         ObserveOutbox(outbox),
         addressIndex = addressIndexActivity(),
-        observeBlockTimes = ObserveBlockTimes(blockTimes),
+        observeBlockTimes = observeBlockTimes(),
     )
+
+    /**
+     * The verified times of the blocks an Activity's rows came without, from their headers: read only while the
+     * heavy downloads may run, as the history's own walk is (owner ruling, 2026-10-20).
+     */
+    private fun observeBlockTimes(): ObserveBlockTimes =
+        ObserveBlockTimes(blockTimes, ObserveHeavyDownloads(connectionMeter, meteredDownloads))
 
     /**
      * What an account's Activity reads of the addr1 index: only with its history, its setting and a key pinned in the
@@ -1135,7 +1142,7 @@ class AppGraph(
                     ?.let { CheckAddressIndexEntry(history, setting, it, addressIndexArchive) }
             }
         },
-        observeBlockTimes = ObserveBlockTimes(blockTimes),
+        observeBlockTimes = observeBlockTimes(),
     )
 
     /** Create Safe (docs/wallet-ux.md, screens 13 to 15). */

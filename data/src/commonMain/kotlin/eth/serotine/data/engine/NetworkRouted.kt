@@ -313,8 +313,8 @@ class NetworkRoutedPorts(private val byNetwork: Map<Network, ChainPorts>) {
     }
 
     val blockTimes: BlockTimes = object : BlockTimes {
-        override suspend fun timeOf(network: Network, block: Long, blockHash: String?): Long? =
-            of(network)?.blockTimes?.timeOf(network, block, blockHash)
+        override suspend fun timeOf(network: Network, block: Long, blockHash: String?, mayRead: Boolean): Long? =
+            of(network)?.blockTimes?.timeOf(network, block, blockHash, mayRead)
     }
 }
 

@@ -23,16 +23,19 @@ import kotlin.time.TimeSource
  * the finalized block's.
  *
  * - **Only the block asked for.** A header counts only when its `number` is the block asked, and, given a hash, its
- *   `hash` is that hash too: a block a reorganisation replaced is never dated by its sibling. Anything else is no
- *   answer, and backed off like a failed read.
- * - **Read once, kept.** Each header's hash and time are kept in [kept] (a [BlockTimesFile]; in memory only without
- *   one), so that a block is read once ever. A kept answer is given for the same hash; asked without a hash, only
- *   one of a block that was finalized when it was read.
- * - **Backed off.** A block whose read failed is not read again for [retryAfter], doubled at each failure up to
- *   [longestRetry]: a header the engine cannot serve (a pre-merge Gnosis block, for one) does not cost every
- *   Activity a read.
- * - **One read at a time, only while the light client is synced and awake**: otherwise nothing is read, and nothing
- *   is backed off. A kept answer never waits for a read. Reads block on [dispatcher], bounded by the engine.
+ *   `hash` is that hash too: a block a reorganisation replaced is never dated by its sibling. Asked without a hash,
+ *   only a block the beacon chain had finalized when it was read is dated. Anything else is no answer, and backed
+ *   off like a failed read.
+ * - **Read once, kept.** Each header of the block asked (its `number` that block) is kept with its hash and time in
+ *   [kept] (a [BlockTimesFile]; in memory only without one), whichever hash was asked: it is the verified block at
+ *   that number, which dates the other rows of that block at once. A block is read once ever.
+ * - **Backed off.** A block and hash whose read gave no time are not read again for [retryAfter], doubled at each
+ *   failure up to [longestRetry]: a header the engine cannot serve (a pre-merge Gnosis block, for one) does not cost
+ *   every Activity a read, and a row naming a block a reorganisation replaced does not hold back that number's
+ *   other rows.
+ * - **One read at a time, only while the light client is synced and awake, and only when the caller lets it read**
+ *   (`mayRead`): otherwise nothing is read, and nothing is backed off. A kept answer never waits for a read. Reads
+ *   block on [dispatcher], bounded by the engine.
  */
 class EngineBlockTimes internal constructor(
     private val served: Network,
@@ -44,23 +47,23 @@ class EngineBlockTimes internal constructor(
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : BlockTimes {
 
-    /** What is known: each header kept, and each block whose read failed. Under [state]. */
+    /** What is known: each header kept, and each block and hash whose read gave no time. Under [state]. */
     private val state = Mutex()
     private var had: MutableMap<Long, KeptHeader>? = null
-    private val failed = HashMap<Long, Failure>()
+    private val failed = HashMap<Pair<Long, String?>, Failure>()
 
     /** Held for each read of the engine: one at a time. */
     private val reading = Mutex()
 
-    override suspend fun timeOf(network: Network, block: Long, blockHash: String?): Long? {
+    override suspend fun timeOf(network: Network, block: Long, blockHash: String?, mayRead: Boolean): Long? {
         if (network != served || block < 0) return null
         if (blockHash != null && !HASH.matches(blockHash)) return null
         known(block, blockHash)?.let { return it.timestamp }
-        if (backedOff(block)) return null
+        if (!mayRead || backedOff(block, blockHash)) return null
         return reading.withLock {
             // Read meanwhile by another caller, or failed: not read again.
             known(block, blockHash)?.let { return@withLock it.timestamp }
-            if (backedOff(block)) return@withLock null
+            if (backedOff(block, blockHash)) return@withLock null
             // Kept, once read, whatever becomes of the caller: a read is not made twice.
             withContext(NonCancellable) { read(block, blockHash) }
         }
@@ -69,13 +72,22 @@ class EngineBlockTimes internal constructor(
     /** [block]'s header as kept, when it may answer for [blockHash]. */
     private suspend fun known(block: Long, blockHash: String?): KeptHeader? = state.withLock {
         val headers = had ?: (kept?.read()?.toMutableMap() ?: HashMap()).also { had = it }
-        headers[block]?.takeIf { if (blockHash == null) it.final else it.hash == blockHash }
+        headers[block]?.takeIf { it.answers(blockHash) }
     }
 
-    /** Whether [block]'s last read failed too recently to read it again. */
-    private suspend fun backedOff(block: Long): Boolean = state.withLock { failed[block]?.waiting() == true }
+    /** Whether this header may answer for a block asked with [blockHash]: that very block, or, with none, final. */
+    private fun KeptHeader.answers(blockHash: String?): Boolean = if (blockHash == null) final else hash == blockHash
 
-    /** Reads [block]'s header, under [reading]: its time when it is that block, and kept; null otherwise. */
+    /** Whether [block], asked with [blockHash], gave no time too recently to read it again. */
+    private suspend fun backedOff(block: Long, blockHash: String?): Boolean =
+        state.withLock { failed[block to blockHash]?.waiting() == true }
+
+    /**
+     * Reads [block]'s header, under [reading]: its time when it answers for [blockHash], null otherwise. A header of
+     * [block] is the verified block at that number, so it is kept whichever hash was asked: it dates that block's
+     * other rows at once. A header that answers nothing for [blockHash] (another block's, a sibling of the one asked,
+     * one not final asked without a hash) or no header backs that question off, and only that one.
+     */
     private suspend fun read(block: Long, blockHash: String?): Long? {
         val snapshot = chain.snapshot() as? EngineSnapshot.Running ?: return null
         if (snapshot.phase != EngineSnapshot.Phase.SYNCED || snapshot.paused) return null
@@ -87,18 +99,22 @@ class EngineBlockTimes internal constructor(
                 // throws, is no answer.
                 null
             }
+        }?.takeIf { it.number == block }
+        val answer = header?.let { KeptHeader(it.hash, it.timestamp, final = block <= snapshot.finalizedBlock) }
+        if (answer != null) {
+            state.withLock { had?.set(block, answer) }
+            kept?.keep(block, answer)
         }
-        if (header == null || header.number != block || (blockHash != null && header.hash != blockHash)) {
-            state.withLock { failed[block] = Failure(failed[block]?.times?.plus(1) ?: 1, timeSource.markNow()) }
-            return null
-        }
-        val answer = KeptHeader(header.hash, header.timestamp, final = block <= snapshot.finalizedBlock)
+        val time = answer?.takeIf { it.answers(blockHash) }?.timestamp
         state.withLock {
-            failed -= block
-            had?.set(block, answer)
+            val key = block to blockHash
+            if (time == null) {
+                failed[key] = Failure(failed[key]?.times?.plus(1) ?: 1, timeSource.markNow())
+            } else {
+                failed -= key
+            }
         }
-        kept?.keep(block, answer)
-        return header.timestamp
+        return time
     }
 
     /** A block's reads that failed: how many [times] in a row, the last [at]. */
