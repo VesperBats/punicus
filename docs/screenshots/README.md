@@ -45,7 +45,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 | [Screen capture warning (dialog)](#screen-capture-warning-dialog) | `screen-capture-warning-dialog/` | 3 |
 | [Security](#security) | `security/` | 15 |
 | [Send](#send) | `send/` | 37 |
-| [Settings](#settings) | `settings/` | 37 |
+| [Settings](#settings) | `settings/` | 39 |
 | [Account detail (simple mode)](#simple-account-detail) | `simple-account-detail/` | 14 |
 | [Home (simple mode)](#simple-accounts) | `simple-accounts/` | 20 |
 | [Home on a tablet (simple mode)](#simple-accounts-tablet) | `simple-accounts-tablet/` | 5 |
@@ -932,7 +932,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="settings"></a>
 ## Settings
 
-`settings/`, 37 states: `synced`, `synced-dark`, `starting`, `unreadable`, `head-too-old`, `head-too-old-dark`, `debug-build`, `debug-build-capture-allowed`, `debug-screen`, `debug-screen-not-saved`, `idle`, `network-not-saved`, `turn-off`, `stale-anchor`, `checkpoint-applied`, `detailed-view`, `detailed-view-not-saved`, `connections-off`, `sign-while-syncing`, `sign-while-syncing-dark`, `sign-while-syncing-queued`, `sign-while-syncing-not-saved`, `metered-allowed`, `metered-paused`, `metered-not-reported`, `metered-not-reported-dark`, `metered-unreadable`, `metered-not-saved`, `metered-set-aside`, `address-index-no-key`, `address-index-no-key-dark`, `address-index-no-reader`, `address-index-reader-not-known`, `address-index-on`, `address-index-turn-off`, `address-index-turn-off-dark`, `address-index-set-aside`
+`settings/`, 39 states: `synced`, `synced-dark`, `starting`, `unreadable`, `head-too-old`, `head-too-old-dark`, `debug-build`, `debug-build-capture-allowed`, `debug-screen`, `debug-screen-not-saved`, `traffic-screen`, `traffic-screen-not-saved`, `idle`, `network-not-saved`, `turn-off`, `stale-anchor`, `checkpoint-applied`, `detailed-view`, `detailed-view-not-saved`, `connections-off`, `sign-while-syncing`, `sign-while-syncing-dark`, `sign-while-syncing-queued`, `sign-while-syncing-not-saved`, `metered-allowed`, `metered-paused`, `metered-not-reported`, `metered-not-reported-dark`, `metered-unreadable`, `metered-not-saved`, `metered-set-aside`, `address-index-no-key`, `address-index-no-key-dark`, `address-index-no-reader`, `address-index-reader-not-known`, `address-index-on`, `address-index-turn-off`, `address-index-turn-off-dark`, `address-index-set-aside`
 
 <a href="settings/synced.png"><img src="settings/synced.png" width="206" alt="synced"></a>
 <a href="settings/synced-dark.png"><img src="settings/synced-dark.png" width="206" alt="synced-dark"></a>
@@ -944,6 +944,8 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="settings/debug-build-capture-allowed.png"><img src="settings/debug-build-capture-allowed.png" width="206" alt="debug-build-capture-allowed"></a>
 <a href="settings/debug-screen.png"><img src="settings/debug-screen.png" width="206" alt="debug-screen"></a>
 <a href="settings/debug-screen-not-saved.png"><img src="settings/debug-screen-not-saved.png" width="206" alt="debug-screen-not-saved"></a>
+<a href="settings/traffic-screen.png"><img src="settings/traffic-screen.png" width="206" alt="traffic-screen"></a>
+<a href="settings/traffic-screen-not-saved.png"><img src="settings/traffic-screen-not-saved.png" width="206" alt="traffic-screen-not-saved"></a>
 <a href="settings/idle.png"><img src="settings/idle.png" width="206" alt="idle"></a>
 <a href="settings/network-not-saved.png"><img src="settings/network-not-saved.png" width="206" alt="network-not-saved"></a>
 <a href="settings/turn-off.png"><img src="settings/turn-off.png" width="206" alt="turn-off"></a>
