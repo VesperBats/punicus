@@ -19,6 +19,7 @@ import eth.serotine.domain.model.UInt256
 import eth.serotine.domain.repository.AddressIndexChoice
 import eth.serotine.domain.repository.AddressIndexArchive
 import eth.serotine.domain.repository.AddressIndexRefusal
+import eth.serotine.domain.repository.BlockTimes
 import eth.serotine.domain.repository.HistoryEntry
 import eth.serotine.domain.repository.ReadUnavailable
 import eth.serotine.domain.repository.SentAction
@@ -29,6 +30,7 @@ import eth.serotine.domain.usecase.LoadAddressIndexPage
 import eth.serotine.domain.usecase.WalletChanges
 import eth.serotine.domain.usecase.ObserveAccountCowOrders
 import eth.serotine.domain.usecase.ObserveAccountHistory
+import eth.serotine.domain.usecase.ObserveBlockTimes
 import eth.serotine.domain.usecase.ObserveAccounts
 import eth.serotine.domain.usecase.ObserveAddressIndexStatus
 import eth.serotine.domain.usecase.ObserveKnownTokens
@@ -74,6 +76,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlin.time.Duration.Companion.minutes
 import kotlin.test.Test
+import kotlin.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -104,6 +107,7 @@ class AddressIndexActivityTest {
         archive: AddressIndexArchive? = null,
         importers: AddressIndexImporters = onEthereum(pinned),
         network: Network = Network.ETHEREUM,
+        blockTimes: BlockTimes? = null,
     ): StateFlow<ActivityUiState> =
         AccountActivity(
             ObserveAccountHistory(history),
@@ -122,6 +126,7 @@ class AddressIndexActivityTest {
                     keep = archive?.let { kept -> KeepAddressIndex(kept, accounts, WalletChanges(), it) },
                 )
             },
+            observeBlockTimes = blockTimes?.let { ObserveBlockTimes(it, batch = Duration.ZERO) },
             now = { 600 },
         ) { "at $it" }
             .of(AccountId(network, alice.address), flowOf(false), more)
@@ -824,5 +829,33 @@ class AddressIndexActivityTest {
             shown.rows.single { it.key == "index:9200000:2" }.time,
             "an engine that reports no time: by its block, as before",
         )
+    }
+
+    @Test
+    fun aRowTheEngineDidNotDateIsDatedByItsBlocksHeaderAndKeepsItsTimeInTheKeptList() = runTest {
+        val archive = MemoryAddressIndexArchive()
+        val account = AccountId(Network.ETHEREUM, alice.address)
+        val undated = indexRow(9_200_000, 2, bob, alice.address, wei = "100000000000000000")
+        index.page(null, listOf(undated), next = null)
+        val headers = object : BlockTimes {
+            val asked = mutableListOf<Long>()
+
+            override suspend fun timeOf(network: Network, block: Long, blockHash: String?, mayRead: Boolean): Long? {
+                asked += block
+                return 450L.takeIf { block == 9_200_000L && blockHash == undated.blockHash }
+            }
+        }
+
+        val row = shown(activity(archive = archive, blockTimes = headers)).rows.single { it.key == "index:9200000:2" }
+
+        assertEquals("at 450", row.time, "its block's time, from its verified header")
+        assertTrue(row.day != null && !row.day.startsWith("Date not"), "a day of its own: ${row.day}")
+        assertEquals(450L, archive.kept[account]?.rows?.single()?.blockTimestamp, "kept with the list")
+
+        // Opened again: dated by the kept list, with no header read.
+        headers.asked.clear()
+        val again = shown(activity(archive = archive, blockTimes = headers)).rows.single { it.key == "index:9200000:2" }
+        assertEquals("at 450", again.time)
+        assertEquals(emptyList(), headers.asked)
     }
 }

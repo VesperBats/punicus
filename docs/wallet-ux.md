@@ -1230,7 +1230,14 @@ Screens 22 to 24 are the swap screens (docs/swaps.md).
     Each row is dated: a sent transaction by when a peer took it, a CoW
     order by when it was signed, and an event on chain by when its block
     was produced, as the block's verified header says, which the engine
-    reports with the log; from an engine that does not report it, the
+    reports with the log. From an engine that does not report it, the
+    block's header is read for it (the engine's verified
+    `getBlockByNumber`, once per block, kept across restarts; only while
+    the light client is synced and awake, and off a metered connection
+    unless the user allows the heavy downloads there; only for the rows the
+    list shows), the header taken only when its
+    number and hash are the event's block's; until then, and for a block
+    whose header cannot be verified (a pre-merge Gnosis block, for one), the
     event names its block alone ("Block 9,415,302") and goes among the
     dated rows by that block. A sent transaction seen in a block goes by
     the block's time where an event in that block says it, before the
@@ -1395,7 +1402,9 @@ Screens 22 to 24 are the swap screens (docs/swaps.md).
       or whose only role is `TRACE` is never a row. Each row goes by its
       block, as an event the engine did not date ("Block 9,412,300"), or,
       where the engine reports its verified block's time (Myotis 0.1.24 on,
-      Myotis #924), by that time, dated and timed like a dated event, and
+      Myotis #924), or the block's verified header is read for it as for an
+      event (and the time is then kept with the list), by that time, dated
+      and timed like a dated event, and
       says it was checked ("Finalized in block 9,412,300 · checked against
       the chain", "… not final yet"; simple mode "Final", "Confirmed"). A
       token's transfer, from its logs, is said in the log index's words

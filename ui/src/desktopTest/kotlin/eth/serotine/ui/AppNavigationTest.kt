@@ -1,5 +1,6 @@
 package eth.serotine.ui
 
+import eth.serotine.domain.repository.BlockTimes
 import eth.serotine.domain.repository.CallTraces
 import eth.serotine.domain.repository.CallTraceReading
 import eth.serotine.domain.repository.FirstRunNotice
@@ -415,6 +416,7 @@ class AppNavigationTest {
         broadcaster = broadcaster,
         receipts = receipts,
         blockTransactions = FakeBlockTransactions(),
+        blockTimes = BlockTimes.None,
         walletHandoff = FakeWalletHandoff(),
         names = FakeNames(),
         signer = signer,

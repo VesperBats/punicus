@@ -238,19 +238,18 @@ private val mainActivity = main.copy(
                 amount = "+0.5 ETH",
                 headline = "Received ETH",
             ),
-            // Dated by its block alone: in simple mode, with no time.
+            // The engine reported no time with its log: dated by its block's verified header, read for it.
             ActivityRow(
                 key = "0x" + "c3".repeat(32) + ":0",
                 title = "Received 100 USDC",
                 detail = "From 0x5aAe…eAed",
                 about = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
-                time = "Block 23,590,120",
+                time = "Oct 24, 2026, 6:40 PM",
                 status = "On chain",
                 state = ActivityState.DONE,
                 opens = ActivityKey("0x" + "c3".repeat(32), 0),
-                simpleTime = null,
-                day = "Date not reported: in block order",
-                simpleDay = "Date not available",
+                day = "Saturday, October 24, 2026",
+                clock = "6:40 PM",
                 direction = ActivityDirection.IN,
                 amount = "+100 USDC",
                 headline = "Received USDC",
@@ -267,6 +266,41 @@ private val mainActivity = main.copy(
 @Preview
 @Composable
 private fun SimpleAccountActivityPreview() = SimpleAccountDetailPreview(mainActivity)
+
+/**
+ * H5: the Activity with a row whose block's time is not known: the engine reported none with its log, and its block's
+ * header could not be verified (yet: the light client syncing, a header not read so far; or ever: a pre-merge Gnosis
+ * block). It goes by its block, under a heading that says its date is not available, with no time of its own.
+ */
+@Preview
+@Composable
+private fun SimpleAccountActivityUndatedPreview() = SimpleAccountDetailPreview(
+    mainActivity.copy(
+        activity = (mainActivity.activity as ActivityUiState.Shown).let { shown ->
+            shown.copy(
+                rows = listOf(
+                    shown.rows.first(),
+                    ActivityRow(
+                        key = "0x" + "d4".repeat(32) + ":0",
+                        title = "Received 25 USDC",
+                        detail = "From 0x5aAe…eAed",
+                        about = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+                        time = "Block 23,600,410",
+                        status = "On chain",
+                        state = ActivityState.DONE,
+                        opens = ActivityKey("0x" + "d4".repeat(32), 0),
+                        simpleTime = null,
+                        day = "Date not reported: in block order",
+                        simpleDay = "Date not available",
+                        direction = ActivityDirection.IN,
+                        amount = "+25 USDC",
+                        headline = "Received USDC",
+                    ),
+                ) + shown.rows.drop(1),
+            )
+        },
+    ),
+)
 
 /**
  * Main's Activity, its "Sent 250 USDC" row selected: what the account shows on a tablet while that row's detail is
@@ -440,6 +474,7 @@ internal val simpleAccountDetailScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("last-verified") { SimpleAccountLastVerifiedPreview() },
     ScreenPreview("syncing") { SimpleAccountSyncingPreview() },
     ScreenPreview("activity") { SimpleAccountActivityPreview() },
+    ScreenPreview("activity-undated") { SimpleAccountActivityUndatedPreview() },
     ScreenPreview("waiting-swap") { SimpleAccountWaitingSwapPreview() },
     ScreenPreview("safe") { SimpleAccountSafePreview() },
     ScreenPreview("network-off") { SimpleAccountNetworkOffPreview() },

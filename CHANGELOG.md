@@ -101,6 +101,14 @@ and issues of this repository.
   moves the embedded checkpoints of Ethereum, Gnosis Chain and Sepolia to
   2026-11-26.
 
+### Fixed
+
+- Rows of the Activity no longer pile up under "Date not available" when
+  their block is known: a token transfer, a Safe's event or a row of the
+  shared index that came without its block's time is now dated by that
+  block's verified header, read once per block and kept, and moves to its
+  day. A transaction sent from here in the same block takes the same time.
+
 ## [0.6.0] - 2026-11-25
 
 ### Added

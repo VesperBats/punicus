@@ -37,6 +37,13 @@ interface IndexedEvent {
      * null from an engine that does not, when only the block dates the event.
      */
     val blockTimestamp: Long?
+
+    /**
+     * Its block's hash (`0x` and 64 lower-case hex digits), as the log index served it: what a time read from that
+     * block's header must be of; null where it is not said.
+     */
+    val blockHash: String?
+        get() = null
 }
 
 /** An account's history as the log index holds it (issue #85): its events, or why there are none. */

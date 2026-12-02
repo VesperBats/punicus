@@ -68,7 +68,15 @@ class SafeHistoriesTest {
         assertEquals(LogQuery(LogWatchKey.Emitter(vault), 9_100, 9_200, SafeEvents.TOPICS), index.queries.single())
         val read = seen.last() as IndexedHistory.Read
         assertEquals(
-            listOf(SafeChainEvent(SafeEvent.OwnerAdded(alice), 9_150, "0x" + "cc".repeat(32), 0)),
+            listOf(
+                SafeChainEvent(
+                    SafeEvent.OwnerAdded(alice),
+                    9_150,
+                    "0x" + "cc".repeat(32),
+                    0,
+                    blockHash = "0x" + "bb".repeat(32),
+                ),
+            ),
             read.events,
             "a log that is no Safe event's shape is left out",
         )

@@ -12,6 +12,7 @@ import eth.serotine.domain.model.AddressIndexRole.FROM
 import eth.serotine.domain.model.AddressIndexRole.TRACE
 import eth.serotine.domain.model.AddressIndexRow
 import eth.serotine.domain.model.AddressIndexTransaction
+import eth.serotine.domain.model.BlockRef
 import eth.serotine.domain.model.Network
 import eth.serotine.domain.model.Wei
 import eth.serotine.domain.repository.AddressIndexPage
@@ -152,5 +153,51 @@ class KeepAddressIndexTest {
         assertTrue(keep.forget(account))
 
         assertNull(keep.restore(account))
+    }
+
+    @Test
+    fun aTimeLearnedFromItsBlocksHeaderIsWrittenIntoTheKeptRowAndStaysThroughTheNextKeep() = runTest {
+        val undated = row(21_150_000, 2)
+        val engineDated = row(21_140_000, 1).copy(blockTimestamp = 1_700_000_000)
+        keepPlain(rows = listOf(undated, engineDated))
+        val block = BlockRef(21_150_000, undated.blockHash)
+
+        assertEquals(
+            setOf(block, BlockRef(21_140_000, engineDated.blockHash)),
+            keep.date(
+                account,
+                mapOf(
+                    block to 1_763_000_000,
+                    BlockRef(21_140_000, engineDated.blockHash) to 1,
+                    BlockRef(21_130_000, undated.blockHash) to 2,
+                ),
+            ),
+            "the blocks whose kept rows are dated now; not one no kept row names",
+        )
+        val kept = assertNotNull(archive.kept[account])
+        assertEquals(listOf(1_763_000_000L, 1_700_000_000L), kept.rows.map { it.blockTimestamp }, "the engine's stays")
+
+        // A later page keeps the list as the Activity holds it, its rows still without the time: it stays.
+        keepPlain(rows = listOf(undated, engineDated))
+        assertEquals(1_763_000_000, archive.kept[account]?.rows?.first()?.blockTimestamp)
+    }
+
+    @Test
+    fun aTimeOfAnotherBlockOfThatNumberIsNotWritten() = runTest {
+        keepPlain(rows = listOf(row(21_150_000, 2)))
+
+        assertEquals(emptySet(), keep.date(account, mapOf(BlockRef(21_150_000, "0x" + "cd".repeat(32)) to 1L)))
+
+        assertNull(archive.kept[account]?.rows?.single()?.blockTimestamp, "a sibling's time is not this block's")
+    }
+
+    @Test
+    fun noTimeIsWrittenForAnAccountNoLongerInTheWallet() = runTest {
+        keepPlain(rows = listOf(row(21_150_000, 2)))
+        wallet.accounts.value = emptyList()
+
+        assertEquals(emptySet(), keep.date(account, mapOf(BlockRef(21_150_000, "0x" + "bb".repeat(32)) to 1L)))
+
+        assertNull(archive.kept[account]?.rows?.single()?.blockTimestamp)
     }
 }

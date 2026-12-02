@@ -206,6 +206,7 @@ private fun openWallet(dataDir: File) {
         apiLog = apiLog,
         keptInputs = dataDir.resolve("kept-inputs.json").path,
         keptSafes = dataDir.resolve("kept-safes.json").path,
+        blockTimes = dataDir.resolve("block-times").path,
     )
     // One record per process, read by the screens and written by the notices; this version's only.
     val knownUpgrades = FileKnownUpgradeStore(dataDir.resolve("upgrade.json").path, APP_VERSION)
@@ -539,6 +540,7 @@ private fun openWallet(dataDir: File) {
                 broadcaster = node.broadcaster,
                 receipts = node.receipts,
                 blockTransactions = node.blockTransactions,
+                blockTimes = node.blockTimes,
                 // A computer hands no payment link to another wallet (#255): Send from another wallet is left out.
                 walletHandoff = NoWalletHandoff,
                 names = node.names,

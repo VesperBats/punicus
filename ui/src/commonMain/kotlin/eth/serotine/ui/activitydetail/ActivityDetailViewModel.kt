@@ -6,6 +6,7 @@ import eth.serotine.domain.model.AccountId
 import eth.serotine.domain.model.Address
 import eth.serotine.domain.model.AddressIndexEntry
 import eth.serotine.domain.model.AddressIndexVerdict
+import eth.serotine.domain.model.BlockRef
 import eth.serotine.domain.model.DelayCall
 import eth.serotine.domain.model.DelayMemberChange
 import eth.serotine.domain.model.DelayTransfer
@@ -29,6 +30,7 @@ import eth.serotine.domain.usecase.KnownToken
 import eth.serotine.domain.usecase.ObserveAccountHistory
 import eth.serotine.domain.usecase.ObserveAccounts
 import eth.serotine.domain.usecase.ObserveAmountsHidden
+import eth.serotine.domain.usecase.ObserveBlockTimes
 import eth.serotine.domain.usecase.ObserveKnownTokens
 import eth.serotine.domain.usecase.ObserveSafeHistory
 import eth.serotine.domain.usecase.ObserveSentTo
@@ -54,6 +56,8 @@ import eth.serotine.ui.activity.ActivityRows
 import eth.serotine.ui.activity.ActivitySources
 import eth.serotine.ui.activity.ActivityState
 import eth.serotine.ui.activity.Parties
+import eth.serotine.ui.activity.datedBy
+import eth.serotine.ui.activity.undatedBlocks
 import eth.serotine.ui.activity.indexRefusalText
 import eth.serotine.ui.activity.movesNothing
 import eth.serotine.ui.activity.rolesText
@@ -69,6 +73,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -108,6 +113,11 @@ class ActivityDetailViewModel(
     private val checkIndexEntry: CheckAddressIndexEntry? = null,
     /** Describes the row's transaction on the user's tap; null where the host offers no such thing. */
     private val describePastTransaction: DescribePastTransaction? = null,
+    /**
+     * The verified time of a logged event's block from its header, where the engine reported none with its log, as
+     * the Activity dates its row; null: such an event has no time.
+     */
+    private val observeBlockTimes: ObserveBlockTimes? = null,
     private val formatTime: (Long) -> String = ::formatDateTime,
 ) : ViewModel() {
     /** The account this screen is about: its address, on its network. */
@@ -177,13 +187,22 @@ class ActivityDetailViewModel(
                 renderSent(history, parties, rowsFor(hidden, tokens, entries)).withHidden(hidden) to tokens
             }
         } else {
+            // The event's block, when its log came without the block's time: its header's is read for it.
+            val undated = MutableStateFlow<Set<BlockRef>>(emptySet())
+            val times = observeBlockTimes?.invoke(network, undated) ?: flowOf(emptyMap())
+            val histories = combine(sources.safeHistory, sources.transfers, times) { safe, transfers, known ->
+                val ours = { event: IndexedEvent ->
+                    event.transactionHash == key.hash && event.logIndex == key.logIndex
+                }
+                undated.value = safe.undatedBlocks(ours) + transfers.undatedBlocks(ours)
+                safe.datedBy(known) to transfers.datedBy(known)
+            }
             combine(
                 sources.parties,
-                sources.safeHistory,
-                sources.transfers,
+                histories,
                 combine(sources.tokens, hiddenFlow, ::Pair),
                 observeAccountHistory(account),
-            ) { parties, safe, transfers, (tokens, hidden), history ->
+            ) { parties, (safe, transfers), (tokens, hidden), history ->
                 val entries = (history as? HistoryList.Loaded)?.entries.orEmpty()
                 renderLogged(parties, safe, transfers, tokens, rowsFor(hidden, tokens, entries)).withHidden(hidden) to tokens
             }

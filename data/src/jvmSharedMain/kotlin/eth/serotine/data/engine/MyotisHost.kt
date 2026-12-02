@@ -15,6 +15,7 @@ import eth.serotine.domain.model.Network
 import eth.serotine.domain.repository.AddressIndexHistory
 import eth.serotine.domain.repository.AddressIndexReaderSettings
 import eth.serotine.domain.repository.AddressKinds
+import eth.serotine.domain.repository.BlockTimes
 import eth.serotine.domain.repository.BlockTransactions
 import eth.serotine.domain.repository.Broadcaster
 import eth.serotine.domain.repository.CallTraces
@@ -108,6 +109,7 @@ class MyotisHost private constructor(
     keptInputsPath: String?,
     keptSafesPath: String?,
     private val addressIndexSwarm: AddressIndexSwarm,
+    private val blockTimesDir: String?,
 ) : LightClientControl, StaleAnchorConsent, FreshCheckpoints, NetworkFreshness, AddressIndexReaderSettings {
 
     /** The engine of this process: none until a first start, [Absent] when its library does not run here. */
@@ -217,6 +219,9 @@ class MyotisHost private constructor(
 
     /** The transactions of verified blocks (Send from another wallet, #255), per network. */
     val blockTransactions: BlockTransactions = routed.blockTransactions
+
+    /** When past blocks were produced, from their verified headers, each read once and kept (per network). */
+    val blockTimes: BlockTimes = routed.blockTimes
 
     /** ENS names, resolved against beacon-finalized state. */
     val names: NameResolver = routed.names
@@ -618,6 +623,12 @@ class MyotisHost private constructor(
             ensNfts = VerifiedEnsNfts(chain, Dispatchers.IO, network),
             contractCodes = VerifiedContractCodes(network, chain, Dispatchers.IO),
             callTraces = EngineCallTraces(network, chain, Dispatchers.IO),
+            blockTimes = EngineBlockTimes(
+                network,
+                chain,
+                Dispatchers.IO,
+                blockTimesDir?.let { BlockTimesFile("$it/block-times-${network.chainId}.json", Dispatchers.IO) },
+            ),
         )
 
         /** Starts the light client, unless it runs already. Control thread; blocks while the engine starts it. */
@@ -1057,7 +1068,9 @@ class MyotisHost private constructor(
          * verified are kept in, for a lenient draft ([KeptInputsFile]); null keeps none. [keptSafes] is
          * the file each Safe's state last verified is kept in, for a lenient Safe draft
          * ([KeptSafesFile]); null keeps none. [addressIndexSwarm] is the Swarm network the engine's addr1 reader joins
-         * once [apply] lets it read an importer's index: Swarm mainnet in a release.
+         * once [apply] lets it read an importer's index: Swarm mainnet in a release. [blockTimes] is the directory the
+         * headers [MyotisHost.blockTimes] reads are kept in, one file per network ([BlockTimesFile]); null keeps them
+         * for the process only.
          *
          * A device without an engine — an Android ABI the library does not ship, a desktop whose
          * resources carry no host library (Windows, for now) — or one whose engine fails to start
@@ -1072,6 +1085,7 @@ class MyotisHost private constructor(
             keptInputs: String? = null,
             keptSafes: String? = null,
             addressIndexSwarm: AddressIndexSwarm = AddressIndexSwarm.Mainnet,
+            blockTimes: String? = null,
         ): MyotisHost = MyotisHost(
             dataDir,
             dnsServers?.let { servers -> DnsServers { servers() } },
@@ -1081,6 +1095,7 @@ class MyotisHost private constructor(
             keptInputs,
             keptSafes,
             addressIndexSwarm,
+            blockTimes,
         )
     }
 }

@@ -21,6 +21,7 @@ import eth.serotine.domain.repository.AddressIndexHistory
 import eth.serotine.domain.repository.AddressIndexSetting
 import eth.serotine.domain.repository.AddressKinds
 import eth.serotine.domain.repository.AmountsHiddenSetting
+import eth.serotine.domain.repository.BlockTimes
 import eth.serotine.domain.repository.BlockTransactions
 import eth.serotine.domain.repository.Broadcaster
 import eth.serotine.domain.repository.ConnectionMeter
@@ -162,6 +163,7 @@ import eth.serotine.domain.usecase.ObserveHeavyDownloads
 import eth.serotine.domain.usecase.ObserveInterfaceMode
 import eth.serotine.domain.usecase.ObserveKeptSafe
 import eth.serotine.domain.usecase.ObserveKnownTokens
+import eth.serotine.domain.usecase.ObserveBlockTimes
 import eth.serotine.domain.usecase.ObserveLightClient
 import eth.serotine.domain.usecase.ObserveNativeBalance
 import eth.serotine.domain.usecase.ObserveNetworkLive
@@ -368,6 +370,11 @@ class AppGraph(
     private val receipts: ReceiptTracker,
     /** The transactions of verified blocks, which Send from another wallet finds its transfer in (#255). */
     private val blockTransactions: BlockTransactions,
+    /**
+     * When past blocks were produced, from their verified headers, each read once and kept: what dates an Activity's
+     * row whose log or addr1 entry came without its block's time.
+     */
+    private val blockTimes: BlockTimes,
     /**
      * Hands a payment link to another wallet app on this device (#255): the host's, the platform's
      * own output; a host that hands none over answers that it cannot.
@@ -1084,7 +1091,15 @@ class AppGraph(
         ObserveWaitingSwaps(waitingSwaps),
         ObserveOutbox(outbox),
         addressIndex = addressIndexActivity(),
+        observeBlockTimes = observeBlockTimes(),
     )
+
+    /**
+     * The verified times of the blocks an Activity's rows came without, from their headers: read only while the
+     * heavy downloads may run, as the history's own walk is (owner ruling, 2026-10-20).
+     */
+    private fun observeBlockTimes(): ObserveBlockTimes =
+        ObserveBlockTimes(blockTimes, ObserveHeavyDownloads(connectionMeter, meteredDownloads))
 
     /**
      * What an account's Activity reads of the addr1 index: only with its history, its setting and a key pinned in the
@@ -1131,6 +1146,7 @@ class AppGraph(
         describePastTransaction = DescribePastTransaction(
             transactionHistory, blockTransactions, describeClearSigning(), clearSigningCatalog, networkSettings,
         ),
+        observeBlockTimes = observeBlockTimes(),
     )
 
     /** Create Safe (docs/wallet-ux.md, screens 13 to 15). */

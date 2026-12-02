@@ -46,7 +46,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 | [Security](#security) | `security/` | 15 |
 | [Send](#send) | `send/` | 37 |
 | [Settings](#settings) | `settings/` | 37 |
-| [Account detail (simple mode)](#simple-account-detail) | `simple-account-detail/` | 13 |
+| [Account detail (simple mode)](#simple-account-detail) | `simple-account-detail/` | 14 |
 | [Home (simple mode)](#simple-accounts) | `simple-accounts/` | 20 |
 | [Home on a tablet (simple mode)](#simple-accounts-tablet) | `simple-accounts-tablet/` | 5 |
 | [Activity detail (simple mode)](#simple-activity-detail) | `simple-activity-detail/` | 5 |
@@ -980,13 +980,14 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="simple-account-detail"></a>
 ## Account detail (simple mode)
 
-`simple-account-detail/`, 13 states: `assets`, `assets-dark`, `last-verified`, `syncing`, `activity`, `waiting-swap`, `safe`, `network-off`, `hidden`, `hidden-dark`, `nfts`, `activity-queued`, `activity-index`
+`simple-account-detail/`, 14 states: `assets`, `assets-dark`, `last-verified`, `syncing`, `activity`, `activity-undated`, `waiting-swap`, `safe`, `network-off`, `hidden`, `hidden-dark`, `nfts`, `activity-queued`, `activity-index`
 
 <a href="simple-account-detail/assets.png"><img src="simple-account-detail/assets.png" width="206" alt="assets"></a>
 <a href="simple-account-detail/assets-dark.png"><img src="simple-account-detail/assets-dark.png" width="206" alt="assets-dark"></a>
 <a href="simple-account-detail/last-verified.png"><img src="simple-account-detail/last-verified.png" width="206" alt="last-verified"></a>
 <a href="simple-account-detail/syncing.png"><img src="simple-account-detail/syncing.png" width="206" alt="syncing"></a>
 <a href="simple-account-detail/activity.png"><img src="simple-account-detail/activity.png" width="206" alt="activity"></a>
+<a href="simple-account-detail/activity-undated.png"><img src="simple-account-detail/activity-undated.png" width="206" alt="activity-undated"></a>
 <a href="simple-account-detail/waiting-swap.png"><img src="simple-account-detail/waiting-swap.png" width="206" alt="waiting-swap"></a>
 <a href="simple-account-detail/safe.png"><img src="simple-account-detail/safe.png" width="206" alt="safe"></a>
 <a href="simple-account-detail/network-off.png"><img src="simple-account-detail/network-off.png" width="206" alt="network-off"></a>

@@ -312,7 +312,8 @@ private val tokenActivityRows = listOf(
         amount = "\u221240.5 USDC",
         headline = "Sent USDC",
     ),
-    // Dated by its block alone: the engine did not report when the block was produced.
+    // Dated by its block alone: the engine reported no time with its log, and its block's header could not be
+    // verified (a pre-merge Gnosis block, for one).
     ActivityRow(
         key = "0x" + "d".repeat(64) + ":0",
         title = "An unlisted token logged a transfer to it",
