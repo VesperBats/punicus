@@ -67,6 +67,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 | [Swap](#swap) | `swap/` | 41 |
 | [Swarm node](#swarm) | `swarm/` | 14 |
 | [Tokens](#tokens) | `tokens/` | 7 |
+| [Traffic](#traffic) | `traffic/` | 5 |
 | [Transfer status](#transfer-status) | `transfer-status/` | 37 |
 | [Update required](#update-required) | `update-required/` | 2 |
 | [Watch address](#watch) | `watch/` | 26 |
@@ -1303,6 +1304,17 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="tokens/built-in.png"><img src="tokens/built-in.png" width="206" alt="built-in"></a>
 <a href="tokens/built-in-rest.png"><img src="tokens/built-in-rest.png" width="206" alt="built-in-rest"></a>
 <a href="tokens/gnosis.png"><img src="tokens/gnosis.png" width="206" alt="gnosis"></a>
+
+<a name="traffic"></a>
+## Traffic
+
+`traffic/`, 5 states: `running`, `running-dark`, `some-stopped`, `just-started`, `loading`
+
+<a href="traffic/running.png"><img src="traffic/running.png" width="206" alt="running"></a>
+<a href="traffic/running-dark.png"><img src="traffic/running-dark.png" width="206" alt="running-dark"></a>
+<a href="traffic/some-stopped.png"><img src="traffic/some-stopped.png" width="206" alt="some-stopped"></a>
+<a href="traffic/just-started.png"><img src="traffic/just-started.png" width="206" alt="just-started"></a>
+<a href="traffic/loading.png"><img src="traffic/loading.png" width="206" alt="loading"></a>
 
 <a name="transfer-status"></a>
 ## Transfer status
