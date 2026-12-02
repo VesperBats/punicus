@@ -75,7 +75,8 @@ target is what resolves the engine's AAR. One package per area,
 | `network` | What the device's connection costs: metered or not, as Android's `ConnectivityManager` and iOS's `NWPathMonitor` say; the desktop reports none. |
 | `rates` | The exchange rate last verified, for the home-screen widget. |
 | `logs` | The Debug tab's log, in memory only. The engine adapter writes each request into it. |
-| `settings` | The display currency, the swap venue last chosen, the Debug tab's switch, the view chosen (simple mode or Detailed view), whether amounts are hidden, the sync policy (strict, or lenient: *Sign while syncing*), and whether the heavy downloads may use a metered connection. |
+| `traffic` | The Traffic tab's bytes (docs/network-traffic.md): the app's own connections' counters, the bytes of each local day kept in a file, and the device's calendar. The engine's counters are the engine adapter's. |
+| `settings` | The display currency, the swap venue last chosen, the Debug tab's switch, the Traffic tab's switch, the view chosen (simple mode or Detailed view), whether amounts are hidden, the sync policy (strict, or lenient: *Sign while syncing*), and whether the heavy downloads may use a metered connection. |
 
 ### `ui`
 

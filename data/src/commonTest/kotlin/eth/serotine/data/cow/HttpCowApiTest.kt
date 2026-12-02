@@ -1,11 +1,15 @@
 package eth.serotine.data.cow
 
+import eth.serotine.data.traffic.AppTrafficCounters
 import eth.serotine.domain.model.Address
+import eth.serotine.domain.model.AppService
+import eth.serotine.domain.model.ByteCount
 import eth.serotine.domain.model.CowOrder
 import eth.serotine.domain.model.CowOrderUid
 import eth.serotine.domain.model.Network
 import eth.serotine.domain.model.Signature
 import eth.serotine.domain.model.SwapKind
+import eth.serotine.domain.model.TrafficSource
 import eth.serotine.domain.model.UInt256
 import eth.serotine.domain.repository.CowOrderLife
 import eth.serotine.domain.repository.CowPlacement
@@ -59,6 +63,22 @@ class HttpCowApiTest {
         """"sellTokenBalance":"erc20","buyTokenBalance":"erc20","signingScheme":"eip712"},"from":""" +
         """"0x9fa3c00a92ec5f96b1ad2527ab41b3932efeda58","expiration":"2026-10-22T11:30:02.250238470Z","id":1719335,""" +
         """"verified":true,"protocolFeeBps":"0.3"}"""
+
+    @Test
+    fun eachBodySentAndReceivedIsCountedForTheTrafficTab() = runTest {
+        val traffic = AppTrafficCounters()
+        val api = HttpCowApi(MockEngine { request -> requests += request; json(realQuote) }, traffic = traffic)
+
+        api.quote(Network.SEPOLIA, weth, cow, amount, owner)
+
+        val sent = (requests.single().body as TextContent).text.encodeToByteArray().size.toLong()
+        assertEquals(
+            mapOf<TrafficSource, ByteCount>(
+                TrafficSource.App(AppService.COW) to ByteCount(realQuote.encodeToByteArray().size.toLong(), sent),
+            ),
+            traffic.read(),
+        )
+    }
 
     @Test
     fun aQuoteAsksOnlyWhatCowRequiresAndReadsItsEstimate() = runTest {

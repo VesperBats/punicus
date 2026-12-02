@@ -55,6 +55,9 @@ const val SETTINGS_DETAILED_VIEW_TAG = "settings-detailed-view"
 /** Test tag of the Debug tab's row, for UI tests. */
 const val SETTINGS_DEBUG_SCREEN_TAG = "settings-debug-screen"
 
+/** Test tag of the Traffic tab's row, for UI tests. */
+const val SETTINGS_TRAFFIC_SCREEN_TAG = "settings-traffic-screen"
+
 /** Test tag of *Sign while syncing*'s row, for UI tests. */
 const val SETTINGS_SIGN_WHILE_SYNCING_TAG = "settings-sign-while-syncing"
 
@@ -116,6 +119,7 @@ fun SettingsRoute(
             onMeteredDownloadsChange = viewModel::allowHeavyDownloadsOnMetered,
             onFetchFreshCheckpoint = viewModel::fetchFreshCheckpoint,
             onAddressIndexChange = viewModel::useAddressIndex,
+            onTrafficScreenChange = viewModel::showTrafficScreen,
         )
         InterfaceMode.DETAILED -> SettingsScreen(
             state,
@@ -137,6 +141,7 @@ fun SettingsRoute(
             onMeteredDownloadsChange = viewModel::allowHeavyDownloadsOnMetered,
             onFetchFreshCheckpoint = viewModel::fetchFreshCheckpoint,
             onAddressIndexChange = viewModel::useAddressIndex,
+            onTrafficScreenChange = viewModel::showTrafficScreen,
         )
     }
 }
@@ -146,7 +151,8 @@ fun SettingsRoute(
  * [onCurrency], Tokens through [onTokens], and Security (the wallet password, biometric unlock)
  * through [onSecurity]. A switch draws the screens in Detailed view through
  * [onDetailedViewChange] (docs/simple-ui.md, T1), and, where the state offers it (Detailed view),
- * another shows the Debug tab through [onDebugScreenChange]. In a debug
+ * another shows the Debug tab through [onDebugScreenChange], and another the Traffic tab through
+ * [onTrafficScreenChange]. In a debug
  * build, a switch allows screen recordings of the protected screens through [onScreenCaptureChange].
  * Each network's switch turns it on or off through [onNetworkChange] (its chain id, and whether
  * on); the confirmation before a network with accounts is turned off answers through
@@ -180,6 +186,7 @@ fun SettingsScreen(
     onFetchFreshCheckpoint: (chainId: Long, useUnconfirmed: Boolean) -> Unit = { _, _ -> },
     onPerApp: () -> Unit = {},
     onAddressIndexChange: (Boolean) -> Unit = {},
+    onTrafficScreenChange: (Boolean) -> Unit = {},
     /** Where the list is scrolled to: a preview of a row far down passes one scrolled there. */
     scroll: ScrollState = rememberScrollState(),
 ) {
@@ -336,6 +343,27 @@ fun SettingsScreen(
                     },
                     // The row is the toggle: the switch only shows its state.
                     trailingContent = { Switch(checked = debugScreen, onCheckedChange = null) },
+                )
+            }
+            state.trafficScreen?.let { trafficScreen ->
+                ListItem(
+                    modifier = Modifier
+                        .toggleable(value = trafficScreen, role = Role.Switch, onValueChange = onTrafficScreenChange)
+                        .testTag(SETTINGS_TRAFFIC_SCREEN_TAG),
+                    headlineContent = { Text("Traffic tab") },
+                    supportingContent = {
+                        Column {
+                            Text(
+                                "Adds a tab showing how much data the app sends and receives, per network and " +
+                                    "layer: now, and since the start, today, this week and this month.",
+                            )
+                            if (state.trafficScreenNotSaved) {
+                                Text("The change could not be saved.", color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    },
+                    // The row is the toggle: the switch only shows its state.
+                    trailingContent = { Switch(checked = trafficScreen, onCheckedChange = null) },
                 )
             }
             ListItem(

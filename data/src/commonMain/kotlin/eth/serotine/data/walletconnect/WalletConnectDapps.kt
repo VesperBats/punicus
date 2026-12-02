@@ -1,5 +1,6 @@
 package eth.serotine.data.walletconnect
 
+import eth.serotine.data.traffic.AppTrafficCounters
 import eth.serotine.domain.model.AccountId
 import eth.serotine.domain.model.Address
 import eth.serotine.domain.model.Digest
@@ -58,9 +59,12 @@ class WalletConnectDapps internal constructor(
     nowMillis: () -> Long,
 ) : DappSessions {
 
-    /** dApp sessions in the file at [path], over the platform's WebSocket client, with [projectId] (none: off). */
-    constructor(path: String, projectId: String) :
-        this(path, projectId, KtorRelayConnector(walletConnectHttpEngine()), Dispatchers.IO, ::epochMillisNow)
+    /**
+     * dApp sessions in the file at [path], over the platform's WebSocket client, with [projectId] (none: off); the
+     * relay's frames counted into [traffic] when given (the Traffic tab).
+     */
+    constructor(path: String, projectId: String, traffic: AppTrafficCounters? = null) :
+        this(path, projectId, KtorRelayConnector(walletConnectHttpEngine(), traffic), Dispatchers.IO, ::epochMillisNow)
 
     private val walletConnect: WalletConnect? = projectId.takeIf(::isProjectId)?.let {
         WalletConnect(

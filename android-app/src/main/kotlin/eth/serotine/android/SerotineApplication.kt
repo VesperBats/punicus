@@ -55,6 +55,10 @@ import eth.serotine.data.settings.FileInterfaceMode
 import eth.serotine.data.settings.FileMeteredDownloads
 import eth.serotine.data.settings.FileSwapVenue
 import eth.serotine.data.settings.FileSyncPolicy
+import eth.serotine.data.settings.FileTrafficScreen
+import eth.serotine.data.traffic.AppTrafficCounters
+import eth.serotine.data.traffic.DeviceCalendar
+import eth.serotine.data.traffic.FileTrafficLedger
 import eth.serotine.data.swaps.FileWaitingSwaps
 import eth.serotine.data.swarm.FileSwarmCandidates
 import eth.serotine.data.tokens.BuiltInTokenCatalog
@@ -83,6 +87,8 @@ import eth.serotine.domain.usecase.FollowOutbox
 import eth.serotine.domain.usecase.FollowSafeDeployments
 import eth.serotine.domain.usecase.FollowSentTransactions
 import eth.serotine.domain.usecase.FollowSwarmLogs
+import eth.serotine.domain.usecase.FollowTraffic
+import eth.serotine.domain.usecase.RecordTraffic
 import eth.serotine.domain.usecase.FollowUpgradeReports
 import eth.serotine.domain.usecase.HistoryNotingAccounts
 import eth.serotine.domain.usecase.HistoryRecordingSentTransfers
@@ -176,8 +182,25 @@ class SerotineApplication : Application() {
             // Values proven on demand in simple mode, at every head in Detailed view (docs/simple-ui.md).
             scope.launch { followInterfaceMode(host) }
             scope.launch { followAddressIndexSetting(host) }
+            // The bytes on the wire, recorded for the Traffic tab while the engine host lives, whether or not the tab
+            // is shown. On another thread: it reads this property once its initializer is done.
+            scope.launch { reportingFailure("recording the network traffic") { followTraffic() } }
         }
     }
+
+    /**
+     * The Traffic tab (docs/network-traffic.md): the app's own connections' byte counters, the bytes of each day kept
+     * for this week's and this month's figures, the calendar they are dated by, the tab's switch, and the one recorder
+     * the follower and the tab share. App-private files, byte counts only.
+     */
+    private val appTraffic = AppTrafficCounters()
+    private val trafficLedger by lazy { FileTrafficLedger(filesDir.resolve("traffic.json").path) }
+    private val localCalendar = DeviceCalendar()
+    private val trafficScreen by lazy { FileTrafficScreen(filesDir.resolve("traffic-screen.json").path) }
+    private val recordTraffic by lazy { RecordTraffic(listOf(node.traffic, appTraffic), trafficLedger, localCalendar) }
+
+    /** Records the bytes on the wire for the life of the process, the connection's cost told to the engine. */
+    private suspend fun followTraffic() = FollowTraffic(recordTraffic, connectionMeter, node, trafficLedger)()
 
     /**
      * Keeps the engine's addr1 reader to the experimental setting, for the life of the process (owner's decisions,
@@ -352,6 +375,7 @@ class SerotineApplication : Application() {
         WalletConnectDapps(
             filesDir.resolve("walletconnect/state.json").path,
             WalletConnectDapps.projectIdFor(debuggable),
+            appTraffic,
         )
     }
 
@@ -511,7 +535,7 @@ class SerotineApplication : Application() {
             // CoW Protocol: its pinned contracts proven by their code, and its order API, an off-chain
             // service used only for a swap the user sends to CoW (CLAUDE.md, *Data sources*).
             cowChain = node.cow,
-            cowApi = HttpCowApi.create(),
+            cowApi = HttpCowApi.create(appTraffic),
             cowOrders = cowOrders,
             outbox = outbox,
             // The follower's own lock, the inputs kept for a lenient draft, and Sign while syncing.
@@ -552,6 +576,10 @@ class SerotineApplication : Application() {
             addressIndexImporters = PinnedAddressIndexImporter.KEYS,
             // What was read of each account's addr1 history, kept between runs (owner's request, 2026-11-25).
             addressIndexArchive = FileAddressIndexArchive(filesDir.resolve("address-index").path),
+            recordTraffic = recordTraffic,
+            trafficLedger = trafficLedger,
+            localCalendar = localCalendar,
+            trafficScreen = trafficScreen,
         )
     }
 
@@ -588,7 +616,11 @@ class SerotineApplication : Application() {
     private var dappRelay: Job? = null
     private var keptInputs: Job? = null
     private var outboxSends: Job? = null
-    private val sleep = Runnable { node.pause() }
+    private val sleep = Runnable {
+        node.pause()
+        // What the Traffic tab recorded since its last write, while the process may still be ended.
+        scope.launch { trafficLedger.flush() }
+    }
     private val stopAppWork = Runnable {
         following?.cancel()
         following = null

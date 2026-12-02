@@ -25,6 +25,7 @@ import eth.serotine.ui.dappproposal.dappProposalScreenPreviews
 import eth.serotine.ui.dapprequest.dappRequestScreenPreviews
 import eth.serotine.ui.dapptransaction.dappTransactionScreenPreviews
 import eth.serotine.ui.debug.debugScreenPreviews
+import eth.serotine.ui.traffic.trafficScreenPreviews
 import eth.serotine.ui.deriveaccount.deriveAccountScreenPreviews
 import eth.serotine.ui.gnosispay.gnosisPayScreenPreviews
 import eth.serotine.ui.handoff.handoffScreenPreviews
@@ -87,6 +88,7 @@ internal object Screens {
     val dappRequest = Screen("dapp-request", "dApp signing request", dappRequestScreenPreviews)
     val dappTransaction = Screen("dapp-transaction", "dApp transaction", dappTransactionScreenPreviews)
     val debug = Screen("debug", "Debug", debugScreenPreviews)
+    val traffic = Screen("traffic", "Traffic", trafficScreenPreviews)
     val deriveAccount = Screen("derive-account", "Add account from the same phrase", deriveAccountScreenPreviews)
     val gnosisPay = Screen("gnosis-pay", "Gnosis Pay account", gnosisPayScreenPreviews)
     val swarm = Screen("swarm", "Swarm node", swarmScreenPreviews)
@@ -201,6 +203,7 @@ internal object Screens {
         swap,
         swarm,
         tokens,
+        traffic,
         transferStatus,
         updateRequired,
         watch,

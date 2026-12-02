@@ -3,6 +3,7 @@ package eth.serotine.desktop
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.runBlocking
 import eth.serotine.data.swaps.WrappedCurrency
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -45,6 +46,10 @@ import eth.serotine.data.settings.FileInterfaceMode
 import eth.serotine.data.settings.FileMeteredDownloads
 import eth.serotine.data.settings.FileSwapVenue
 import eth.serotine.data.settings.FileSyncPolicy
+import eth.serotine.data.settings.FileTrafficScreen
+import eth.serotine.data.traffic.AppTrafficCounters
+import eth.serotine.data.traffic.DeviceCalendar
+import eth.serotine.data.traffic.FileTrafficLedger
 import eth.serotine.data.swaps.FileWaitingSwaps
 import eth.serotine.data.swarm.FileSwarmCandidates
 import eth.serotine.data.tokens.BuiltInTokenCatalog
@@ -69,6 +74,8 @@ import eth.serotine.domain.usecase.FollowOutbox
 import eth.serotine.domain.usecase.FollowSafeDeployments
 import eth.serotine.domain.usecase.FollowSentTransactions
 import eth.serotine.domain.usecase.FollowSwarmLogs
+import eth.serotine.domain.usecase.FollowTraffic
+import eth.serotine.domain.usecase.RecordTraffic
 import eth.serotine.domain.usecase.FollowUpgradeReports
 import eth.serotine.domain.usecase.HistoryNotingAccounts
 import eth.serotine.domain.usecase.HistoryRecordingSentTransfers
@@ -195,6 +202,13 @@ private fun openWallet(dataDir: File) {
     // the graph and the accounts' log followers.
     val connectionMeter = UnreportedConnectionMeter()
     val meteredDownloads = FileMeteredDownloads(dataDir.resolve("metered-downloads.json").path)
+    // The Traffic tab (docs/network-traffic.md): the app's own connections' byte counters, the bytes of each day kept
+    // for this week's and this month's figures, and the tab's switch. One of each, shared by the graph and the
+    // follower below.
+    val appTraffic = AppTrafficCounters()
+    val trafficLedger = FileTrafficLedger(dataDir.resolve("traffic.json").path)
+    val localCalendar = DeviceCalendar()
+    val trafficScreen = FileTrafficScreen(dataDir.resolve("traffic-screen.json").path)
     // The experimental addr1 history's setting (owner ruling, 2026-11-21, #334): one instance, read by the graph and by
     // the work that keeps the engine's reader to it, below.
     val addressIndexSetting = FileAddressIndexSetting(dataDir.resolve("address-index.json").path)
@@ -208,6 +222,8 @@ private fun openWallet(dataDir: File) {
         keptSafes = dataDir.resolve("kept-safes.json").path,
         blockTimes = dataDir.resolve("block-times").path,
     )
+    // The one recorder of the bytes on the wire, the engine's and the app's own, which the follower and the tab share.
+    val recordTraffic = RecordTraffic(listOf(node.traffic, appTraffic), trafficLedger, localCalendar)
     // One record per process, read by the screens and written by the notices; this version's only.
     val knownUpgrades = FileKnownUpgradeStore(dataDir.resolve("upgrade.json").path, APP_VERSION)
     // Each network's upgrades are told apart: its own notices and record.
@@ -248,7 +264,7 @@ private fun openWallet(dataDir: File) {
     // dApp sessions over WalletConnect (docs/walletconnect.md), with the project ID of this build: a
     // development run's (the debug one), an installed app's (the release one); off without one.
     val dappProjectId = WalletConnectDapps.projectIdFor(debug = development)
-    val dapps = WalletConnectDapps(dataDir.resolve("walletconnect/state.json").path, dappProjectId)
+    val dapps = WalletConnectDapps(dataDir.resolve("walletconnect/state.json").path, dappProjectId, appTraffic)
     application(exitProcessOnExit = false) {
         LaunchedEffect(Unit) {
             // The relay connection while the app runs: dApp messages arrive while it is open. A failure
@@ -332,6 +348,17 @@ private fun openWallet(dataDir: File) {
                 throw e
             } catch (e: Exception) {
                 System.err.println("Punicus: following the addr1 history's setting stopped: ${e::class.simpleName}")
+            }
+        }
+        LaunchedEffect(Unit) {
+            // The bytes on the wire, recorded for the Traffic tab whether or not it is shown. A failure ends it, never
+            // the wallet.
+            try {
+                FollowTraffic(recordTraffic, connectionMeter, node, trafficLedger)()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                System.err.println("Punicus: recording the network traffic stopped: ${e::class.simpleName}")
             }
         }
         LaunchedEffect(Unit) {
@@ -574,7 +601,7 @@ private fun openWallet(dataDir: File) {
                 // CoW Protocol: its pinned contracts proven by their code, and its order API, an
                 // off-chain service used only for a swap the user sends to CoW (CLAUDE.md, *Data sources*).
                 cowChain = node.cow,
-                cowApi = HttpCowApi.create(),
+                cowApi = HttpCowApi.create(appTraffic),
                 cowOrders = cowOrders,
                 outbox = outbox,
                 // The follower's own lock, the inputs kept for a lenient draft, and Sign while syncing.
@@ -613,6 +640,10 @@ private fun openWallet(dataDir: File) {
                 addressIndexImporters = PinnedAddressIndexImporter.KEYS,
                 // What was read of each account's addr1 history, kept between runs (owner's request, 2026-11-25).
                 addressIndexArchive = FileAddressIndexArchive(dataDir.resolve("address-index").path),
+                recordTraffic = recordTraffic,
+                trafficLedger = trafficLedger,
+                localCalendar = localCalendar,
+                trafficScreen = trafficScreen,
             )
         }
         Window(
@@ -631,6 +662,8 @@ private fun openWallet(dataDir: File) {
     // refuses the next launch for long. exitProcess in finally, so a shutdown that throws
     // still ends the process.
     try {
+        // What the Traffic tab recorded since its last write: a file write, quick.
+        runBlocking { trafficLedger.flush() }
         thread(name = "myotis-shutdown", isDaemon = true) { node.shutdown() }.join(ENGINE_SHUTDOWN_WAIT_MS)
     } finally {
         exitProcess(0)

@@ -1574,14 +1574,15 @@ Screens 22 to 24 are the swap screens (docs/swaps.md).
     ruling, 2026-10-20; a file of its own, `metered-downloads.json`) ·
     Advanced (*Detailed view*, off by default, docs/simple-ui.md; and under
     it, only while it is on, *Debug tab*, a switch in every build: 27;
-    turning it off empties the log; then *Sign while syncing*, below) ·
+    turning it off empties the log; *Traffic tab*, the same way: 28; then
+    *Sign while syncing*, below) ·
     About. The heavy downloads' switch is off by default, in both views. It
     says when the walk back over the account history is paused because the
     connection is metered ("Waiting now"), and is greyed out on a device
     that does not report metering (the desktop) or while the choice cannot
     be read, a tap saying why. While Detailed view is off,
-    the screens are simple mode's and the Debug tab is hidden, its switch
-    kept. *Sign while syncing* (decision 11; docs/lenient-mode.md, *The
+    the screens are simple mode's and the Debug and Traffic tabs are hidden,
+    their switches kept. *Sign while syncing* (decision 11; docs/lenient-mode.md, *The
     setting*; owner rulings, 2026-11-06) is lenient mode's switch, one for
     the app, off by default in every build, in both views: "Prepare and
     sign transactions before the light client has caught up. They wait to
@@ -1660,6 +1661,22 @@ Screens 22 to 24 are the swap screens (docs/swaps.md).
     and the app's own requests (addresses, calls, signed transactions), never
     a key, a password or a recovery phrase. More logs are to join it under
     sources of their own.
+
+### Traffic tab
+
+28. **Traffic**, shown while Settings' *Traffic tab* switch is on (a file of
+    its own, `traffic-screen.json`; owner's request, 2026-12-02;
+    docs/network-traffic.md): how much data the app sends and receives. One
+    table per source or sum, each with its rate now (kB/s, over the last
+    three seconds) and its bytes since the app started, today, this week
+    (from Monday) and this month (from the 1st), received, sent and both:
+    for all of them; for each network, its whole and its execution and
+    consensus layers, a network not counting dimmed with why; and for the
+    app's own connections, the WalletConnect relay and CoW's order API.
+    Under them, today's bytes on a metered connection, and what is not
+    counted. Byte counts only, no chain data; nothing on it can be acted on.
+    The bytes are recorded whether or not the tab is shown, about two months
+    kept in an app-private file (`traffic.json`) that never leaves the device.
 
 ## Prices
 

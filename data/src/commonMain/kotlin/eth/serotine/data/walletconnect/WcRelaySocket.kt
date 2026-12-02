@@ -1,5 +1,8 @@
 package eth.serotine.data.walletconnect
 
+import eth.serotine.data.traffic.AppTrafficCounters
+import eth.serotine.data.traffic.utf8Size
+import eth.serotine.domain.model.AppService
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
@@ -38,9 +41,13 @@ internal fun interface WcRelayConnector {
 /**
  * [WcRelayConnector] over Ktor's WebSocket client, on the platform's [engine] ([walletConnectHttpEngine]):
  * CIO on Android and the desktop, NSURLSession on iOS. It pings every [PING_INTERVAL_MILLIS], so an
- * idle connection stays open and a dead one is noticed, and follows no redirect.
+ * idle connection stays open and a dead one is noticed, and follows no redirect. Each text frame's bytes are counted
+ * into [traffic], when given (the Traffic tab; the framing, pings and TLS are not).
  */
-internal class KtorRelayConnector(engine: HttpClientEngine) : WcRelayConnector {
+internal class KtorRelayConnector(
+    engine: HttpClientEngine,
+    private val traffic: AppTrafficCounters? = null,
+) : WcRelayConnector {
 
     private val client = HttpClient(engine) {
         followRedirects = false
@@ -50,9 +57,12 @@ internal class KtorRelayConnector(engine: HttpClientEngine) : WcRelayConnector {
         }
     }
 
-    override suspend fun connect(url: String): WcRelaySocket = KtorRelaySocket(client.webSocketSession(url))
+    override suspend fun connect(url: String): WcRelaySocket = KtorRelaySocket(client.webSocketSession(url), traffic)
 
-    private class KtorRelaySocket(private val session: DefaultClientWebSocketSession) : WcRelaySocket {
+    private class KtorRelaySocket(
+        private val session: DefaultClientWebSocketSession,
+        private val traffic: AppTrafficCounters?,
+    ) : WcRelaySocket {
 
         override suspend fun receive(): String? {
             while (true) {
@@ -66,12 +76,18 @@ internal class KtorRelayConnector(engine: HttpClientEngine) : WcRelayConnector {
                     currentCoroutineContext().ensureActive()
                     return null
                 }
-                if (frame is Frame.Text) return frame.readText()
+                if (frame is Frame.Text) {
+                    traffic?.add(AppService.WALLETCONNECT, received = frame.data.size.toLong())
+                    return frame.readText()
+                }
                 // Binary frames are not part of the relay's protocol; pings and pongs Ktor answers itself.
             }
         }
 
-        override suspend fun send(text: String) = session.send(Frame.Text(text))
+        override suspend fun send(text: String) {
+            session.send(Frame.Text(text))
+            traffic?.add(AppService.WALLETCONNECT, sent = utf8Size(text))
+        }
 
         override suspend fun close() {
             try {
