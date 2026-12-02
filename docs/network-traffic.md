@@ -71,8 +71,15 @@ figure reaches a signature, and nothing on the tab can be acted on.
   of each local day per source, received and sent, and of those the metered
   ones; about two months (62 days) are kept. It is written at the first
   bytes, then at most every five minutes, and when the app goes to the
-  background or exits; a crash loses at most what came since the last write.
+  background or exits (`SaveTraffic`), what moved since the last sample
+  recorded first; a crash loses at most what came since the last write.
   A file this version cannot read (a newer format) is never written over.
+- **A sample is committed whole**: the ledger, this run's totals and the
+  counters it compares with next move together, even when the sampler is
+  cancelled meanwhile (the tab left).
+- **A failed read is not a restart**: a running light client whose status
+  read fails answers what it said last, so its whole counter is never taken
+  for a new one's.
 - **Lost bytes**: a light client stopped and started again between two
   samples loses what it moved after the first of them.
 

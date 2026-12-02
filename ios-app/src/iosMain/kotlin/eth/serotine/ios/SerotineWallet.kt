@@ -59,6 +59,7 @@ import eth.serotine.domain.usecase.FollowSentTransactions
 import eth.serotine.domain.usecase.FollowSwarmLogs
 import eth.serotine.domain.usecase.FollowTraffic
 import eth.serotine.domain.usecase.RecordTraffic
+import eth.serotine.domain.usecase.SaveTraffic
 import eth.serotine.domain.usecase.FollowUpgradeReports
 import eth.serotine.domain.usecase.HistoryNotingAccounts
 import eth.serotine.domain.usecase.HistoryRecordingSentTransfers
@@ -210,6 +211,9 @@ class SerotineWallet {
 
     /** The one recorder of the bytes on the wire, the engine's and the app's own, which the follower and the tab share. */
     private val recordTraffic = RecordTraffic(listOf(node.traffic, appTraffic), trafficLedger, localCalendar)
+
+    /** Records what moved since the last sample and writes the days out: at the pause and at exit. */
+    private val saveTraffic = SaveTraffic(recordTraffic, trafficLedger)
 
     // One record per process, read by the screens and written by the notices; this version's only.
     private val knownUpgrades = FileKnownUpgradeStore("$dataDir/upgrade.json", APP_VERSION)
@@ -418,7 +422,7 @@ class SerotineWallet {
         // The bytes on the wire, recorded for the Traffic tab whether or not it is shown.
         scope.launch {
             reportingFailure("recording the network traffic") {
-                FollowTraffic(recordTraffic, connectionMeter, node, trafficLedger)()
+                FollowTraffic(recordTraffic, connectionMeter, node, saveTraffic)()
             }
         }
         val center = NSNotificationCenter.defaultCenter
@@ -436,8 +440,8 @@ class SerotineWallet {
             // The shutdown blocks, so it runs off the main thread; the process ends when this
             // returns, so it is waited for, but only as long as the system's watchdog allows.
             val shutdown = scope.launch(Dispatchers.IO) {
-                // What the Traffic tab recorded since its last write: a file write, quick.
-                trafficLedger.flush()
+                // What moved since the Traffic tab's last sample, and what it recorded since its last write: quick.
+                saveTraffic()
                 node.shutdown()
             }
             runBlocking { withTimeoutOrNull(TERMINATE_WAIT) { shutdown.join() } }
@@ -478,7 +482,7 @@ class SerotineWallet {
                 foregroundWork = emptyList()
                 // What the Traffic tab recorded since its last write, while iOS still lets the app run: waited for
                 // with the pause.
-                val flushed = scope.launch { trafficLedger.flush() }
+                val flushed = scope.launch { saveTraffic() }
                 val pausing = node.pause()
                 scope.launch {
                     flushed.join()

@@ -150,6 +150,30 @@ private fun SettingsDebugScreenPreview() = SettingsPreview(
 private fun SettingsDebugScreenNotSavedPreview() =
     SettingsPreview(synced.copy(detailedView = true, debugScreen = false, debugScreenNotSaved = true))
 
+/**
+ * The Traffic tab turned on beside the Debug tab, in Detailed view (docs/network-traffic.md): Detailed view's note
+ * says turning it off hides both. Scrolled to the Advanced section.
+ */
+@Preview
+@Composable
+private fun SettingsTrafficScreenPreview() = SettingsPreview(
+    synced.copy(
+        detailedView = true,
+        debugScreen = true,
+        trafficScreen = true,
+        detailedViewNote = SettingsViewModel.BOTH_TABS_GO,
+    ),
+    atTheEnd = true,
+)
+
+/** A switch of the Traffic tab that could not be saved. */
+@Preview
+@Composable
+private fun SettingsTrafficScreenNotSavedPreview() = SettingsPreview(
+    synced.copy(detailedView = true, debugScreen = false, trafficScreen = false, trafficScreenNotSaved = true),
+    atTheEnd = true,
+)
+
 /** Detailed view turned on (docs/simple-ui.md, T1): the Debug tab's switch appears under it. */
 @Preview
 @Composable
@@ -476,6 +500,8 @@ internal val settingsScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("debug-build-capture-allowed") { SettingsDebugBuildCaptureAllowedPreview() },
     ScreenPreview("debug-screen") { SettingsDebugScreenPreview() },
     ScreenPreview("debug-screen-not-saved") { SettingsDebugScreenNotSavedPreview() },
+    ScreenPreview("traffic-screen") { SettingsTrafficScreenPreview() },
+    ScreenPreview("traffic-screen-not-saved") { SettingsTrafficScreenNotSavedPreview() },
     ScreenPreview("idle") { SettingsIdlePreview() },
     ScreenPreview("network-not-saved") { SettingsNetworkNotSavedPreview() },
     ScreenPreview("turn-off") { SettingsTurnOffPreview() },

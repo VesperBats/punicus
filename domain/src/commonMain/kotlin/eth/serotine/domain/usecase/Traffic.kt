@@ -42,7 +42,8 @@ import kotlin.time.TimeSource
  * [FollowTraffic] and the Traffic tab's [ObserveTraffic] share one, so no byte is counted twice
  * whichever of them samples. A counter that went down was started anew and counts from zero
  * ([ByteCount.since]); a light client stopped and started again between two samples loses what it
- * moved after the first of them. Byte counts only: nothing here is chain data.
+ * moved after the first of them; a source left out of a reading is taken as stopped, so a counter's adapter gives its
+ * last answer when a read of a source that runs on fails. Byte counts only: nothing here is chain data.
  */
 class RecordTraffic(
     private val counters: List<TrafficCounterReads>,
@@ -83,10 +84,14 @@ class RecordTraffic(
     private suspend fun sampleLocked(): TrafficSample {
         val read = buildMap { counters.forEach { putAll(it.read()) } }
         val grown = read.mapValues { (source, count) -> count.since(last[source]) }.filterValues { it.total > 0 }
-        last = read
-        if (grown.isNotEmpty()) {
-            ledger.add(calendar.today(), grown, metered = cost.value == ConnectionCost.METERED)
-            sinceStart.value = sinceStart.value.plus(grown)
+        // Committed whole, or not at all: a sampler cancelled halfway (the tab left) would leave what grew out of
+        // the ledger or this run's totals, never to be read again.
+        withContext(NonCancellable) {
+            if (grown.isNotEmpty()) {
+                ledger.add(calendar.today(), grown, metered = cost.value == ConnectionCost.METERED)
+                sinceStart.value = sinceStart.value.plus(grown)
+            }
+            last = read
         }
         val totals = sinceStart.value
         val now = timeSource.markNow()
@@ -125,13 +130,14 @@ data class TrafficSample(
  * tab is shown, so that today's, this week's and this month's figures have no gaps: the work no
  * screen owns, which a host runs for the life of its process. It follows the connection's cost from
  * [meter], recording each byte under the cost it moved at, and tells the engine ([metering]). When
- * cancelled it writes the [ledger] out. Runs until cancelled.
+ * cancelled it records what moved since its last sample and writes the ledger out ([SaveTraffic]). Runs until
+ * cancelled.
  */
 class FollowTraffic(
     private val record: RecordTraffic,
     private val meter: ConnectionMeter,
     private val metering: TrafficMetering,
-    private val ledger: TrafficLedger,
+    private val save: SaveTraffic,
     private val interval: Duration = SAMPLE_INTERVAL,
 ) {
     suspend operator fun invoke() {
@@ -149,13 +155,24 @@ class FollowTraffic(
                 }
             }
         } finally {
-            withContext(NonCancellable) { ledger.flush() }
+            withContext(NonCancellable) { save() }
         }
     }
 
     companion object {
         /** How often the bytes are recorded while the Traffic tab is not shown. */
         val SAMPLE_INTERVAL = 30.seconds
+    }
+}
+
+/**
+ * Records what moved since the last sample and writes the [ledger] out: what a host does as the app goes to the
+ * background or exits, so that what moved since the last sample is kept too (docs/network-traffic.md).
+ */
+class SaveTraffic(private val record: RecordTraffic, private val ledger: TrafficLedger) {
+    suspend operator fun invoke() {
+        record.sample()
+        ledger.flush()
     }
 }
 

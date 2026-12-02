@@ -76,6 +76,7 @@ import eth.serotine.domain.usecase.FollowSentTransactions
 import eth.serotine.domain.usecase.FollowSwarmLogs
 import eth.serotine.domain.usecase.FollowTraffic
 import eth.serotine.domain.usecase.RecordTraffic
+import eth.serotine.domain.usecase.SaveTraffic
 import eth.serotine.domain.usecase.FollowUpgradeReports
 import eth.serotine.domain.usecase.HistoryNotingAccounts
 import eth.serotine.domain.usecase.HistoryRecordingSentTransfers
@@ -224,6 +225,7 @@ private fun openWallet(dataDir: File) {
     )
     // The one recorder of the bytes on the wire, the engine's and the app's own, which the follower and the tab share.
     val recordTraffic = RecordTraffic(listOf(node.traffic, appTraffic), trafficLedger, localCalendar)
+    val saveTraffic = SaveTraffic(recordTraffic, trafficLedger)
     // One record per process, read by the screens and written by the notices; this version's only.
     val knownUpgrades = FileKnownUpgradeStore(dataDir.resolve("upgrade.json").path, APP_VERSION)
     // Each network's upgrades are told apart: its own notices and record.
@@ -354,7 +356,7 @@ private fun openWallet(dataDir: File) {
             // The bytes on the wire, recorded for the Traffic tab whether or not it is shown. A failure ends it, never
             // the wallet.
             try {
-                FollowTraffic(recordTraffic, connectionMeter, node, trafficLedger)()
+                FollowTraffic(recordTraffic, connectionMeter, node, saveTraffic)()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -662,8 +664,8 @@ private fun openWallet(dataDir: File) {
     // refuses the next launch for long. exitProcess in finally, so a shutdown that throws
     // still ends the process.
     try {
-        // What the Traffic tab recorded since its last write: a file write, quick.
-        runBlocking { trafficLedger.flush() }
+        // What moved since the Traffic tab's last sample, and what it recorded since its last write: quick.
+        runBlocking { saveTraffic() }
         thread(name = "myotis-shutdown", isDaemon = true) { node.shutdown() }.join(ENGINE_SHUTDOWN_WAIT_MS)
     } finally {
         exitProcess(0)

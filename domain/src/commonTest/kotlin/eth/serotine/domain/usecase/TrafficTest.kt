@@ -148,7 +148,7 @@ class TrafficTest {
         val meter = FakeConnectionMeter(ConnectionCost.METERED)
         val reported = mutableListOf<ConnectionCost>()
         val job = backgroundScope.launch {
-            FollowTraffic(record, meter, { reported += it }, ledger, interval = 30.seconds)()
+            FollowTraffic(record, meter, { reported += it }, SaveTraffic(record, ledger), interval = 30.seconds)()
         }
         engine.counts = mapOf(el to ByteCount(10, 0))
         runCurrent()
@@ -158,9 +158,32 @@ class TrafficTest {
         assertEquals(ByteCount(25, 0), ledger.days.value.getValue(calendar.day).getValue(el).bytes)
 
         assertFalse(ledger.flushed)
+        // What moved since the last sample is recorded before the ledger is written out.
+        engine.counts = mapOf(el to ByteCount(40, 2))
         job.cancel()
         runCurrent()
         assertTrue(ledger.flushed)
+        assertEquals(ByteCount(40, 2), ledger.days.value.getValue(calendar.day).getValue(el).bytes)
+    }
+
+    @Test
+    fun aSampleCancelledWhileTheLedgerWritesIsStillCommittedWhole() = runTest {
+        val slow = object : TrafficLedger by ledger {
+            override suspend fun add(day: LocalDay, bytes: Map<TrafficSource, ByteCount>, metered: Boolean) {
+                kotlinx.coroutines.delay(1_000)
+                ledger.add(day, bytes, metered)
+            }
+        }
+        val recorder = RecordTraffic(listOf(engine), slow, calendar, time)
+        engine.counts = mapOf(el to ByteCount(100, 10))
+        val sampling = backgroundScope.launch { recorder.sample() }
+        runCurrent()
+        sampling.cancel()
+        advanceTimeBy(2_000)
+        assertEquals(ByteCount(100, 10), ledger.days.value.getValue(calendar.day).getValue(el).bytes)
+        // The next sample adds only what grew since.
+        engine.counts = mapOf(el to ByteCount(130, 10))
+        assertEquals(ByteCount(130, 10), recorder.sample().sinceStart[el])
     }
 
     @Test

@@ -89,6 +89,7 @@ import eth.serotine.domain.usecase.FollowSentTransactions
 import eth.serotine.domain.usecase.FollowSwarmLogs
 import eth.serotine.domain.usecase.FollowTraffic
 import eth.serotine.domain.usecase.RecordTraffic
+import eth.serotine.domain.usecase.SaveTraffic
 import eth.serotine.domain.usecase.FollowUpgradeReports
 import eth.serotine.domain.usecase.HistoryNotingAccounts
 import eth.serotine.domain.usecase.HistoryRecordingSentTransfers
@@ -198,9 +199,10 @@ class SerotineApplication : Application() {
     private val localCalendar = DeviceCalendar()
     private val trafficScreen by lazy { FileTrafficScreen(filesDir.resolve("traffic-screen.json").path) }
     private val recordTraffic by lazy { RecordTraffic(listOf(node.traffic, appTraffic), trafficLedger, localCalendar) }
+    private val saveTraffic by lazy { SaveTraffic(recordTraffic, trafficLedger) }
 
     /** Records the bytes on the wire for the life of the process, the connection's cost told to the engine. */
-    private suspend fun followTraffic() = FollowTraffic(recordTraffic, connectionMeter, node, trafficLedger)()
+    private suspend fun followTraffic() = FollowTraffic(recordTraffic, connectionMeter, node, saveTraffic)()
 
     /**
      * Keeps the engine's addr1 reader to the experimental setting, for the life of the process (owner's decisions,
@@ -618,8 +620,9 @@ class SerotineApplication : Application() {
     private var outboxSends: Job? = null
     private val sleep = Runnable {
         node.pause()
-        // What the Traffic tab recorded since its last write, while the process may still be ended.
-        scope.launch { trafficLedger.flush() }
+        // What moved since the Traffic tab's last sample, and what it recorded since its last write, while the
+        // process may still be ended.
+        scope.launch { saveTraffic() }
     }
     private val stopAppWork = Runnable {
         following?.cancel()

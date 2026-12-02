@@ -573,16 +573,24 @@ class MyotisHost private constructor(
         /** Spaces out this network's background re-proofs of different accounts (#253). */
         private val pacer = ReadPacer()
 
-        /** The bytes the running light client moved, as the engine counts them; null when it is not running. */
+        /**
+         * The bytes the running light client moved, as the engine counts them; null when it is not running. A read
+         * that fails gives the handle's last answer ([LastUsage]): it runs on, and is still counting.
+         */
         fun dataUsage(): DataUsage? {
             val running = state as? ChainState.Running ?: return null
-            return try {
-                running.handle.status()?.dataUsage()
-            } catch (e: Throwable) {
-                // Throwable: the status crosses JNA. No reading this time.
-                null
+            return usage.read(running.handle) {
+                try {
+                    running.handle.status()?.dataUsage()
+                } catch (e: Throwable) {
+                    // Throwable: the status crosses JNA.
+                    null
+                }
             }
         }
+
+        /** What [dataUsage] last read of the running handle. */
+        private val usage = LastUsage<ChainHandle, DataUsage>()
 
         /** Whether this network's values update live: a readable verified head with block access lists. */
         fun live(): Boolean {
