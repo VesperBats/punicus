@@ -12,6 +12,14 @@ and issues of this repository.
 
 ### Added
 
+- A transaction in Activity can be described on a tap: *Describe this
+  transaction* on its detail reads its call (from this device's record, or by
+  downloading its block, whose usual size the button says) and puts it in
+  words as the built-in descriptions would before signing, a Safe's
+  execution as what the Safe ran. It says it is described after the fact,
+  against the contract's code as it is today, and for an upgradeable
+  contract that the code may have been different then.
+
 - Gnosis Pay's app can ask, over WalletConnect, for a change of the card's
   daily limit, and Punicus reads it: "Sets the Gnosis Pay card's spending
   limit to 8,000 a day", every value raw. It is signed only through the
