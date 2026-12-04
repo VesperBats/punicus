@@ -34,6 +34,7 @@ import eth.serotine.domain.usecase.FetchFreshCheckpoint
 import eth.serotine.domain.usecase.NetworkOverview
 import eth.serotine.domain.usecase.ObserveAddressIndexStatus
 import eth.serotine.domain.usecase.ObserveDebugScreen
+import eth.serotine.domain.usecase.ObserveTrafficScreen
 import eth.serotine.domain.usecase.ObserveDisplayCurrencies
 import eth.serotine.domain.usecase.ObserveHeavyDownloads
 import eth.serotine.domain.usecase.ObserveInterfaceMode
@@ -43,6 +44,7 @@ import eth.serotine.domain.usecase.ObserveNetworkOverview
 import eth.serotine.domain.usecase.ObserveOutbox
 import eth.serotine.domain.usecase.ObserveSyncPolicy
 import eth.serotine.domain.usecase.SetDebugScreen
+import eth.serotine.domain.usecase.SetTrafficScreen
 import eth.serotine.domain.usecase.SetInterfaceMode
 import eth.serotine.domain.usecase.SetNetworkEnabled
 import eth.serotine.domain.usecase.SetSyncPolicy
@@ -61,6 +63,7 @@ import eth.serotine.ui.ListCatalog
 import eth.serotine.ui.MemoryAddressIndexSetting
 import eth.serotine.ui.MemoryCurrencySetting
 import eth.serotine.ui.MemoryDebugScreen
+import eth.serotine.ui.MemoryTrafficScreen
 import eth.serotine.ui.MemoryInterfaceMode
 import eth.serotine.ui.MemoryMeteredDownloads
 import eth.serotine.ui.MemoryNetworkSettings
@@ -121,6 +124,7 @@ class SettingsViewModelTest {
     private val accounts = FakeAccounts(main)
     private val networks = MemoryNetworkSettings()
     private val debugScreen = MemoryDebugScreen()
+    private val trafficScreen = MemoryTrafficScreen()
     private val interfaceMode = MemoryInterfaceMode()
     private val currency = MemoryCurrencySetting()
     private val policy = MemorySyncPolicy()
@@ -170,6 +174,8 @@ class SettingsViewModelTest {
                 ObserveAddressIndexStatus(it, addressIndexSetting, importers)
             },
             turnAddressIndex = addressIndex?.let { TurnAddressIndex(it, addressIndexSetting, importers) },
+            observeTrafficScreen = ObserveTrafficScreen(trafficScreen),
+            setTrafficScreen = SetTrafficScreen(trafficScreen),
         )
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
@@ -485,6 +491,30 @@ class SettingsViewModelTest {
         runCurrent()
         assertEquals(false, viewModel.uiState.value.debugScreen)
         assertFalse(viewModel.uiState.value.debugScreenNotSaved)
+    }
+
+    @Test
+    fun theTrafficTabsSwitchIsDetailedViewsAndSaysWhenItCouldNotBeSaved() = runTest {
+        val viewModel = viewModel()
+        assertNull(viewModel.uiState.value.trafficScreen, "simple mode offers no switch")
+
+        viewModel.showDetailedView(true)
+        runCurrent()
+        assertEquals(false, viewModel.uiState.value.trafficScreen)
+
+        viewModel.showTrafficScreen(true)
+        runCurrent()
+        assertEquals(true, viewModel.uiState.value.trafficScreen)
+        assertEquals(SettingsViewModel.TRAFFIC_TAB_GOES, viewModel.uiState.value.detailedViewNote)
+        viewModel.showDebugScreen(true)
+        runCurrent()
+        assertEquals(SettingsViewModel.BOTH_TABS_GO, viewModel.uiState.value.detailedViewNote)
+
+        trafficScreen.failSaves = true
+        viewModel.showTrafficScreen(false)
+        runCurrent()
+        assertEquals(true, viewModel.uiState.value.trafficScreen)
+        assertTrue(viewModel.uiState.value.trafficScreenNotSaved)
     }
 
     @Test

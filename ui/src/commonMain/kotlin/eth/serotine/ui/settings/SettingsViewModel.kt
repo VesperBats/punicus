@@ -19,6 +19,7 @@ import eth.serotine.domain.usecase.HeavyDownloads
 import eth.serotine.domain.usecase.NetworkOverview
 import eth.serotine.domain.usecase.ObserveAddressIndexStatus
 import eth.serotine.domain.usecase.ObserveDebugScreen
+import eth.serotine.domain.usecase.ObserveTrafficScreen
 import eth.serotine.domain.usecase.ObserveDisplayCurrencies
 import eth.serotine.domain.usecase.ObserveHeavyDownloads
 import eth.serotine.domain.usecase.ObserveInterfaceMode
@@ -28,6 +29,7 @@ import eth.serotine.domain.usecase.ObserveNetworkOverview
 import eth.serotine.domain.usecase.ObserveOutbox
 import eth.serotine.domain.usecase.ObserveSyncPolicy
 import eth.serotine.domain.usecase.SetDebugScreen
+import eth.serotine.domain.usecase.SetTrafficScreen
 import eth.serotine.domain.usecase.SetInterfaceMode
 import eth.serotine.domain.usecase.SetNetworkEnabled
 import eth.serotine.domain.usecase.SetSyncPolicy
@@ -105,6 +107,10 @@ class SettingsViewModel(
     observeAddressIndex: ObserveAddressIndexStatus? = null,
     /** Turns it on, for the key pinned in the release, or off; null with [observeAddressIndex]. */
     private val turnAddressIndex: TurnAddressIndex? = null,
+    /** Whether the Traffic tab is on (docs/network-traffic.md); null offers no switch for it. */
+    observeTrafficScreen: ObserveTrafficScreen? = null,
+    /** Turns the Traffic tab on or off; null with [observeTrafficScreen]. */
+    private val setTrafficScreen: SetTrafficScreen? = null,
 ) : ViewModel() {
 
     /** Whether the last switch of the addr1 history could not be saved. */
@@ -121,6 +127,14 @@ class SettingsViewModel(
 
     /** Whether the last switch of the Debug tab could not be saved. */
     private val debugScreenNotSaved = MutableStateFlow(false)
+
+    /** Whether the last switch of the Traffic tab could not be saved. */
+    private val trafficScreenNotSaved = MutableStateFlow(false)
+
+    /** The Traffic tab's switch as read and as last saved; off where no switch is offered. */
+    private val trafficSwitch = observeTrafficScreen
+        ?.let { observe -> combine(observe(), trafficScreenNotSaved, ::Pair) }
+        ?: flowOf<Pair<Boolean?, Boolean>>(null to false)
 
     /** Whether the last switch of Detailed view could not be saved. */
     private val detailedViewNotSaved = MutableStateFlow(false)
@@ -248,6 +262,20 @@ class SettingsViewModel(
                 state.copy(meteredDownloads = downloads.item(notSaved))
             }
             .combine(addressIndex) { state, item -> state.copy(addressIndex = item) }
+            .combine(trafficSwitch) { state, (on, notSaved) ->
+                // The Traffic tab is Detailed view's alone, as the Debug tab is.
+                val shown = on?.takeIf { state.detailedView }
+                state.copy(
+                    trafficScreen = shown,
+                    trafficScreenNotSaved = notSaved,
+                    // Simple mode hides it too: said where it is done.
+                    detailedViewNote = if (shown == true) {
+                        if (state.detailedViewNote == null) TRAFFIC_TAB_GOES else BOTH_TABS_GO
+                    } else {
+                        state.detailedViewNote
+                    },
+                )
+            }
             .stateIn(
                 viewModelScope,
                 // A tab back after the timeout must not show an old head as current.
@@ -376,6 +404,15 @@ class SettingsViewModel(
      */
     fun showDebugScreen(shown: Boolean) {
         viewModelScope.launch { debugScreenNotSaved.value = !setDebugScreen(shown) }
+    }
+
+    /**
+     * Shows the Traffic tab, or hides it; the bytes are recorded either way. A switch that cannot be saved leaves the
+     * row as it was, saying so.
+     */
+    fun showTrafficScreen(shown: Boolean) {
+        val set = setTrafficScreen ?: return
+        viewModelScope.launch { trafficScreenNotSaved.value = !set(shown) }
     }
 
     /**
@@ -536,6 +573,12 @@ class SettingsViewModel(
     internal companion object {
         /** What turning Detailed view off does to a Debug tab that is on. */
         const val DEBUG_TAB_GOES = "Turning it off also hides the Debug tab and empties its log."
+
+        /** What turning Detailed view off does to a Traffic tab that is on. */
+        const val TRAFFIC_TAB_GOES = "Turning it off also hides the Traffic tab."
+
+        /** What turning Detailed view off does with both tabs on. */
+        const val BOTH_TABS_GO = "Turning it off also hides the Debug tab, which empties its log, and the Traffic tab."
 
         /**
          * What turning *Sign while syncing* off leaves in place while the outbox holds [queued]

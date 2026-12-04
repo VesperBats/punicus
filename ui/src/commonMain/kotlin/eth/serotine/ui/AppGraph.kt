@@ -33,6 +33,9 @@ import eth.serotine.domain.repository.DappSessions
 import eth.serotine.domain.repository.DappSiteMemory
 import eth.serotine.domain.repository.DebugLog
 import eth.serotine.domain.repository.DebugScreenSetting
+import eth.serotine.domain.repository.LocalCalendar
+import eth.serotine.domain.repository.TrafficLedger
+import eth.serotine.domain.repository.TrafficScreenSetting
 import eth.serotine.domain.repository.DelayModules
 import eth.serotine.domain.repository.DisplayCurrencySetting
 import eth.serotine.domain.repository.EnsNfts
@@ -152,6 +155,11 @@ import eth.serotine.domain.usecase.ObserveDappMessages
 import eth.serotine.domain.usecase.ObserveDebugLog
 import eth.serotine.domain.usecase.ObserveDebugScreen
 import eth.serotine.domain.usecase.ObserveDebugTab
+import eth.serotine.domain.usecase.ObserveTraffic
+import eth.serotine.domain.usecase.ObserveTrafficScreen
+import eth.serotine.domain.usecase.ObserveTrafficTab
+import eth.serotine.domain.usecase.RecordTraffic
+import eth.serotine.domain.usecase.SetTrafficScreen
 import eth.serotine.domain.usecase.ObserveDisplayCurrencies
 import eth.serotine.domain.usecase.ObserveEnabledNetworks
 import eth.serotine.domain.usecase.ObserveEnsNames
@@ -283,6 +291,8 @@ import eth.serotine.ui.dapprequest.DappRequestsWaitingViewModel
 import eth.serotine.ui.dapptransaction.DappTransactionViewModel
 import eth.serotine.ui.debug.DebugTabViewModel
 import eth.serotine.ui.debug.DebugViewModel
+import eth.serotine.ui.traffic.TrafficTabViewModel
+import eth.serotine.ui.traffic.TrafficViewModel
 import eth.serotine.ui.deriveaccount.DeriveAccountViewModel
 import eth.serotine.ui.gnosispay.GnosisPayViewModel
 import eth.serotine.ui.handoff.HandoffViewModel
@@ -549,6 +559,17 @@ class AppGraph(
     private val addressIndexArchive: AddressIndexArchive? = null,
     /** Whether the user dismissed the first start's notice (owner's request, 2026-11-26). */
     private val firstRunNotice: FirstRunNotice,
+    /**
+     * The bytes on the wire, recorded for the Traffic tab (docs/network-traffic.md): the host's one instance, which its
+     * `FollowTraffic` samples too, so no byte is counted twice.
+     */
+    private val recordTraffic: RecordTraffic,
+    /** The bytes of each day, kept for this week's and this month's figures: the instance [recordTraffic] adds to. */
+    private val trafficLedger: TrafficLedger,
+    /** Which local day it is: the calendar [recordTraffic] dates its bytes by. */
+    private val localCalendar: LocalCalendar,
+    /** Whether the user turned the Traffic tab on in Settings. */
+    private val trafficScreen: TrafficScreenSetting,
 ) {
     /** The one [WalletChanges] of the app: imports and removals never interleave. */
     private val walletChanges = WalletChanges()
@@ -1222,6 +1243,8 @@ class AppGraph(
             turnAddressIndex = addressIndex?.let { history ->
                 addressIndexSetting?.let { TurnAddressIndex(history, it, addressIndexImporters) }
             },
+            observeTrafficScreen = ObserveTrafficScreen(trafficScreen),
+            setTrafficScreen = SetTrafficScreen(trafficScreen),
         )
 
     /** Whether the bottom bar shows the Debug tab: one for the app, in the host's scope. */
@@ -1233,6 +1256,13 @@ class AppGraph(
 
     /** The view the screens are drawn in: one for the app, in the host's scope. */
     fun interfaceModeViewModel(): InterfaceModeViewModel = InterfaceModeViewModel(ObserveInterfaceMode(interfaceMode))
+
+    /** Whether the bottom bar shows the Traffic tab: one for the app, in the host's scope. */
+    fun trafficTabViewModel(): TrafficTabViewModel = TrafficTabViewModel(ObserveTrafficTab(trafficScreen, interfaceMode))
+
+    /** The Traffic tab: the bytes on the wire, per network and layer, now and per period. */
+    fun trafficViewModel(): TrafficViewModel =
+        TrafficViewModel(ObserveTraffic(recordTraffic, trafficLedger, localCalendar, networkSettings))
 
     /** The Debug tab: the debug log. */
     fun debugViewModel(): DebugViewModel =

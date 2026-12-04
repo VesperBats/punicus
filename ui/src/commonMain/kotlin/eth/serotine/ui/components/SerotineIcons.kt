@@ -108,6 +108,15 @@ object SerotineIcons {
         symbol("NorthEast", "m216-160-56-56 464-464H360v-80h400v400h-80v-264L216-160Z")
     }
 
+    /** An arrow up beside an arrow down: data sent and received, the Traffic tab. Material Symbols `swap_vert`. */
+    val Traffic: ImageVector by lazy {
+        symbol(
+            "Traffic",
+            "M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103" +
+            "v-287h80v287l103-103 57 56L600-80Z",
+        )
+    }
+
     /** An arrow into a tray: importing a recovery phrase. Material Symbols `download`. */
     val Download: ImageVector by lazy {
         symbol(

@@ -64,7 +64,11 @@ import eth.serotine.domain.model.CowOrderUid
 import eth.serotine.domain.model.DappTransactionRequest
 import eth.serotine.domain.model.InterfaceMode
 import eth.serotine.domain.model.Mnemonic
+import eth.serotine.domain.model.ByteCount
+import eth.serotine.domain.model.LocalDay
 import eth.serotine.domain.model.Network
+import eth.serotine.domain.model.TrafficLayer
+import eth.serotine.domain.model.TrafficSource
 import eth.serotine.domain.model.NetworkUpgrade
 import eth.serotine.domain.model.PerAppAccount
 import eth.serotine.domain.model.PersonalMessage
@@ -155,6 +159,7 @@ import eth.serotine.domain.usecase.HistoryRecordingSentTransfers
 import eth.serotine.domain.usecase.ListDeployedSafe
 import eth.serotine.domain.usecase.NetworkDemand
 import eth.serotine.domain.usecase.OutboxLock
+import eth.serotine.domain.usecase.RecordTraffic
 import eth.serotine.domain.usecase.WatchAddress
 import eth.serotine.ui.accountdetail.ACCOUNT_ADDRESS_TAG
 import eth.serotine.ui.accountdetail.ACCOUNT_ASSET_TAG
@@ -210,6 +215,8 @@ import eth.serotine.ui.send.SEND_AMOUNT_REVIEWED_TAG
 import eth.serotine.ui.send.SEND_PASSWORD_TAG
 import eth.serotine.ui.send.SEND_SIGN_TAG
 import eth.serotine.ui.settings.SETTINGS_DEBUG_SCREEN_TAG
+import eth.serotine.ui.settings.SETTINGS_TRAFFIC_SCREEN_TAG
+import eth.serotine.ui.traffic.TRAFFIC_SECTION_TAG
 import eth.serotine.ui.settings.SETTINGS_DETAILED_VIEW_TAG
 import eth.serotine.ui.settings.SETTINGS_NETWORK_TAG
 import eth.serotine.ui.settings.SETTINGS_VERSION_TAG
@@ -333,6 +340,10 @@ class AppNavigationTest {
 
     private val debugLog = FakeDebugLog()
     private val debugScreen = MemoryDebugScreen()
+    private val trafficScreen = MemoryTrafficScreen()
+    private val trafficLedger = MemoryTrafficLedger()
+    private val trafficCounters = FakeTrafficCounters()
+    private val trafficDay = LocalDay.parse("2026-12-10")!!
     // These tests were written for the detailed screens; simple mode's are tested on their own.
     private val interfaceMode = MemoryInterfaceMode(InterfaceMode.DETAILED)
 
@@ -511,6 +522,10 @@ class AppNavigationTest {
         dappSites = MemoryDappSites(),
         perAppAliases = MemoryAliases(),
         dappConnectionsOff = true,
+        recordTraffic = RecordTraffic(listOf(trafficCounters), trafficLedger, { trafficDay }),
+        trafficLedger = trafficLedger,
+        localCalendar = { trafficDay },
+        trafficScreen = trafficScreen,
     )
 
     private val daily = Account(
@@ -869,6 +884,33 @@ class AppNavigationTest {
         rule.onNodeWithTag(SETTINGS_DEBUG_SCREEN_TAG).performScrollTo().performClick()
         rule.waitUntil { !debugScreen.enabled.value }
         rule.onNodeWithText("Debug").assertDoesNotExist()
+    }
+
+    @Test
+    fun theTrafficTabShowsOnceTurnedOnInSettingsAndGoesInSimpleMode() {
+        accounts.value = listOf(daily)
+        trafficCounters.counts = mapOf(TrafficSource.Engine(Network.SEPOLIA, TrafficLayer.CL) to ByteCount(4_500, 1_200))
+        showApp()
+        rule.onNodeWithText("Traffic").assertDoesNotExist()
+
+        rule.onNodeWithText("Settings").performClick()
+        rule.onNodeWithTag(SETTINGS_TRAFFIC_SCREEN_TAG).performScrollTo().performClick()
+        rule.waitUntil { trafficScreen.enabled.value }
+        rule.onNodeWithText("Traffic").performClick()
+        rule.onNodeWithTag(TRAFFIC_SECTION_TAG + "All").assertIsDisplayed()
+        rule.onNodeWithTag(TRAFFIC_SECTION_TAG + "Sepolia (testnet)").performScrollTo().assertIsDisplayed()
+
+        // Traffic took Settings' place over the Accounts tab, as Debug does.
+        rule.onNodeWithText("Accounts").performClick()
+        rule.onAllNodesWithText("Traffic").assertCountEquals(1)
+
+        // Simple mode hides the tab, its switch kept.
+        rule.onNodeWithText("Settings").performClick()
+        rule.onNodeWithTag(SETTINGS_DETAILED_VIEW_TAG).performScrollTo().performClick()
+        rule.waitUntil { interfaceMode.mode.value == InterfaceMode.SIMPLE }
+        rule.onNodeWithText("Traffic").assertDoesNotExist()
+        rule.onNodeWithTag(SETTINGS_TRAFFIC_SCREEN_TAG).assertDoesNotExist()
+        assertTrue(trafficScreen.enabled.value)
     }
 
     @Test

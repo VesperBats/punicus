@@ -10,7 +10,10 @@ import eth.serotine.data.safe.SafeDeployments
 import eth.serotine.data.swaps.UniswapDeployments
 import eth.serotine.data.tokens.BuiltInTokens
 import eth.serotine.domain.model.Address
+import eth.serotine.domain.model.ByteCount
 import eth.serotine.domain.model.Network
+import eth.serotine.domain.model.TrafficLayer
+import eth.serotine.domain.model.TrafficSource
 import eth.serotine.domain.repository.AddressKinds
 import eth.serotine.domain.repository.BlockTimes
 import eth.serotine.domain.repository.BlockTransactions
@@ -43,13 +46,18 @@ import eth.serotine.domain.repository.KeptSafes
 import eth.serotine.domain.repository.KeptTransactionInputs
 import eth.serotine.domain.repository.TransactionInputs
 import eth.serotine.domain.repository.UniswapV3Chain
+import eth.serotine.domain.repository.ConnectionCost
+import eth.serotine.domain.repository.TrafficCounterReads
+import eth.serotine.domain.repository.TrafficMetering
 import io.myotis.engine.ios.BeaconState
 import io.myotis.engine.ios.ChainHandle
+import io.myotis.engine.ios.DataUsage
 import io.myotis.engine.ios.EngineConfig
 import io.myotis.engine.ios.EnsRoot
 import io.myotis.engine.ios.LifecycleState
 import io.myotis.engine.ios.Myotis
 import io.myotis.engine.ios.MyotisEngine
+import io.myotis.engine.ios.NetworkMetering
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -103,7 +111,7 @@ class MyotisHost private constructor(
     private val apiLog: LogSink?,
     keptInputsPath: String?,
     keptSafesPath: String?,
-) : LightClientControl, StaleAnchorConsent, FreshCheckpoints, NetworkFreshness {
+) : LightClientControl, StaleAnchorConsent, FreshCheckpoints, NetworkFreshness, TrafficMetering {
 
     /** The engine of this process: none until a first start, [Absent] when it cannot be created here. */
     private sealed interface EngineState {
@@ -227,6 +235,41 @@ class MyotisHost private constructor(
 
     /** What a built-in ENS collection's token stands for, verified (issue #246). */
     val ensNfts: EnsNfts = routed.ensNfts
+
+    /**
+     * The bytes each running light client moved since it started, by layer, as the engine counts them on the wire
+     * (`StatusSnapshot.dataUsage`, docs/network-traffic.md): a status read per network, off the caller's thread. A
+     * light client that is not running is left out, and so is one whose status cannot be read.
+     */
+    val traffic: TrafficCounterReads = object : TrafficCounterReads {
+        override suspend fun read(): Map<TrafficSource, ByteCount> = withContext(Dispatchers.IO) {
+            buildMap { nodes.forEach { (network, node) -> node.dataUsage()?.let { putAll(trafficOf(network, it)) } } }
+        }
+    }
+
+    /** The connection's cost as last reported, which an engine created later is told at its creation. */
+    @Volatile
+    private var metering: NetworkMetering = NetworkMetering.UNKNOWN
+
+    /** Tells the engine what the connection costs now, on the control dispatcher: now, or once it is created. */
+    override fun setConnectionCost(cost: ConnectionCost) {
+        val now = when (cost) {
+            ConnectionCost.METERED -> NetworkMetering.METERED
+            ConnectionCost.UNMETERED -> NetworkMetering.UNMETERED
+            ConnectionCost.NOT_REPORTED -> NetworkMetering.UNKNOWN
+        }
+        metering = now
+        onControl { (engine as? EngineState.Created)?.engine?.let { applyMetering(it, now) } }
+    }
+
+    /** Hands [now] to [engine]; never throws (the call crosses the engine's C ABI). */
+    private fun applyMetering(engine: MyotisEngine, now: NetworkMetering) {
+        try {
+            engine.setNetworkMetering(now)
+        } catch (e: Throwable) {
+            log("Punicus: the engine could not take the connection's cost: $e")
+        }
+    }
 
     /** Starts [network]'s light client, or stops it ([LightClientRun.IDLE], [LightClientRun.OFF]). Returns at once. */
     override fun set(network: Network, run: LightClientRun) {
@@ -375,6 +418,8 @@ class MyotisHost private constructor(
         }
         engine = EngineState.Created(created)
         createDirectory(dataDir)
+        // The connection's cost as last reported, for the engine's own per-day figures.
+        applyMetering(created, metering)
         // The engine's own log, in a debug build: the one account of why a sync stalls.
         if (debugLog != null) {
             logPump = scope.launch { EngineLogPump(Myotis::drainLogs, debugLog).run(ENGINE_LOG_INTERVAL) }
@@ -430,6 +475,25 @@ class MyotisHost private constructor(
 
         /** Spaces out this network's background re-proofs of different accounts (#253). */
         private val pacer = ReadPacer()
+
+        /**
+         * The bytes the running light client moved, as the engine counts them; null when it is not running. A read
+         * that fails gives the handle's last answer ([LastUsage]): it runs on, and is still counting.
+         */
+        fun dataUsage(): DataUsage? {
+            val running = state as? ChainState.Running ?: return null
+            return usage.read(running.handle) {
+                try {
+                    running.handle.status().dataUsage
+                } catch (e: Throwable) {
+                    // A status out of shape (the iOS module fails closed on drift).
+                    null
+                }
+            }
+        }
+
+        /** What [dataUsage] last read of the running handle. */
+        private val usage = LastUsage<ChainHandle, DataUsage>()
 
         /** Whether this network's values update live: a readable verified head with block access lists. */
         fun live(): Boolean {
@@ -912,3 +976,11 @@ private fun createDirectory(path: String) {
         error = null,
     )
 }
+
+/** [usage]'s bytes as [network]'s two layers'. */
+internal fun trafficOf(network: Network, usage: DataUsage): Map<TrafficSource, ByteCount> = mapOf(
+    TrafficSource.Engine(network, TrafficLayer.EL) to
+        ByteCount(usage.elBytesIn.coerceAtLeast(0), usage.elBytesOut.coerceAtLeast(0)),
+    TrafficSource.Engine(network, TrafficLayer.CL) to
+        ByteCount(usage.clBytesIn.coerceAtLeast(0), usage.clBytesOut.coerceAtLeast(0)),
+)
