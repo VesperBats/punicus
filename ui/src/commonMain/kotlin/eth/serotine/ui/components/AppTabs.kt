@@ -26,6 +26,9 @@ object AppTabs {
 
     /** The debug log, shown only while the user has it turned on in Settings. */
     val DEBUG = TabItem("Debug", Icons.Filled.Build)
+
+    /** The bytes the app sends and receives, shown only while the user has it turned on in Settings. */
+    val TRAFFIC = TabItem("Traffic", SerotineIcons.Traffic)
 }
 
 /** The [tabs] at the side of a wide window, [selected] marked; a tap asks [onSelect]. */

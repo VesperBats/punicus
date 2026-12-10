@@ -30,6 +30,10 @@ import eth.serotine.data.settings.FileInterfaceMode
 import eth.serotine.data.settings.FileMeteredDownloads
 import eth.serotine.data.settings.FileSwapVenue
 import eth.serotine.data.settings.FileSyncPolicy
+import eth.serotine.data.settings.FileTrafficScreen
+import eth.serotine.data.traffic.AppTrafficCounters
+import eth.serotine.data.traffic.DeviceCalendar
+import eth.serotine.data.traffic.FileTrafficLedger
 import eth.serotine.data.swaps.FileWaitingSwaps
 import eth.serotine.data.swarm.FileSwarmCandidates
 import eth.serotine.data.tokens.BuiltInTokenCatalog
@@ -53,6 +57,9 @@ import eth.serotine.domain.usecase.FollowOutbox
 import eth.serotine.domain.usecase.FollowSafeDeployments
 import eth.serotine.domain.usecase.FollowSentTransactions
 import eth.serotine.domain.usecase.FollowSwarmLogs
+import eth.serotine.domain.usecase.FollowTraffic
+import eth.serotine.domain.usecase.RecordTraffic
+import eth.serotine.domain.usecase.SaveTraffic
 import eth.serotine.domain.usecase.FollowUpgradeReports
 import eth.serotine.domain.usecase.HistoryNotingAccounts
 import eth.serotine.domain.usecase.HistoryRecordingSentTransfers
@@ -167,6 +174,16 @@ class SerotineWallet {
     private val connectionMeter = IosConnectionMeter()
     private val meteredDownloads = FileMeteredDownloads("$dataDir/metered-downloads.json")
 
+    /**
+     * The Traffic tab (docs/network-traffic.md): the app's own connections' byte counters, the bytes of each day kept
+     * for this week's and this month's figures, the calendar they are dated by, and the tab's switch. App-private
+     * files, byte counts only.
+     */
+    private val appTraffic = AppTrafficCounters()
+    private val trafficLedger = FileTrafficLedger("$dataDir/traffic.json")
+    private val localCalendar = DeviceCalendar()
+    private val trafficScreen = FileTrafficScreen("$dataDir/traffic-screen.json")
+
     // One engine, one light client per network that is on and needed: FollowNetworks starts with
     // the wallet and runs for the life of the process (docs/networks.md, *The engine host*). The
     // engine's state can be fetched again, so it stays out of backups. The balances last verified
@@ -192,6 +209,12 @@ class SerotineWallet {
         )
     }
 
+    /** The one recorder of the bytes on the wire, the engine's and the app's own, which the follower and the tab share. */
+    private val recordTraffic = RecordTraffic(listOf(node.traffic, appTraffic), trafficLedger, localCalendar)
+
+    /** Records what moved since the last sample and writes the days out: at the pause and at exit. */
+    private val saveTraffic = SaveTraffic(recordTraffic, trafficLedger)
+
     // One record per process, read by the screens and written by the notices; this version's only.
     private val knownUpgrades = FileKnownUpgradeStore("$dataDir/upgrade.json", APP_VERSION)
 
@@ -210,7 +233,7 @@ class SerotineWallet {
      */
     @OptIn(ExperimentalNativeApi::class)
     private val dappProjectId = WalletConnectDapps.projectIdFor(debug = Platform.isDebugBinary)
-    private val dapps = WalletConnectDapps("$dataDir/walletconnect/state.json", dappProjectId)
+    private val dapps = WalletConnectDapps("$dataDir/walletconnect/state.json", dappProjectId, appTraffic)
 
     /** Each network's notifications, apart: held here, as the first one is the notification center's delegate. */
     private val notifiers = Network.entries.associateWith(::IosUpgradeNotifier)
@@ -337,7 +360,7 @@ class SerotineWallet {
             // Myotis's iOS module reads a block by number, no finalized block's own time is known here,
             // so no CoW order is offered on iOS (docs/swaps.md, *Proving an order's end*).
             cowChain = node.cow,
-            cowApi = HttpCowApi.create(),
+            cowApi = HttpCowApi.create(appTraffic),
             cowOrders = cowOrders,
             outbox = outbox,
             // The follower's own lock, the inputs kept for a lenient draft, and Sign while syncing.
@@ -366,6 +389,10 @@ class SerotineWallet {
             dappSites = FileDappSites("$dataDir/walletconnect/sites.json"),
             perAppAliases = FileDappAliases("$dataDir/walletconnect/aliases.json"),
             dappConnectionsOff = dappProjectId.isEmpty(),
+            recordTraffic = recordTraffic,
+            trafficLedger = trafficLedger,
+            localCalendar = localCalendar,
+            trafficScreen = trafficScreen,
         )
     }
 
@@ -392,6 +419,12 @@ class SerotineWallet {
         scope.launch {
             reportingFailure("following the view") { FollowInterfaceMode(interfaceMode, node)() }
         }
+        // The bytes on the wire, recorded for the Traffic tab whether or not it is shown.
+        scope.launch {
+            reportingFailure("recording the network traffic") {
+                FollowTraffic(recordTraffic, connectionMeter, node, saveTraffic)()
+            }
+        }
         val center = NSNotificationCenter.defaultCenter
         center.addObserverForName(UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue) {
             pauseAfterGracePeriod()
@@ -406,7 +439,11 @@ class SerotineWallet {
         center.addObserverForName(UIApplicationWillTerminateNotification, null, NSOperationQueue.mainQueue) {
             // The shutdown blocks, so it runs off the main thread; the process ends when this
             // returns, so it is waited for, but only as long as the system's watchdog allows.
-            val shutdown = scope.launch(Dispatchers.IO) { node.shutdown() }
+            val shutdown = scope.launch(Dispatchers.IO) {
+                // What moved since the Traffic tab's last sample, and what it recorded since its last write: quick.
+                saveTraffic()
+                node.shutdown()
+            }
             runBlocking { withTimeoutOrNull(TERMINATE_WAIT) { shutdown.join() } }
         }
         // One permission for every network's notices: asked once, by one of them.
@@ -443,7 +480,14 @@ class SerotineWallet {
             if (paused.compareAndSet(false, true)) {
                 foregroundWork.forEach { it.cancel() }
                 foregroundWork = emptyList()
-                node.pause()
+                // What the Traffic tab recorded since its last write, while iOS still lets the app run: waited for
+                // with the pause.
+                val flushed = scope.launch { saveTraffic() }
+                val pausing = node.pause()
+                scope.launch {
+                    flushed.join()
+                    pausing.join()
+                }
             } else {
                 null
             }

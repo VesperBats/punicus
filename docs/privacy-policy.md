@@ -39,6 +39,9 @@ Last updated: 2026-11-25.
 - On the desktop and Android, with the experimental addr1 history on, what
   was read and checked of each account's history from it. Removing the
   account deletes it.
+- How many bytes the app sent and received each day, per network and per
+  connection, for the last two months or so: what the Traffic tab shows.
+  Byte counts only, nothing about your accounts.
 
 These files are private to the app. Keys and session secrets are kept out of
 cloud backups and device-to-device transfers. Removing the app deletes them.

@@ -20,6 +20,15 @@ and issues of this repository.
   against the contract's code as it is today, and for an upgradeable
   contract that the code may have been different then.
 
+- A Traffic tab, turned on in Settings → Advanced (Detailed view), shows how
+  much data the app sends and receives: the rate now in kB/s and the bytes
+  since the app started, today, this week and this month, for all of them,
+  for each network and its execution and consensus layers, and for the
+  WalletConnect relay and CoW's order API; with today's bytes on a metered
+  connection. The days are kept on the device for about two months, recorded
+  whether or not the tab is shown. Punicus now tells the engine whether the
+  connection is metered.
+
 - Gnosis Pay's app can ask, over WalletConnect, for a change of the card's
   daily limit, and Punicus reads it: "Sets the Gnosis Pay card's spending
   limit to 8,000 a day", every value raw. It is signed only through the

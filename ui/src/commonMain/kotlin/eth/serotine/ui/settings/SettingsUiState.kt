@@ -10,7 +10,8 @@ import eth.serotine.ui.components.StaleAnchorWarning
  * screens are in Detailed view ([detailedView], docs/simple-ui.md; [detailedViewNotSaved] when
  * the last switch of it could not be saved; [detailedViewNote], what turning it off does beyond
  * the screens, null when nothing), whether the Debug tab is on ([debugScreen], null in
- * simple mode, where the tab and its switch are not offered; [debugScreenNotSaved] likewise),
+ * simple mode, where the tab and its switch are not offered; [debugScreenNotSaved] likewise), whether the
+ * Traffic tab is on ([trafficScreen] and [trafficScreenNotSaved], the same way; docs/network-traffic.md),
  * and the app's [version]. The security settings join it with the features they belong to.
  * [signWhileSyncing] is lenient mode's switch (Settings → Advanced → *Sign while syncing*;
  * docs/lenient-mode.md, owner rulings, 2026-11-06), off by default; [signWhileSyncingNotSaved]
@@ -33,6 +34,8 @@ data class SettingsUiState(
     val screenCaptureAllowed: Boolean? = null,
     val debugScreen: Boolean? = null,
     val debugScreenNotSaved: Boolean = false,
+    val trafficScreen: Boolean? = null,
+    val trafficScreenNotSaved: Boolean = false,
     val detailedView: Boolean = false,
     val detailedViewNotSaved: Boolean = false,
     val detailedViewNote: String? = null,

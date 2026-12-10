@@ -93,6 +93,7 @@ import eth.serotine.ui.dapprequest.DappRequestsWaitingViewModel
 import eth.serotine.ui.dapptransaction.DappTransactionRoute
 import eth.serotine.ui.debug.DebugRoute
 import eth.serotine.ui.debug.DebugViewModel
+import eth.serotine.ui.traffic.TrafficRoute
 import eth.serotine.ui.deriveaccount.DeriveAccountRoute
 import eth.serotine.ui.gnosispay.GnosisPayRoute
 import eth.serotine.ui.gnosispay.GnosisPayStart
@@ -145,7 +146,7 @@ import kotlinx.coroutines.flow.map
  * window or activity, after building the [graph] with its platform adapters.
  *
  * Two tabs, Accounts and Settings, under a bottom bar (a rail on a wide window), around the
- * one [NavHost] (docs/architecture.md), and a third, Debug, once the user turns it on in
+ * one [NavHost] (docs/architecture.md), and Debug and Traffic, each once the user turns it on in
  * Settings. Each tab is a nested graph with its own back stack;
  * a flow that ends in a key operation covers the bar. On a wide window the Accounts tab is a
  * list and its detail side by side: the list in a pane of its own beside the [NavHost], which
@@ -185,9 +186,18 @@ private fun AppContent(graph: AppGraph, navController: NavHostController) {
         val debugShown by debugTab.shown.collectAsStateWithLifecycle()
         // The Debug screen's filter outlives its destination, which a tab switch pops: scoped to the host too.
         val debug = viewModel { graph.debugViewModel() }
+        // Whether the bar has a Traffic tab: the app's tabs, so scoped to the host too.
+        val trafficTab = viewModel { graph.trafficTabViewModel() }
+        val trafficShown by trafficTab.shown.collectAsStateWithLifecycle()
         // The requests to sign waiting, whose review the app opens as each arrives: scoped to the host too.
         val dappRequests = viewModel { graph.dappRequestsWaitingViewModel() }
-        val tabs = Tab.entries.filter { it != Tab.DEBUG || debugShown == true }
+        val tabs = Tab.entries.filter {
+            when (it) {
+                Tab.DEBUG -> debugShown == true
+                Tab.TRAFFIC -> trafficShown == true
+                else -> true
+            }
+        }
         val entry by navController.currentBackStackEntryAsState()
         val selected = entry?.destination?.hierarchy?.firstNotNullOfOrNull { destination ->
             Tab.entries.firstOrNull { it.graph == destination.route }
@@ -247,6 +257,7 @@ private fun AppContent(graph: AppGraph, navController: NavHostController) {
                             lightClient,
                             debugShown,
                             debug,
+                            trafficShown,
                             dappRequests,
                             wide,
                             widest,
@@ -334,10 +345,13 @@ private enum class Tab(val item: TabItem, val graph: String, val start: String) 
 
     /** Shown only while the user has it turned on in Settings. */
     DEBUG(AppTabs.DEBUG, "debug-tab", Destination.DEBUG),
+
+    /** Shown only while the user has it turned on in Settings. */
+    TRAFFIC(AppTabs.TRAFFIC, "traffic-tab", Destination.TRAFFIC),
 }
 
 /**
- * Shows [tab]. The current one again returns to its start. Settings and Debug each open over
+ * Shows [tab]. The current one again returns to its start. Settings, Debug and Traffic each open over
  * the Accounts tab's stack, which stays as the user left it, one at a time: either replaces the
  * other, and Accounts closes it back down to that stack — as the back key does. No stack is
  * saved aside, so none can come back after the user has left it by another way
@@ -402,6 +416,7 @@ private fun Destinations(
     lightClient: LightClientViewModel,
     debugShown: Boolean?,
     debug: DebugViewModel,
+    trafficShown: Boolean?,
     dappRequests: DappRequestsWaitingViewModel,
     wide: State<Boolean>,
     widest: State<Boolean>,
@@ -460,6 +475,11 @@ private fun Destinations(
             navController.popBackStack(Tab.DEBUG.graph, inclusive = true)
             debug.setFilter("")
         }
+    }
+    // The Traffic tab turned off while its screen is shown: that screen goes, back to Accounts. Not before the
+    // setting is read (null), so a Traffic screen the system restored stays.
+    LaunchedEffect(trafficShown) {
+        if (trafficShown == false) navController.popBackStack(Tab.TRAFFIC.graph, inclusive = true)
     }
     // One destination per screen. Inside a destination, viewModel {} is scoped to its
     // back-stack entry: the ViewModel survives configuration changes while the screen is
@@ -773,6 +793,11 @@ private fun Destinations(
         navigation(startDestination = Destination.DEBUG, route = Tab.DEBUG.graph) {
             composable(Destination.DEBUG) {
                 DebugRoute(debug)
+            }
+        }
+        navigation(startDestination = Destination.TRAFFIC, route = Tab.TRAFFIC.graph) {
+            composable(Destination.TRAFFIC) {
+                TrafficRoute(viewModel { graph.trafficViewModel() })
             }
         }
         // Screen D9 (#252), outside the tabs: an account's Per-app tab and Connected dApps both open it.
@@ -1657,6 +1682,7 @@ private object Destination {
     const val DERIVE = "derive"
     const val SETTINGS = "settings"
     const val DEBUG = "debug"
+    const val TRAFFIC = "traffic"
     const val CURRENCY = "currency"
     const val TOKENS = "tokens"
     const val SECURITY = "security"

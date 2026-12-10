@@ -1,6 +1,9 @@
 package eth.serotine.data.cow
 
+import eth.serotine.data.traffic.AppTrafficCounters
+import eth.serotine.data.traffic.utf8Size
 import eth.serotine.domain.model.Address
+import eth.serotine.domain.model.AppService
 import eth.serotine.domain.model.CowAppData
 import eth.serotine.domain.model.CowOrder
 import eth.serotine.domain.model.CowOrderUid
@@ -57,11 +60,14 @@ import kotlinx.serialization.json.put
  *   proven dead*).
  * - Every call ends within [TIMEOUT_MILLIS]: no answer by then is [CowUnavailable.TIMEOUT].
  *
+ * - Each request's and answer's body is counted into [traffic], when given (the Traffic tab; headers and TLS are not).
+ *
  * Never throws, but for the caller's cancellation.
  */
 class HttpCowApi internal constructor(
     engine: HttpClientEngine,
     private val baseUrl: (Network) -> String? = ::baseUrlOf,
+    private val traffic: AppTrafficCounters? = null,
 ) : CowApi {
 
     private val client = HttpClient(engine) {
@@ -98,7 +104,7 @@ class HttpCowApi internal constructor(
                 }
             }
         }
-        return when (val answer = exchange { client.post("$base/quote") { json(body) } }) {
+        return when (val answer = exchange(body) { client.post("$base/quote") { json(body) } }) {
             is Answer.Failed -> CowQuoteReading.Unavailable(answer.why)
             is Answer.Status -> when {
                 answer.code == OK -> quotedOf(answer.json, sellToken, buyToken, amount, kind)
@@ -137,7 +143,7 @@ class HttpCowApi internal constructor(
             put("signature", signatureHex(signature))
             put("from", owner.hex)
         }
-        return when (val answer = exchange { client.post("$base/orders") { json(body) } }) {
+        return when (val answer = exchange(body) { client.post("$base/orders") { json(body) } }) {
             is Answer.Failed -> CowPlacement.Unclear(answer.why)
             is Answer.Status -> when {
                 answer.code == CREATED -> (answer.json as? JsonPrimitive)?.contentOrNull
@@ -186,10 +192,15 @@ class HttpCowApi internal constructor(
         else -> CowUnavailable.UNDECODABLE
     }
 
-    /** One request, made once: its status and its body as JSON (null when it is none), or why there is none. */
-    private suspend fun exchange(request: suspend () -> HttpResponse): Answer = try {
+    /**
+     * One request, made once, with [sent] as its body (none for a GET): its status and its body as JSON (null when it
+     * is none), or why there is none.
+     */
+    private suspend fun exchange(sent: JsonObject? = null, request: suspend () -> HttpResponse): Answer = try {
+        sent?.let { traffic?.add(AppService.COW, sent = utf8Size(it.toString())) }
         val response = request()
         val text = response.bodyAsText()
+        traffic?.add(AppService.COW, received = utf8Size(text))
         val json = try {
             Json.parseToJsonElement(text)
         } catch (e: SerializationException) {
@@ -228,8 +239,8 @@ class HttpCowApi internal constructor(
         private val REFUSALS = setOf(400, 403, 404)
         private const val DUPLICATED = "DuplicatedOrder"
 
-        /** CoW's API on the platform's own HTTP client. */
-        fun create(): HttpCowApi = HttpCowApi(cowHttpEngine())
+        /** CoW's API on the platform's own HTTP client, its bodies counted into [traffic] when given. */
+        fun create(traffic: AppTrafficCounters? = null): HttpCowApi = HttpCowApi(cowHttpEngine(), traffic = traffic)
     }
 }
 

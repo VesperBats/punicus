@@ -32,6 +32,7 @@ fun SimpleSettingsScreen(
     onFetchFreshCheckpoint: (chainId: Long, useUnconfirmed: Boolean) -> Unit = { _, _ -> },
     onPerApp: () -> Unit = {},
     onAddressIndexChange: (Boolean) -> Unit = {},
+    onTrafficScreenChange: (Boolean) -> Unit = {},
 ) = SettingsScreen(
     state.copy(
         networks = state.networks.map { it.copy(line = it.simpleLine) },
@@ -57,4 +58,5 @@ fun SimpleSettingsScreen(
     onFetchFreshCheckpoint,
     onPerApp,
     onAddressIndexChange,
+    onTrafficScreenChange,
 )
