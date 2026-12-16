@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "ethereum/clear-signing-erc7730-registry",
-    "commit": "225ecc69f050cfb255d86203ed54c9cbbba4c71e"
+    "commit": "97e600571eaee44b0cd06ef11ca483967e34143e"
   },
   "deployments": [
     {

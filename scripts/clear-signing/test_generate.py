@@ -172,6 +172,15 @@ class DescriptorTest(unittest.TestCase):
         self.refused(lambda d: d["metadata"].pop("owner"))
         self.refused(lambda d: d["metadata"].update(owner={"name": "x"}))
 
+    def test_an_included_schema_is_compared_as_the_file_it_names(self):
+        # WETH's descriptor in registry/weth/ includes ercs/calldata-erc20-tokens.json: one schema, two paths.
+        self.assertEqual(
+            generate.schema_file("registry/weth/calldata-weth.json", {"$schema": "../../specs/erc7730-v2.schema.json"}),
+            generate.schema_file("ercs/calldata-erc20-tokens.json", {"$schema": "../specs/erc7730-v2.schema.json"}))
+        self.assertNotEqual(
+            generate.schema_file("registry/weth/calldata-weth.json", {"$schema": "../../specs/erc7730-v2.schema.json"}),
+            generate.schema_file("ercs/calldata-erc20-tokens.json", {"$schema": "../specs/erc7730-v1.schema.json"}))
+
     def test_includes_never_replace_a_list(self):
         with self.assertRaisesRegex(generate.Refused, "lists or mixed values"):
             generate.merge({"fields": [1, 2]}, {"fields": [3]})

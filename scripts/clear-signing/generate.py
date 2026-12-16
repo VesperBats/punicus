@@ -23,6 +23,7 @@ refresh is a step of every release PR, through a PR that moves PINNED, REGISTRY_
 import hashlib
 import json
 import pathlib
+import posixpath
 import re
 import sys
 
@@ -30,7 +31,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from keccak import keccak256  # noqa: E402
 
 REGISTRY_REPOSITORY = "ethereum/clear-signing-erc7730-registry"
-REGISTRY_COMMIT = "225ecc69f050cfb255d86203ed54c9cbbba4c71e"
+REGISTRY_COMMIT = "97e600571eaee44b0cd06ef11ca483967e34143e"
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 VENDORED = HERE / "registry"
@@ -41,6 +42,7 @@ CHUNK_BYTES = 60_000  # a JVM class file holds a string constant of at most 6553
 # The sha256 of every file vendored under registry/, by its path in the registry. A refresh moves these, and
 # the reviewer of that PR sees each moved line.
 PINNED = {
+    "ercs/calldata-erc20-tokens.json": "c65c5d771b357b0bf94db4a32c1ada5ed9f54b055f9efcabe9ac23a86cd25305",
     "registry/aave/calldata-lpv3.json": "89eba0020e349f733d52d50437d3ab7ee5c2b1584be8f44428423fed699d3698",
     "registry/aave/testsv2/calldata-lpv3.tests.json": "15a7cc441c0ba34bd35a35d8356d915e11156689dbd1f6e9c3ac3c19f4345e8e",
     "registry/ens/calldata-ETHRegistrarController.json": "0c6f8928034198423815b5bfdb56d9031eb03caf02e01e813b9e21a41ce9a3d5",
@@ -53,12 +55,12 @@ PINNED = {
     "registry/uniswap/calldata-Permit2.json": "0e490499c465d9623eea11288fde3eb2a661d5955b8bdc28191724a79b70700d",
     "registry/uniswap/calldata-UniswapV3Router02.json": "76cddf255ac5cee8504f447581595c3006ab932e4e55518faba47576f136b02a",
     "registry/uniswap/common-eip712-uniswap.json": "d19927939c74530ffd5583ea3dd3e4d9b8154daaae9ac4916df11454b29bb2fd",
-    "registry/uniswap/eip712-uniswap-permit2.json": "8fbd64c5c5d85154d70a26a5f088ce1c96f4eedd873bdb9182aac6eddfb73ea8",
+    "registry/uniswap/eip712-uniswap-permit2.json": "bef47c8231cd53cc1fa51ac79097b0a488474c5d0bca34ba74892c408a4b3664",
     "registry/uniswap/testsv2/calldata-Permit2.tests.json": "6f6d49253dc2269de3a5082c3850b1613c5519fa5576332cf36bf419f85930ee",
     "registry/uniswap/testsv2/calldata-UniswapV3Router02.tests.json": "c542bbe8b0a0d3b2b956dab56e797e1efd1fc74625423702e4625346fabaf3e6",
-    "registry/uniswap/testsv2/eip712-uniswap-permit2.tests.json": "b329cb5fd8d4282465d6b9bea618ea65cf81178afb61da88239ec97d47f39caf",
-    "registry/weth/calldata-weth.json": "8d2aaf36389dd5af0b78076b37d567255086d4b7ee3a655af7d7f5643a9b4e4b",
-    "registry/weth/testsv2/calldata-weth.tests.json": "be9d605def7540ed571b5225d450aa6ba5f9c3ce7b50f6946f069282acad7886",
+    "registry/uniswap/testsv2/eip712-uniswap-permit2.tests.json": "5a75ebed7fb4c20388fbf713dc71d91048121168c91c6703d675a0c6ed888a0f",
+    "registry/weth/calldata-weth.json": "5a8f2f4ed880c8962940d8488d22c705d0f8d051e335c7a52e9e295a92dfde51",
+    "registry/weth/testsv2/calldata-weth.tests.json": "62d7c927a7010c7bb6b5c7e44e446855074b76334f6f4c471746d93ad9f91a85",
     "specs/erc7730-v2.schema.json": "6c1a95762881f54e25f6cb83846091dde79cbbac4a1d26fd24b74f36df30ba98",
 }
 
@@ -370,9 +372,18 @@ def resolve(path: str) -> dict:
         refuse(path, "`includes` names one file")
     included_path = (pathlib.PurePosixPath(path).parent / include).as_posix()
     included = resolve(included_path)
-    if included.get("$schema") != descriptor.get("$schema"):
+    if schema_file(included_path, included) != schema_file(path, descriptor):
         refuse(path, f"includes {included_path} of another $schema")
     return merge(included, descriptor)
+
+
+def schema_file(path: str, descriptor: dict):
+    """The file a descriptor's `$schema` names, resolved from the descriptor's own folder: two files in different
+    folders name one schema by different relative paths (`../specs/…`, `../../specs/…`). A URL is kept as it is."""
+    schema = descriptor.get("$schema")
+    if not isinstance(schema, str) or "://" in schema:
+        return schema
+    return posixpath.normpath((pathlib.PurePosixPath(path).parent / schema).as_posix())
 
 
 def only(obj, allowed: set, where: str) -> None:

@@ -10,6 +10,8 @@ and issues of this repository.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-16
+
 ### Added
 
 - A transaction in Activity can be described on a tap: *Describe this
@@ -18,7 +20,7 @@ and issues of this repository.
   words as the built-in descriptions would before signing, a Safe's
   execution as what the Safe ran. It says it is described after the fact,
   against the contract's code as it is today, and for an upgradeable
-  contract that the code may have been different then.
+  contract that the code may have been different then (#402).
 
 - A Traffic tab, turned on in Settings → Advanced (Detailed view), shows how
   much data the app sends and receives: the rate now in kB/s and the bytes
@@ -27,13 +29,13 @@ and issues of this repository.
   WalletConnect relay and CoW's order API; with today's bytes on a metered
   connection. The days are kept on the device for about two months, recorded
   whether or not the tab is shown. Punicus now tells the engine whether the
-  connection is metered.
+  connection is metered (#406).
 
 - Gnosis Pay's app can ask, over WalletConnect, for a change of the card's
   daily limit, and Punicus reads it: "Sets the Gnosis Pay card's spending
   limit to 8,000 a day", every value raw. It is signed only through the
   verified Delay of a Gnosis Pay account in this wallet, by one of its
-  members; anything else asked that way is shown and refused.
+  members; anything else asked that way is shown and refused (#404).
 
 - Requests from public wallet-testing sites are recognised: MetaMask's test
   dApp and Reown's sample dApp (both over WalletConnect) and Walletbeat's
@@ -42,7 +44,8 @@ and issues of this repository.
   malicious demos are named in red. Token calls beyond `transfer` and
   `approve` are now decoded on dApp transactions and Safe transactions:
   `transferFrom`, `increaseAllowance`, `setApprovalForAll` (an approval of a
-  whole NFT collection, warned about loudly), and NFT and ERC-1155 transfers.
+  whole NFT collection, warned about loudly), and NFT and ERC-1155 transfers
+  (#401).
 
 - What Safe{Wallet} asks over WalletConnect is decoded by default: a Safe
   transaction to sign (`SafeTx`) shows what it does as the Safe's own screen
@@ -55,25 +58,25 @@ and issues of this repository.
   call, gas terms, a module enabled, an unpinned fallback handler, an
   undecoded call of the Safe itself, or a change leaving the Safe an n-of-n is
   shown and never signed. A Safe transaction whose call is not decoded says
-  that this is unusual.
+  that this is unusual (#400).
 - A session key grant (Rhinestone's Smart Sessions, as ENS's and other dApps'
   smart accounts ask for one) is read and put in words: the account, the
   calls allowed, the policies, the expiry and who holds the key, each
-  unlimited power warned about first.
+  unlimited power warned about first (#400).
 
 - The first start says what to expect: a note, shown once until OK, that
   the first start takes a few minutes while Punicus finds computers of the
   network to talk to, that nothing works until a network is checked, and
   that Try again often helps since Punicus keeps trying while it is open.
   The website's guide says the same under *When you run Punicus for the
-  first time*, and the downloads point to it.
+  first time*, and the downloads point to it (#391).
 - The account history from the addr1 index now covers Gnosis Chain as well
   as Ethereum: a Gnosis Chain account's Activity also lists the verified
   entries of the one-year Gnosis Chain index on Swarm, signed by its own
   importer key, `0xE779…9335`, pinned in this release. The experimental
   setting names both keys; it is on by default for both, and turning it off
   turns both off. Sepolia has no such index. Needs Myotis 0.1.25, which
-  reads each chain's index under its own key.
+  reads each chain's index under its own key (#393).
 - Clear signing of dApp transactions, and of Permit2's batch permits among
   typed data: a call, or such a message, that Punicus did not decode before is
   now put in words when a built-in ERC-7730 description covers its contract
@@ -86,7 +89,8 @@ and issues of this repository.
   decoded. The words are the description's author's and are labelled so;
   every value is decoded from what you sign and shown with its raw form, and
   every parameter a description does not show is listed under "Other
-  parameters". An approval is flagged whatever its description says (#240).
+  parameters". An approval is flagged whatever its description says (#240,
+  #388).
 - What a dApp's transaction, or a Safe transaction, does when it runs now:
   the light client runs it at its verified head and Punicus shows what it
   sends and receives, the rights over your tokens it grants, the addresses it
@@ -96,7 +100,7 @@ and issues of this repository.
   does not say it grants), a loud warning says so; the call can still be
   signed. A Safe transaction is run as the Safe's own call, a delegate call
   not at all. On Android and the desktop; iOS says it cannot trace yet
-  (#240).
+  (#240, #396).
 
 ### Changed
 
@@ -108,7 +112,7 @@ and issues of this repository.
   index rests on. The table adds about 1.55 MB per processor type to the
   apps. It also extends Ethereum's checkpoint table to block 26,497,669 and
   moves the embedded checkpoints of Ethereum, Gnosis Chain and Sepolia to
-  2026-11-26.
+  2026-11-26 (#393).
 
 ### Fixed
 
@@ -116,7 +120,13 @@ and issues of this repository.
   their block is known: a token transfer, a Safe's event or a row of the
   shared index that came without its block's time is now dated by that
   block's verified header, read once per block and kept, and moves to its
-  day. A transaction sent from here in the same block takes the same time.
+  day. A transaction sent from here in the same block takes the same time
+  (#405).
+- Per-app addresses (#252, #331), the review's fixes (#332): on Android a
+  password asked in a dialog is protected from screen capture in the
+  dialog's own window too; removing an account forgets it for every dApp
+  site; and a site whose remembered accounts are all gone gets its new
+  address ticked again, while one declined once is offered unticked.
 
 ## [0.6.0] - 2026-11-25
 
@@ -429,7 +439,8 @@ accounts on Sepolia, on the embedded Myotis light client, for Android, desktop
 - Control badges: the icon beside the text, the icon alone where the text
   would wrap (#128).
 
-[Unreleased]: https://github.com/VesperBats/punicus/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/VesperBats/punicus/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/VesperBats/punicus/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/VesperBats/punicus/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/VesperBats/punicus/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/VesperBats/punicus/compare/v0.3.0-rc1...v0.4.0
