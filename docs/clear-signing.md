@@ -217,6 +217,21 @@ part of the decisions:
   nothing (*The hand-written decoders take precedence, by type*), and
   shipping it would mean pinning the code of every built-in token.
 
+**The 0.7.0 refresh** (registry commit `97e60057`, 2026-12-16, #408). The
+list and the code pins are unchanged. Two descriptors moved:
+
+- Permit2's `PermitBatch` shows each token's amount beside its own expiry,
+  in one `bundled` group.
+- WETH's descriptor now `includes` the registry's shared
+  `ercs/calldata-erc20-tokens.json` (`transfer`, `approve`, `transferFrom`),
+  so that file is vendored and pinned too, inside WETH's entry only. Its
+  three functions are claimed by `Erc20` and `TokenCalls` at every depth
+  (*The hand-written decoders take precedence, by type*), so they apply
+  nowhere in the app, the dApp review, the Safe review and *Describe this
+  transaction* alike; only the conformance test runs them. The token
+  descriptor above stays unshipped. CI's schema check reads `ercs/` too;
+  the lint reads it through WETH, as the registry's own CI does.
+
 ### A3. `:domain`: the model and a pure formatter
 
 - **`ClearSigningDescriptor`**: the deployments with their pinned code
@@ -287,7 +302,9 @@ part of the decisions:
   calls of `TokenCalls` (`transferFrom`, `increaseAllowance`,
   `setApprovalForAll`, ERC-721's and ERC-1155's `safeTransferFrom`,
   `safeBatchTransferFrom`; this takes Lido wstETH's `transferFrom` and
-  `increaseAllowance` from its descriptor, the owner's to approve)
+  `increaseAllowance` from its descriptor, and WETH's `transfer`, `approve`
+  and `transferFrom` from the ERC-20 formats it includes, the owner's to
+  approve)
   (`Erc20`), the swap reads of SwapRouter02, and Safe's own methods. A
   descriptor covers only the types and selectors none of them claims.
 

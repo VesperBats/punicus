@@ -197,9 +197,13 @@ jobs:
         working-directory: scripts/clear-signing/registry
         run: |
           python3 -m venv /tmp/erc7730
-          /tmp/erc7730/bin/pip install --quiet check-jsonschema==0.38.0 \
-            "erc7730 @ git+https://github.com/sourcifyeth/python-erc7730@ccd51ad544e6625d89564a79258fa4e8d0846cce"
+          /tmp/erc7730/bin/pip install --quiet check-jsonschema==0.40.0 \
+            "erc7730 @ git+https://github.com/sourcifyeth/python-erc7730@b2da94140c647d484025fa244fd22cb3265ad832"
           descriptors=$(find registry -name 'calldata-*.json' -o -name 'eip712-*.json' -o -name 'common-*.json' \
                         | grep -v -e /testsv2/ -e /sigs/ | sort)
-          /tmp/erc7730/bin/check-jsonschema --schemafile specs/erc7730-v2.schema.json $descriptors
+          # The shared fragments under ercs/ (included by a descriptor, as WETH's includes the ERC-20 formats) are
+          # checked against the schema too, and linted only through the files that include them, as the
+          # registry's own CI does.
+          /tmp/erc7730/bin/check-jsonschema --schemafile specs/erc7730-v2.schema.json $descriptors \
+            $(find ercs -name '*.json' | sort)
           /tmp/erc7730/bin/erc7730 lint $(echo "$descriptors" | grep -v /common-)
