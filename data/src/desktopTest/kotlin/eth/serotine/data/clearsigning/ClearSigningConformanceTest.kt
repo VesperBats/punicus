@@ -260,7 +260,7 @@ class ClearSigningConformanceTest {
 
     private companion object {
         /** How many vectors run: a refresh that changes it says why in its PR. */
-        const val EXPECTED_RUN = 57
+        const val EXPECTED_RUN = 60
 
         /** How many are skipped: four WETH vectors on chains 10 and 8453, one Permit2 message on chain 143. */
         const val EXPECTED_SKIPPED = 5
