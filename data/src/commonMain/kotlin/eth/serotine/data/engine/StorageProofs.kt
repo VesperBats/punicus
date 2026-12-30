@@ -21,6 +21,8 @@ package eth.serotine.data.engine
  *   [finalizedBlockNumber] only bounds the block shown from below. That number is shown, never
  *   relied on: whether two proofs are of one state is the anchor's to say. A block of 0, or one
  *   below the finalized block, is no label.
+ * - `swarmState` (Myotis 0.1.28): read from the state dataset on Swarm instead of a peer, and
+ *   proved on the device against the same attested state root; labelled as a `stateRootMatch`.
  * - Any other match (none, below the finalized slot, above the resolved head): null.
  */
 internal fun storageProofLabel(
@@ -38,7 +40,7 @@ internal fun storageProofLabel(
             if (peerBlockNumber <= 0) return null
             return ProofLabel(peerBlockNumber, ProofAnchor.Walked(peerBlockNumber))
         }
-        verifyMethod != STATE_ROOT_MATCH -> return null
+        verifyMethod != STATE_ROOT_MATCH && verifyMethod != SWARM_STATE -> return null
         matchedBeaconSlot in finalizedSlot..maxOf(finalizedSlot, optimisticSlot) ->
             peerBlockNumber.takeIf { it >= finalizedBlockNumber } ?: return null
         else -> return null
@@ -55,11 +57,14 @@ internal fun storageProofLabel(
  * A `blockAccessList` answer (Myotis 0.1.20: a watched account carried from an earlier proof by
  * verified block access lists, no proof fetched; its docs/address-activity.md) is anchored as a
  * `stateRootMatch` is: its [matchedBeaconSlot] is the attestation of the state root of the block
- * it answers at, so it names the same state a storage proof matched at that slot does.
+ * it answers at, so it names the same state a storage proof matched at that slot does. So is a
+ * `swarmState` answer (Myotis 0.1.28): the engine read the account from the state dataset on
+ * Swarm and rebuilt that block's attested state root from it.
  */
 internal fun accountProofAnchor(verifyMethod: String?, matchedBeaconSlot: Long, blockNumber: Long): ProofAnchor? =
     when {
-        (verifyMethod == STATE_ROOT_MATCH || verifyMethod == BLOCK_ACCESS_LIST) && matchedBeaconSlot >= 0 ->
+        (verifyMethod == STATE_ROOT_MATCH || verifyMethod == BLOCK_ACCESS_LIST || verifyMethod == SWARM_STATE) &&
+            matchedBeaconSlot >= 0 ->
             ProofAnchor.Attested(matchedBeaconSlot)
         verifyMethod == HEADER_CHAIN && blockNumber > 0 -> ProofAnchor.Walked(blockNumber)
         else -> null
@@ -71,3 +76,4 @@ internal data class ProofLabel(val blockNumber: Long, val anchor: ProofAnchor)
 private const val HEADER_CHAIN = "headerChain"
 private const val STATE_ROOT_MATCH = "stateRootMatch"
 private const val BLOCK_ACCESS_LIST = "blockAccessList"
+private const val SWARM_STATE = "swarmState"

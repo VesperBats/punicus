@@ -129,6 +129,18 @@ class StorageProofsTest {
     }
 
     @Test
+    fun aReadAnsweredFromSwarmIsLabelledAndAnchoredAsAProofAgainstTheSameRoot() {
+        // Myotis 0.1.28: proved on the device against the block's attested state root.
+        assertEquals(label(), label(method = "swarmState"))
+        assertNull(label(method = "swarmState", matched = 11_378_900), "below the finalized slot")
+        assertNull(label(method = "swarmState", peerBlock = 0))
+        assertEquals(ProofAnchor.Attested(11_378_990), accountProofAnchor("swarmState", 11_378_990, 11_937_375))
+        assertNull(accountProofAnchor("swarmState", -1, 11_937_375), "no attestation, no anchor")
+        assertNull(label(method = "somethingNew"), "a method this wallet does not know is no label")
+        assertNull(accountProofAnchor("somethingNew", 11_378_990, 11_937_375))
+    }
+
+    @Test
     fun anAnchorIsNotBeforeAnotherAsTheirMatchedSlotsSay() {
         assertEquals(true, ProofAnchor.Attested(20).notBefore(ProofAnchor.Attested(20)))
         assertEquals(true, ProofAnchor.Attested(21).notBefore(ProofAnchor.Attested(20)))

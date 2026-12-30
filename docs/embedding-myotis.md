@@ -144,7 +144,10 @@ consumer developed against an unreleased engine, Myotis's
   proof carried forward by verified BALs, Myotis's docs/address-activity.md),
   labelled with the block it answers at, up to 2 below the head; its
   `matchedBeaconSlot` attests that block's state root, so a code read anchors
-  to it as to a `stateRootMatch` (`accountProofAnchor`). While
+  to it as to a `stateRootMatch` (`accountProofAnchor`). From Myotis 0.1.28 an
+  account or a storage slot may be answered from Swarm instead of a peer
+  (`verifyMethod` `swarmState`: proved on the device against the block's
+  attested state root), and is labelled and anchored as a `stateRootMatch`. While
   reads cannot be verified, the row shows why ("Syncing…", "Sync refused", "Not
   verified", "No light client"), with one exception: while there is no head
   to read at (not synced, asleep, a stale head, no proof peer), a balance
