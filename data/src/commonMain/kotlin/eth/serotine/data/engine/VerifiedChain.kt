@@ -115,7 +115,7 @@ internal sealed interface ProofAnchor {
     /**
      * The state root of the account's block is the one the beacon slot [slot] attests: a proof
      * matched it, (Myotis 0.1.20's `blockAccessList`) verified block access lists carried an
-     * earlier proof's state to that block, or (Myotis 0.1.28's `swarmState`) the engine rebuilt
+     * earlier proof's state to that block, or (`swarmState`, a Myotis release after 0.1.27) the engine rebuilt
      * that root from the state dataset on Swarm.
      */
     data class Attested(val slot: Long) : ProofAnchor
