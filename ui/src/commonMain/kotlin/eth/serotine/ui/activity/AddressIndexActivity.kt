@@ -26,8 +26,8 @@ import eth.serotine.ui.components.shortAddress
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -523,6 +523,9 @@ internal fun indexSection(paging: IndexPaging, network: Network, shownFromLast: 
     return IndexSection(
         lines = lines,
         simpleLines = simpleLines,
+        brief = listOf(
+            "Older activity rests on a shared index, key ${shortAddress(key)}: some may be missing.",
+        ).plus(coverage?.let(::simpleCoverageLines).orEmpty()).joinToString(" "),
         leftOut = listOfNotNull(
             leftOut.cannotVerify.takeIf { it > 0 }?.let { n ->
                 "${entries(n)} of the index ${if (n == 1) "is" else "are"} left out: " +

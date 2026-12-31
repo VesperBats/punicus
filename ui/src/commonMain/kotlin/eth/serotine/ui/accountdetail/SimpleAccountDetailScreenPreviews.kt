@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import eth.serotine.domain.model.AccountKind
 import eth.serotine.domain.model.Address
 import eth.serotine.domain.model.AddressIndexRole
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.accounts.UnreachableNetwork
 import eth.serotine.ui.activity.ActivityDirection
 import eth.serotine.ui.activity.ActivityKey
@@ -16,7 +17,6 @@ import eth.serotine.ui.activity.IndexSection
 import eth.serotine.ui.components.Control
 import eth.serotine.ui.components.Eip55
 import eth.serotine.ui.components.NetworkLabel
-import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -370,6 +370,8 @@ private fun SimpleAccountActivityIndexPreview() = SimpleAccountDetailPreview(
                         "${Eip55.format(Address.of("0x" + "1e".repeat(20)))}: some activity may be missing.",
                     "It hasn't reached the newest activity yet.",
                 ),
+                brief = "Older activity rests on a shared index, key 0x1e1E…1e1E: some may be missing. It hasn't " +
+                    "reached the newest activity yet.",
                 footer = IndexFooter.End(
                     "The addr1 index starts at block 23,000,000: nothing older comes from it.",
                     "The shared index starts here: nothing older comes from it.",

@@ -1,7 +1,6 @@
 package eth.serotine.ui.swap
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -66,7 +65,6 @@ import eth.serotine.ui.components.FEE_EXPLAINED
 import eth.serotine.ui.components.FeeChoice
 import eth.serotine.ui.components.FromLine
 import eth.serotine.ui.components.Heading
-import eth.serotine.ui.components.HelpButton
 import eth.serotine.ui.components.HelpHeading
 import eth.serotine.ui.components.HiddenDetails
 import eth.serotine.ui.components.InlineNote
@@ -857,10 +855,9 @@ private fun SimpleCowContent(state: SwapUiState.CowReview) {
             Text(state.minimum, Modifier.testTag(SWAP_MINIMUM_TAG), style = MaterialTheme.typography.headlineSmall)
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { ReviewLine("CoW expects, not checked on chain", state.estimate) }
-        HelpButton("CoW's estimate", state.simpleBasis)
-    }
+    ReviewLine("CoW expects, not checked on chain", state.estimate)
+    // In sight, never behind a "?": the review says what the amount signed rests on (owner ruling, 2026-11-23).
+    Text(state.simpleBasis, style = MaterialTheme.typography.bodyMedium)
     Checked(state.simpleChecked)
     ReviewLine("Network fee", "Taken out of the trade")
     Heading("From, and paid to")

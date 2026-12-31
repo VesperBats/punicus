@@ -70,9 +70,11 @@ approved 2026-10-27):
   only behind a "?". Errors, refusals, testnet warnings, recipient warnings
   and the reason an action is greyed out keep their places. So does a short
   form of:
-  - what CoW's servers see, and that CoW's estimate is not checked on chain;
-  - that the activity list may miss transfers, and what the addr1 index
-    costs in privacy;
+  - what CoW's servers see, that CoW's estimate is not checked on chain, and
+    that the minimum signed rests on it;
+  - that the activity list may miss transfers; that its older part rests on
+    the addr1 index, whose key is named (short) with what it does not cover;
+    and what that index costs in privacy;
   - what makes the key protection weaker here: no secure hardware, the
     password alone, or less memory (docs/keys-and-signing.md);
   - that a window's recording cannot be blocked;

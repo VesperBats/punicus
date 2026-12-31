@@ -179,11 +179,12 @@ private fun IndexLines(index: IndexSection) {
         Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag(ACTIVITY_INDEX_TAG),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (LocalBrief.current) {
-            // Its completeness rests on its publisher, and the list says so (owner ruling, 2026-11-21, #334).
+        val brief = index.brief
+        if (LocalBrief.current && brief != null) {
+            // What it rests on, its key and what it does not cover stay in sight (owner ruling, 2026-11-21, #334).
             Explained(
                 full = index.lines.joinToString("\n\n"),
-                short = "Older activity rests on a shared index: some may be missing.",
+                short = brief,
                 about = "Older activity",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
