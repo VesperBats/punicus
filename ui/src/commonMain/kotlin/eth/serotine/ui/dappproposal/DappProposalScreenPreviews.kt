@@ -7,6 +7,7 @@ import eth.serotine.domain.repository.DappRefusal
 import eth.serotine.domain.usecase.DappOffer
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // A dApp's connection request in Android Studio's preview pane, one preview per state it draws
@@ -59,9 +60,18 @@ private val realFunds = request.copy(
 )
 
 @Composable
-private fun DappProposalPreview(state: DappProposalUiState, darkTheme: Boolean = false) {
+private fun DappProposalPreview(state: DappProposalUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        DappProposalScreen(state, onToggle = {}, onApprove = {}, onReject = {}, onDismissExplanation = {}, onBack = {})
+        SimpleLook(on = simple) {
+            DappProposalScreen(
+                state,
+                onToggle = {},
+                onApprove = {},
+                onReject = {},
+                onDismissExplanation = {},
+                onBack = {},
+            )
+        }
     }
 }
 
@@ -357,6 +367,17 @@ private fun DappProposalSeenBeforePreview() = DappProposalPreview(
     ),
 )
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun DappProposalSimpleRequestPreview() =
+    DappProposalPreview(request, simple = true)
+
+@Preview
+@Composable
+private fun DappProposalSimpleRequestDarkPreview() =
+    DappProposalPreview(request, darkTheme = true, simple = true)
+
 /** Every preview above, which DappProposalScreenPreviewsTest renders: a new preview goes in here too. */
 internal val dappProposalScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("request") { DappProposalRequestPreview() },
@@ -387,4 +408,6 @@ internal val dappProposalScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("typing-old-host") { DappProposalTypingOldHostPreview() },
     ScreenPreview("made-again") { DappProposalMadeAgainPreview() },
     ScreenPreview("made-again-failed") { DappProposalMadeAgainFailedPreview() },
+    ScreenPreview("simple-request") { DappProposalSimpleRequestPreview() },
+    ScreenPreview("simple-request-dark") { DappProposalSimpleRequestDarkPreview() },
 )

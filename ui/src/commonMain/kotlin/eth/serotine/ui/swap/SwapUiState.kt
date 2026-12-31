@@ -180,8 +180,8 @@ sealed interface SwapUiState {
      * the order signs, CoW's estimate less the tolerance, and how it is set ([minimumNote]; no other
      * venue is quoted for it, owner ruling, 2026-11-23); until when it may fill ([validUntil]); the
      * contract that settles it ([settlement]); the verified [balances]; [pending] what earlier
-     * transactions not mined yet may still take; and what CoW learns of it ([disclosure]). An order
-     * costs no network fee here.
+     * transactions not mined yet may still take; and what CoW learns of it ([disclosure];
+     * [briefDisclosure] in a few words, for simple mode). An order costs no network fee here.
      */
     data class CowReview(
         override val network: String,
@@ -207,6 +207,7 @@ sealed interface SwapUiState {
         val balances: List<BalanceChange>,
         val pending: String? = null,
         val disclosure: String,
+        val briefDisclosure: String = disclosure,
         override val unlock: UnlockStep,
         override val refreshing: Boolean = false,
         override val signing: Boolean = false,

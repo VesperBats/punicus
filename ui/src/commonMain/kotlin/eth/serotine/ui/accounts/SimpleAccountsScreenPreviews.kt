@@ -12,10 +12,12 @@ import eth.serotine.ui.components.LightClientHealth.STALE
 import eth.serotine.ui.components.LightClientHealth.VERIFIED
 import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.NetworkLabel
+import eth.serotine.ui.components.StaleAnchorDialog
 import eth.serotine.ui.components.StaleAnchorWarning
 import eth.serotine.ui.components.catchingUpStripSample
 import eth.serotine.ui.components.verifiedStripSample
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The Accounts screen in simple mode (docs/simple-ui.md, H1 to H3) in Android Studio's preview
@@ -410,6 +412,32 @@ private fun SimpleAccountsLostQueuedPreview() = SimpleAccountsPreview(
             "Punicus has caught up, and check the account's balance, or for a Safe, its queue.",
     ),
 )
+/** What "Catch up…" offers, in simple mode's few words, and the whole of it once asked for. */
+@Composable
+private fun SimpleStaleAnchorDialogPreview(darkTheme: Boolean = false, more: Boolean = false) =
+    SerotineTheme(darkTheme = darkTheme) {
+        SimpleLook {
+            StaleAnchorDialog(
+                StaleAnchorWarning.of(Network.GNOSIS, LightClientStatus.StaleAnchor(6, 3)),
+                onConfirm = {},
+                onDismiss = {},
+                moreAtStart = more,
+            )
+        }
+    }
+
+@Preview
+@Composable
+private fun SimpleAccountsStaleAnchorDialogPreview() = SimpleStaleAnchorDialogPreview()
+
+@Preview
+@Composable
+private fun SimpleAccountsStaleAnchorDialogDarkPreview() = SimpleStaleAnchorDialogPreview(darkTheme = true)
+
+@Preview
+@Composable
+private fun SimpleAccountsStaleAnchorDialogMorePreview() = SimpleStaleAnchorDialogPreview(more = true)
+
 /** Every preview above, which SimpleAccountsScreenPreviewsTest renders: a new preview goes in here too. */
 internal val simpleAccountsScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("everyday") { SimpleAccountsEverydayPreview() },
@@ -432,4 +460,7 @@ internal val simpleAccountsScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("queued") { SimpleAccountsQueuedPreview() },
     ScreenPreview("queued-dark") { SimpleAccountsQueuedDarkPreview() },
     ScreenPreview("lost-queued") { SimpleAccountsLostQueuedPreview() },
+    ScreenPreview("stale-anchor-dialog") { SimpleAccountsStaleAnchorDialogPreview() },
+    ScreenPreview("stale-anchor-dialog-dark") { SimpleAccountsStaleAnchorDialogDarkPreview() },
+    ScreenPreview("stale-anchor-dialog-more") { SimpleAccountsStaleAnchorDialogMorePreview() },
 )

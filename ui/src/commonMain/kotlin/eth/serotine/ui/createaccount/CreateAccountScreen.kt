@@ -222,7 +222,8 @@ private fun ShowingContent(state: CreateAccountUiState.Showing, onWrittenDown: (
 private fun BriefShowingContent(state: CreateAccountUiState.Showing, onWrittenDown: () -> Unit) {
     Text("Write these ${state.words.size} words on paper, in order", style = MaterialTheme.typography.headlineSmall)
     Text(
-        "They are the only way to get your account back. Anyone who has them can take your money.",
+        "They are the only way to get your account back, and Punicus won't show them again later. Anyone who has " +
+            "them can take your money.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

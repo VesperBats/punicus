@@ -1125,7 +1125,7 @@ private fun Nfts(nfts: NftSection, onToggle: () -> Unit, actions: NftActions, mo
             )
             if (nfts.unlistedOpen) nfts.unlisted.forEach { NftItem(it, unconfirmed = true, actions.onRemove) }
         }
-        (if (brief) listOfNotNull(nfts.caution) else listOfNotNull(nfts.note, NO_IMAGES)).forEach {
+        (if (brief) listOfNotNull(nfts.caution, nfts.briefCoverage) else listOfNotNull(nfts.note, NO_IMAGES)).forEach {
             Text(
                 it,
                 style = MaterialTheme.typography.labelSmall,

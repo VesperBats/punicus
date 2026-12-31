@@ -9,14 +9,17 @@ import androidx.compose.ui.test.performScrollTo
 import eth.serotine.domain.repository.FeeLevel
 import eth.serotine.ui.components.AssetChoice
 import eth.serotine.ui.components.BalanceChange
+import eth.serotine.ui.components.SWAP_CHANGE_TOLERANCE_TAG
+import eth.serotine.ui.components.SWAP_TOLERANCE_TAG
 import eth.serotine.ui.components.SendFrom
 import eth.serotine.ui.components.SpenderItem
 import eth.serotine.ui.components.SwapForm
+import eth.serotine.ui.components.TOLERANCE_ERROR
 import eth.serotine.ui.components.UnlockStep
 import eth.serotine.ui.theme.SerotineTheme
+import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import kotlin.test.assertEquals
 
 /** Renders the stateless [SimpleSwapScreen] headless. */
 class SimpleSwapScreenTest {
@@ -160,5 +163,41 @@ class SimpleSwapScreenTest {
 
         rule.onNodeWithText("as checked on chain", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("at block", substring = true).assertDoesNotExist()
+    }
+
+    private fun form(toleranceError: String? = null) = SwapUiState.Compose(
+        form = SwapForm(
+            network = "Ethereum",
+            from = approval.from,
+            sellOptions = listOf(approval.token),
+            sell = approval.token,
+            buyOptions = listOf(approval.token),
+            buy = null,
+            amount = "100",
+            tolerance = "0.5",
+            toleranceError = toleranceError,
+        ),
+        fee = FeeLevel.NORMAL,
+    )
+
+    @Test
+    fun theToleranceIsSaidAndItsFieldOpensOnChange() {
+        show(form())
+
+        rule.onNodeWithText("Price tolerance 0.5 %").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag(SWAP_TOLERANCE_TAG).assertDoesNotExist()
+
+        rule.onNodeWithTag(SWAP_CHANGE_TOLERANCE_TAG).performScrollTo().performClick()
+        rule.onNodeWithTag(SWAP_TOLERANCE_TAG).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Price tolerance").assertExists()
+    }
+
+    @Test
+    fun aRefusedToleranceIsNeverFoldedAway() {
+        show(form(toleranceError = TOLERANCE_ERROR))
+
+        rule.onNodeWithTag(SWAP_TOLERANCE_TAG).assertExists()
+        rule.onNodeWithText(TOLERANCE_ERROR).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag(SWAP_CHANGE_TOLERANCE_TAG).assertDoesNotExist()
     }
 }

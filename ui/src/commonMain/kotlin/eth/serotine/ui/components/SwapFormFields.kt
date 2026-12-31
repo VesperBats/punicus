@@ -237,7 +237,7 @@ internal fun SwapFormFields(
         }
         return
     }
-    HelpHeading("Slippage tolerance", TOLERANCE_EXPLAINED)
+    HelpHeading(if (brief) "Price tolerance" else "Slippage tolerance", TOLERANCE_EXPLAINED)
     OutlinedTextField(
         value = form.tolerance,
         onValueChange = onToleranceChange,

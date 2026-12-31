@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import eth.serotine.domain.repository.ReadUnavailable
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The Swarm node screen in Android Studio's preview pane, one preview per state it draws
@@ -40,9 +41,11 @@ private val node = SwarmUiState.Ready(
 )
 
 @Composable
-private fun SwarmPreview(state: SwarmUiState, darkTheme: Boolean = false) {
+private fun SwarmPreview(state: SwarmUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        SwarmScreen(state = state, onBack = {}, actions = SwarmActions())
+        SimpleLook(on = simple) {
+            SwarmScreen(state = state, onBack = {}, actions = SwarmActions())
+        }
     }
 }
 
@@ -193,6 +196,17 @@ private fun SwarmLoadingPreview() = SwarmPreview(SwarmUiState.Loading)
 @Composable
 private fun SwarmUnavailablePreview() = SwarmPreview(SwarmUiState.Unavailable(SwarmTexts.NOT_SWARM))
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun SwarmSimpleNodePreview() =
+    SwarmPreview(node, simple = true)
+
+@Preview
+@Composable
+private fun SwarmSimpleNodeDarkPreview() =
+    SwarmPreview(node, darkTheme = true, simple = true)
+
 /** Every preview above, with the state it shows: what SwarmScreenPreviewsTest renders. */
 internal val swarmScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("node") { SwarmNodePreview() },
@@ -209,4 +223,6 @@ internal val swarmScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("set-aside") { SwarmSetAsidePreview() },
     ScreenPreview("loading") { SwarmLoadingPreview() },
     ScreenPreview("unavailable") { SwarmUnavailablePreview() },
+    ScreenPreview("simple-node") { SwarmSimpleNodePreview() },
+    ScreenPreview("simple-node-dark") { SwarmSimpleNodeDarkPreview() },
 )

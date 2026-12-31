@@ -2,6 +2,8 @@ package eth.serotine.ui.dapprequest
 
 import androidx.compose.runtime.Composable
 import eth.serotine.domain.model.Address
+import eth.serotine.domain.model.AppHost
+import eth.serotine.domain.model.AppHostResult
 import eth.serotine.domain.model.BatchedCall
 import eth.serotine.domain.model.Erc20
 import eth.serotine.domain.model.Network
@@ -12,23 +14,22 @@ import eth.serotine.domain.model.SafeTxAction
 import eth.serotine.domain.model.SafeTxGasTerms
 import eth.serotine.domain.model.Token
 import eth.serotine.domain.model.UInt256
-import eth.serotine.domain.repository.SafeState
-import eth.serotine.domain.usecase.SafeReading
-import eth.serotine.ui.components.Eip55
-import eth.serotine.ui.components.dappSafeTxSection
-import eth.serotine.domain.model.AppHost
-import eth.serotine.domain.model.AppHostResult
 import eth.serotine.domain.model.WalletPassword
+import eth.serotine.domain.repository.SafeState
 import eth.serotine.domain.usecase.DappSignRefusal
 import eth.serotine.domain.usecase.DappSignWarning
 import eth.serotine.domain.usecase.PerAppSigner
+import eth.serotine.domain.usecase.SafeReading
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.ClearSignedParameter
 import eth.serotine.ui.components.ClearSignedRow
 import eth.serotine.ui.components.ClearSignedSection
 import eth.serotine.ui.components.ClearSignedText
+import eth.serotine.ui.components.Eip55
 import eth.serotine.ui.components.UnlockStep
-import eth.serotine.ui.ScreenPreview
+import eth.serotine.ui.components.dappSafeTxSection
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // A dApp's message request in Android Studio's preview pane, one preview per state it draws
@@ -181,17 +182,19 @@ private val notDecoded = approval.copy(
 )
 
 @Composable
-private fun DappRequestPreview(state: DappRequestUiState, darkTheme: Boolean = false) {
+private fun DappRequestPreview(state: DappRequestUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        DappRequestScreen(
-            state,
-            onPasswordChange = {},
-            onSign = {},
-            onSignWithBiometrics = {},
-            onRefuse = {},
-            onDismissExplanation = {},
-            onBack = {},
-        )
+        SimpleLook(on = simple) {
+            DappRequestScreen(
+                state,
+                onPasswordChange = {},
+                onSign = {},
+                onSignWithBiometrics = {},
+                onRefuse = {},
+                onDismissExplanation = {},
+                onBack = {},
+            )
+        }
     }
 }
 
@@ -699,6 +702,17 @@ private fun DappRequestCardLimitDarkPreview() = DappRequestPreview(cardLimit, da
 
 private fun host(name: String) = (AppHost.parse(name) as AppHostResult.Host).host
 
+/** In simple mode's look: a fingerprint or face signs, the password a tap away. */
+@Preview
+@Composable
+private fun DappRequestSimpleBiometricsPreview() =
+    DappRequestPreview(signIn.copy(unlock = UnlockStep(biometrics = true)), simple = true)
+
+@Preview
+@Composable
+private fun DappRequestSimpleBiometricsDarkPreview() =
+    DappRequestPreview(signIn.copy(unlock = UnlockStep(biometrics = true)), darkTheme = true, simple = true)
+
 /** Every preview above, which DappRequestScreenPreviewsTest renders: a new preview goes in here too. */
 internal val dappRequestScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("sign-in") { DappRequestSignInPreview() },
@@ -744,4 +758,6 @@ internal val dappRequestScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("safe-not-owner") { DappRequestSafeNotOwnerPreview() },
     ScreenPreview("not-a-safe") { DappRequestNotASafePreview() },
     ScreenPreview("safe-gas-terms") { DappRequestSafeGasTermsPreview() },
+    ScreenPreview("simple-biometrics") { DappRequestSimpleBiometricsPreview() },
+    ScreenPreview("simple-biometrics-dark") { DappRequestSimpleBiometricsDarkPreview() },
 )

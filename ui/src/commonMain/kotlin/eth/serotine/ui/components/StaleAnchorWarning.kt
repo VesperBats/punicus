@@ -123,7 +123,9 @@ data class StaleAnchorWarning(
                     "on its own.\n\n" +
                     "Fetch a fresh checkpoint (recommended): trusts $name's public checkpoint servers, if they " +
                     "all agree. They see your IP address.\n\n" +
-                    "Catch up anyway: balances and payments shown could be false. Check large amounts elsewhere.",
+                    "Catch up anyway: trusts the validators who signed $age ago. If enough of them now lie, " +
+                    "balances and payments shown could be false: check large amounts elsewhere. Your keys stay " +
+                    "secret, and nothing moves without your signature.",
                 fetching = fetch == CheckpointFetchState.Fetching || fetch == CheckpointFetchState.Applied,
                 fetchProblem = refused?.let { "No fresh checkpoint: ${it.reason.removeSuffix(".")}." },
                 unconfirmedWarning = UNCONFIRMED.takeIf { refused?.unconfirmed == true },
@@ -167,7 +169,8 @@ internal fun StaleAnchorBanner(warning: StaleAnchorWarning, color: Color, onActi
  * "Not now" still closes the dialog: the engine's call cannot be cut short, and the fetch goes on
  * without it. Its answer is in the warning when the dialog is opened again, and an applied one is
  * said once. What the last fetch came to is said first, above the explanation, so it is seen
- * without scrolling.
+ * without scrolling. In simple mode's look the explanation is its short form until *Tell me more*, which
+ * [moreAtStart] has open from the start, for a preview.
  */
 @Composable
 internal fun StaleAnchorDialog(
@@ -175,6 +178,7 @@ internal fun StaleAnchorDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     onFetch: (useUnconfirmed: Boolean) -> Unit = {},
+    moreAtStart: Boolean = false,
 ) {
     val busy = warning.fetching
     // Red, through the button's colors, so a disabled one greys out like the others.
@@ -202,7 +206,7 @@ internal fun StaleAnchorDialog(
                 warning.unconfirmedWarning?.takeIf { !busy }?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (LocalBrief.current && warning.briefBody != warning.body) {
                     // The choice and its risks in a few words, the whole of it a tap away.
-                    var full by rememberSaveable { mutableStateOf(false) }
+                    var full by rememberSaveable { mutableStateOf(moreAtStart) }
                     Text(if (full) warning.body else warning.briefBody)
                     if (!full) {
                         TextButton(onClick = { full = true }, Modifier.testTag(STALE_ANCHOR_MORE_TAG)) {

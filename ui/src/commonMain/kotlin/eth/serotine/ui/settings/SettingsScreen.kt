@@ -207,12 +207,12 @@ fun SettingsScreen(
     var asking by remember { mutableStateOf<StaleAnchorWarning?>(null) }
     var explainingAddressIndex by remember { mutableStateOf<String?>(null) }
     explainingAddressIndex?.let { reason ->
-        UnavailableDialog(UnavailableNotice(ADDRESS_INDEX_TITLE, reason), onDismiss = { explainingAddressIndex = null })
+        UnavailableDialog(UnavailableNotice(addressIndexTitle(), reason), onDismiss = { explainingAddressIndex = null })
     }
     var explainingConnections by remember { mutableStateOf(false) }
     var explainingMetered by remember { mutableStateOf<String?>(null) }
     explainingMetered?.let { reason ->
-        UnavailableDialog(UnavailableNotice(METERED_DOWNLOADS_TITLE, reason), onDismiss = { explainingMetered = null })
+        UnavailableDialog(UnavailableNotice(meteredDownloadsTitle(), reason), onDismiss = { explainingMetered = null })
     }
     if (explainingConnections) {
         // The per-app addresses made before (#252) stay listed and restorable without connections.
@@ -326,7 +326,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (brief) {
-                AdvancedHeader(advanced) { advancedAsked = !advanced }
+                AdvancedHeader(advanced, notSaved) { advancedAsked = !advanced }
             } else {
                 MeteredDownloads(state.meteredDownloads, onMeteredDownloadsChange) { explainingMetered = it }
                 Section("Advanced")
@@ -451,9 +451,15 @@ fun SettingsScreen(
     }
 }
 
-private const val METERED_DOWNLOADS_TITLE = "Heavy downloads on metered connections"
+/** The metered switch's name, on its row and its dialog alike: "catching up" in simple mode (docs/simple-ui.md, T1). */
+@Composable
+private fun meteredDownloadsTitle(): String =
+    if (LocalBrief.current) "Catch up on mobile data" else "Heavy downloads on metered connections"
 
-private const val ADDRESS_INDEX_TITLE = "Account history from the addr1 index"
+/** The addr1 history's name, on its row, its "?" and its dialog alike. */
+@Composable
+private fun addressIndexTitle(): String =
+    if (LocalBrief.current) OLDER_ACTIVITY_TITLE else "Account history from the addr1 index"
 
 /** What the addr1 history does, and what others learn once it is on (docs/privacy-policy.md). */
 private const val ADDRESS_INDEX_TEXT = "Experimental, on by default. Activity also lists the entries of the addr1 " +
@@ -478,7 +484,7 @@ private fun AddressIndexRow(item: AddressIndexItem, onChange: (Boolean) -> Unit,
     ListItem(
         modifier = row.testTag(SETTINGS_ADDRESS_INDEX_TAG),
         headlineContent = {
-            Text(if (LocalBrief.current) "Find older activity faster" else ADDRESS_INDEX_TITLE, color = color)
+            Text(addressIndexTitle(), color = color)
         },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -486,7 +492,7 @@ private fun AddressIndexRow(item: AddressIndexItem, onChange: (Boolean) -> Unit,
                 Explained(
                     ADDRESS_INDEX_TEXT,
                     "Experimental. While it is on, others can see your IP address and which history you read.",
-                    ADDRESS_INDEX_TITLE,
+                    addressIndexTitle(),
                     color = color,
                 )
             }
@@ -523,7 +529,7 @@ private fun MeteredDownloads(
     ListItem(
         modifier = row.testTag(SETTINGS_METERED_TAG),
         headlineContent = {
-            Text(if (LocalBrief.current) "Use mobile data for history" else METERED_DOWNLOADS_TITLE, color = color)
+            Text(meteredDownloadsTitle(), color = color)
         },
         supportingContent = item?.let { { Text(it.text, color = color) } },
         // The row takes the tap, so a greyed switch still says why.
@@ -531,15 +537,16 @@ private fun MeteredDownloads(
     )
 }
 
-/** The row that folds the advanced switches away and back, in simple mode's look. */
+/** The row that folds the advanced switches away and back, in simple mode's look; [notSaved] says why it stays open. */
 @Composable
-private fun AdvancedHeader(open: Boolean, onToggle: () -> Unit) {
+private fun AdvancedHeader(open: Boolean, notSaved: Boolean, onToggle: () -> Unit) {
     ListItem(
         modifier = Modifier
             .clickable(role = Role.Button, onClick = onToggle)
             .semantics { stateDescription = if (open) "Shown" else "Hidden" }
             .testTag(SETTINGS_ADVANCED_TAG),
         headlineContent = { Text("Advanced") },
+        supportingContent = if (notSaved) ({ Text("A change below could not be saved.") }) else null,
         trailingContent = {
             Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
         },

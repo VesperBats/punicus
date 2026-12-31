@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.UnlockStep
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The withdrawal screen in Android Studio's preview pane, one preview per state it draws
@@ -37,9 +38,11 @@ private val review = WithdrawStep.Review(
 )
 
 @Composable
-private fun WithdrawPreview(state: WithdrawUiState, darkTheme: Boolean = false) {
+private fun WithdrawPreview(state: WithdrawUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        WithdrawScreen(state = state, onBack = {}, actions = WithdrawActions())
+        SimpleLook(on = simple) {
+            WithdrawScreen(state = state, onBack = {}, actions = WithdrawActions())
+        }
     }
 }
 
@@ -116,6 +119,23 @@ private fun WithdrawLoadingPreview() = WithdrawPreview(WithdrawUiState.Loading)
 @Composable
 private fun WithdrawNoKeyPreview() = WithdrawPreview(WithdrawUiState.Unavailable(WithdrawTexts.NODE_KEY_NOT_HELD))
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun WithdrawSimpleFormPreview() =
+    WithdrawPreview(ready, simple = true)
+
+/** In simple mode's look: a fingerprint or face signs, the password a tap away. */
+@Preview
+@Composable
+private fun WithdrawSimpleBiometricsPreview() =
+    WithdrawPreview(ready.copy(step = review), simple = true)
+
+@Preview
+@Composable
+private fun WithdrawSimpleBiometricsDarkPreview() =
+    WithdrawPreview(ready.copy(step = review), darkTheme = true, simple = true)
+
 /** Every preview above, with the state it shows: what WithdrawScreenPreviewsTest renders. */
 internal val withdrawScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("form") { WithdrawFormPreview() },
@@ -131,4 +151,7 @@ internal val withdrawScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("not-verified") { WithdrawNotVerifiedPreview() },
     ScreenPreview("loading") { WithdrawLoadingPreview() },
     ScreenPreview("no-key") { WithdrawNoKeyPreview() },
+    ScreenPreview("simple-form") { WithdrawSimpleFormPreview() },
+    ScreenPreview("simple-biometrics") { WithdrawSimpleBiometricsPreview() },
+    ScreenPreview("simple-biometrics-dark") { WithdrawSimpleBiometricsDarkPreview() },
 )

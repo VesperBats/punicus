@@ -90,7 +90,7 @@ internal fun UnlockFields(
         Button(
             onClick = onSignWithBiometrics,
             enabled = canSignWithBiometrics,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag(signTag),
         ) {
             if (signing) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)

@@ -84,6 +84,9 @@ data class MeteredDownloadsItem(
     val notSaved: Boolean = false,
 )
 
+/** The addr1 history's switch in simple mode, which Activity points to by the same name. */
+internal const val OLDER_ACTIVITY_TITLE = "Find older activity"
+
 /** What the switch says while the heavy downloads are not allowed on a metered connection. */
 internal const val METERED_DOWNLOADS_OFF = "Off: the account history is walked back only on Wi-Fi or another " +
     "unmetered connection"

@@ -23,6 +23,7 @@ import eth.serotine.domain.usecase.ObserveAddressIndexStatus
 import eth.serotine.ui.components.Eip55
 import eth.serotine.ui.components.grouped
 import eth.serotine.ui.components.shortAddress
+import eth.serotine.ui.settings.OLDER_ACTIVITY_TITLE
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -751,7 +752,8 @@ internal fun indexRefusalText(reason: AddressIndexRefusal, network: Network): St
 /** [indexRefusalText] in simple mode's words: no block number, no quote of the engine. */
 internal fun indexRefusalSimpleText(reason: AddressIndexRefusal, network: Network): String = when (reason) {
     AddressIndexRefusal.NotInThisBuild -> "This version can't read the shared index here."
-    AddressIndexRefusal.SettingOff -> "The shared index is off. Settings → Experimental turns it on."
+    AddressIndexRefusal.SettingOff ->
+        "The shared index is off. Settings → Advanced → $OLDER_ACTIVITY_TITLE turns it on."
     AddressIndexRefusal.TorRouting -> "Tor is on, and the shared index isn't read over Tor."
     is AddressIndexRefusal.NetworkNotServed -> "The shared index isn't read for ${reason.network.displayName} here."
     is AddressIndexRefusal.CheckpointAlarm -> "Older activity from the shared index can't be shown: the checkpoints " +

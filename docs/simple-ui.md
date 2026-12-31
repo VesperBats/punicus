@@ -426,16 +426,18 @@ failed.
 
 - **T1 · Settings.** Display: Currency, Tokens. Networks: each with its
   switch and its state ("Up to date", "Test network · live", "Catching
-  up…", "Can't check right now", "Off"), and under them *Heavy downloads
-  on metered connections* ("Off: catching up on activity since you added an
+  up…", "Can't check right now", "Off"). *Heavy downloads on metered
+  connections* stood under them until 2026-12-31, and is under Advanced since
+  ("Off: catching up on activity since you added an
   account waits for Wi-Fi or another unmetered connection"; owner ruling,
   2026-10-20; docs/wallet-ux.md, screen 18). Simple mode names each source
   once (owner's choice, 2026-11-25, on #375): the log index's walk is
   "catching up", as H5 says it, and "older activity" is the addr1 rows',
   which on Android read on any connection whatever this switch says
   (owner's decision, 2026-11-25, on #367). Security: password and
-  fingerprint. Advanced, folded until it is tapped and holding the heavy
-  downloads' switch too (*Use mobile data for history*) since 2026-12-31:
+  fingerprint. Advanced, folded until it is tapped since 2026-12-31, holds the
+  heavy downloads' switch too, as *Catch up on mobile data*, and the addr1
+  history's as *Find older activity*, the name Activity points to:
   *Detailed view* ("Show the light client's state,
   blocks and proofs on every screen"), off by default: what Detailed view
   shows up front, since simple mode keeps the fee levels behind a row and

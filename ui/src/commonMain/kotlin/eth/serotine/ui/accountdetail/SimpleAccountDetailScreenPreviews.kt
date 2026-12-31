@@ -467,6 +467,8 @@ private fun SimpleAccountNftsPreview() = SimpleAccountDetailPreview(
             note = "Received since block 21,400,000",
             simpleNote = "Received since this account was added here · 1 not proven held yet",
             caution = "1 not proven held yet",
+            briefCoverage = "Only NFTs received since you added this account. No images: Punicus shows only what is " +
+                "on chain.",
         ),
     ),
 )

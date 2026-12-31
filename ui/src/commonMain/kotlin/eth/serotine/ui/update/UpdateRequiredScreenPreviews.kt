@@ -3,6 +3,7 @@ package eth.serotine.ui.update
 import androidx.compose.runtime.Composable
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The update screen in Android Studio's preview pane: it draws one state, in the light and
@@ -18,9 +19,11 @@ private val required = UpdateRequiredUiState.Required(
 )
 
 @Composable
-private fun UpdateRequiredPreview(darkTheme: Boolean = false) {
+private fun UpdateRequiredPreview(darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        UpdateRequiredScreen(state = required, onGetUpdate = {})
+        SimpleLook(on = simple) {
+            UpdateRequiredScreen(state = required, onGetUpdate = {})
+        }
     }
 }
 
@@ -32,8 +35,21 @@ private fun UpdateRequiredLightPreview() = UpdateRequiredPreview()
 @Composable
 private fun UpdateRequiredDarkPreview() = UpdateRequiredPreview(darkTheme = true)
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun UpdateRequiredSimplePreview() =
+    UpdateRequiredPreview(simple = true)
+
+@Preview
+@Composable
+private fun UpdateRequiredSimpleDarkPreview() =
+    UpdateRequiredPreview(darkTheme = true, simple = true)
+
 /** Every preview above, which UpdateRequiredScreenPreviewsTest renders: a new preview goes in here too. */
 internal val updateRequiredScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("required") { UpdateRequiredLightPreview() },
     ScreenPreview("required-dark") { UpdateRequiredDarkPreview() },
+    ScreenPreview("simple-required") { UpdateRequiredSimplePreview() },
+    ScreenPreview("simple-required-dark") { UpdateRequiredSimpleDarkPreview() },
 )

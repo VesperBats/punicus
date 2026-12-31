@@ -3,6 +3,7 @@ package eth.serotine.ui.removeaccount
 import androidx.compose.runtime.Composable
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The remove dialog in Android Studio's preview pane, one preview per state it draws
@@ -14,9 +15,11 @@ private val daily =
     RemoveAccountUiState.Confirm("Daily", "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed", "Sepolia", keyed = true)
 
 @Composable
-private fun RemoveAccountPreview(state: RemoveAccountUiState, darkTheme: Boolean = false) {
+private fun RemoveAccountPreview(state: RemoveAccountUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        RemoveAccountDialog(state = state, onRemove = {}, onCancel = {})
+        SimpleLook(on = simple) {
+            RemoveAccountDialog(state = state, onRemove = {}, onCancel = {})
+        }
     }
 }
 
@@ -58,6 +61,17 @@ private fun RemoveAccountKeyStaysPreview() = RemoveAccountPreview(
     daily.copy(label = "Main", network = "Gnosis Chain", keyStaysFor = "Ethereum"),
 )
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun RemoveAccountSimpleKeyedPreview() =
+    RemoveAccountPreview(daily, simple = true)
+
+@Preview
+@Composable
+private fun RemoveAccountSimpleKeyedDarkPreview() =
+    RemoveAccountPreview(daily, darkTheme = true, simple = true)
+
 /** Every preview above, which RemoveAccountDialogPreviewsTest renders: a new preview goes in here too. */
 internal val removeAccountDialogPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("keyed") { RemoveAccountKeyedPreview() },
@@ -67,4 +81,6 @@ internal val removeAccountDialogPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("key-kept") { RemoveAccountKeyKeptPreview() },
     ScreenPreview("loading") { RemoveAccountLoadingPreview() },
     ScreenPreview("key-stays") { RemoveAccountKeyStaysPreview() },
+    ScreenPreview("simple-keyed") { RemoveAccountSimpleKeyedPreview() },
+    ScreenPreview("simple-keyed-dark") { RemoveAccountSimpleKeyedDarkPreview() },
 )

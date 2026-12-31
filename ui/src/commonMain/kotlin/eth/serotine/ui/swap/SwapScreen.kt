@@ -865,7 +865,7 @@ private fun SimpleCowContent(state: SwapUiState.CowReview) {
     state.pending?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     Explained(
         full = state.disclosure,
-        short = "CoW's servers see this order, your address and your IP address.",
+        short = state.briefDisclosure,
         about = "What CoW learns",
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
