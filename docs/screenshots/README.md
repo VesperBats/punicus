@@ -52,14 +52,20 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 | [Activity detail (simple mode)](#simple-activity-detail) | `simple-activity-detail/` | 5 |
 | [Add token (simple mode)](#simple-add-token) | `simple-add-token/` | 2 |
 | [CoW order (simple mode)](#simple-cow-order) | `simple-cow-order/` | 3 |
+| [Create account (simple mode)](#simple-create-account) | `simple-create-account/` | 5 |
 | [Create Safe (simple mode)](#simple-create-safe) | `simple-create-safe/` | 3 |
+| [First start (dialog, simple mode)](#simple-first-run-dialog) | `simple-first-run-dialog/` | 3 |
+| [An explanation (dialog, simple mode)](#simple-help-dialog) | `simple-help-dialog/` | 2 |
+| [Import phrase or key (simple mode)](#simple-mnemonic-import) | `simple-mnemonic-import/` | 3 |
+| [Receive (simple mode)](#simple-receive) | `simple-receive/` | 3 |
 | [Import Safe (simple mode)](#simple-safe-import) | `simple-safe-import/` | 3 |
 | [Propose Safe transaction (simple mode)](#simple-safe-propose) | `simple-safe-propose/` | 6 |
 | [Safe settings (simple mode)](#simple-safe-settings) | `simple-safe-settings/` | 6 |
 | [Safe swap (simple mode)](#simple-safe-swap) | `simple-safe-swap/` | 4 |
 | [Safe transaction (simple mode)](#simple-safe-tx) | `simple-safe-tx/` | 17 |
+| [Security (simple mode)](#simple-security) | `simple-security/` | 5 |
 | [Send (simple mode)](#simple-send) | `simple-send/` | 10 |
-| [Settings (simple mode)](#simple-settings) | `simple-settings/` | 10 |
+| [Settings (simple mode)](#simple-settings) | `simple-settings/` | 11 |
 | [Swap (simple mode)](#simple-swap) | `simple-swap/` | 14 |
 | [Tokens (simple mode)](#simple-tokens) | `simple-tokens/` | 2 |
 | [Transfer status (simple mode)](#simple-transfer-status) | `simple-transfer-status/` | 13 |
@@ -1065,6 +1071,17 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="simple-cow-order/filled-dark.png"><img src="simple-cow-order/filled-dark.png" width="206" alt="filled-dark"></a>
 <a href="simple-cow-order/cancel-review.png"><img src="simple-cow-order/cancel-review.png" width="206" alt="cancel-review"></a>
 
+<a name="simple-create-account"></a>
+## Create account (simple mode)
+
+`simple-create-account/`, 5 states: `showing`, `showing-dark`, `checking`, `new-password`, `password-only`
+
+<a href="simple-create-account/showing.png"><img src="simple-create-account/showing.png" width="206" alt="showing"></a>
+<a href="simple-create-account/showing-dark.png"><img src="simple-create-account/showing-dark.png" width="206" alt="showing-dark"></a>
+<a href="simple-create-account/checking.png"><img src="simple-create-account/checking.png" width="206" alt="checking"></a>
+<a href="simple-create-account/new-password.png"><img src="simple-create-account/new-password.png" width="206" alt="new-password"></a>
+<a href="simple-create-account/password-only.png"><img src="simple-create-account/password-only.png" width="206" alt="password-only"></a>
+
 <a name="simple-create-safe"></a>
 ## Create Safe (simple mode)
 
@@ -1073,6 +1090,41 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="simple-create-safe/owners.png"><img src="simple-create-safe/owners.png" width="206" alt="owners"></a>
 <a href="simple-create-safe/review.png"><img src="simple-create-safe/review.png" width="206" alt="review"></a>
 <a href="simple-create-safe/review-dark.png"><img src="simple-create-safe/review-dark.png" width="206" alt="review-dark"></a>
+
+<a name="simple-first-run-dialog"></a>
+## First start (dialog, simple mode)
+
+`simple-first-run-dialog/`, 3 states: `notice`, `notice-dark`, `notice-more`
+
+<a href="simple-first-run-dialog/notice.png"><img src="simple-first-run-dialog/notice.png" width="206" alt="notice"></a>
+<a href="simple-first-run-dialog/notice-dark.png"><img src="simple-first-run-dialog/notice-dark.png" width="206" alt="notice-dark"></a>
+<a href="simple-first-run-dialog/notice-more.png"><img src="simple-first-run-dialog/notice-more.png" width="206" alt="notice-more"></a>
+
+<a name="simple-help-dialog"></a>
+## An explanation (dialog, simple mode)
+
+`simple-help-dialog/`, 2 states: `network-fee`, `network-fee-dark`
+
+<a href="simple-help-dialog/network-fee.png"><img src="simple-help-dialog/network-fee.png" width="206" alt="network-fee"></a>
+<a href="simple-help-dialog/network-fee-dark.png"><img src="simple-help-dialog/network-fee-dark.png" width="206" alt="network-fee-dark"></a>
+
+<a name="simple-mnemonic-import"></a>
+## Import phrase or key (simple mode)
+
+`simple-mnemonic-import/`, 3 states: `phrase`, `phrase-dark`, `key`
+
+<a href="simple-mnemonic-import/phrase.png"><img src="simple-mnemonic-import/phrase.png" width="206" alt="phrase"></a>
+<a href="simple-mnemonic-import/phrase-dark.png"><img src="simple-mnemonic-import/phrase-dark.png" width="206" alt="phrase-dark"></a>
+<a href="simple-mnemonic-import/key.png"><img src="simple-mnemonic-import/key.png" width="206" alt="key"></a>
+
+<a name="simple-receive"></a>
+## Receive (simple mode)
+
+`simple-receive/`, 3 states: `account`, `account-dark`, `testnet`
+
+<a href="simple-receive/account.png"><img src="simple-receive/account.png" width="206" alt="account"></a>
+<a href="simple-receive/account-dark.png"><img src="simple-receive/account-dark.png" width="206" alt="account-dark"></a>
+<a href="simple-receive/testnet.png"><img src="simple-receive/testnet.png" width="206" alt="testnet"></a>
 
 <a name="simple-safe-import"></a>
 ## Import Safe (simple mode)
@@ -1140,6 +1192,17 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="simple-safe-tx/held-discarded.png"><img src="simple-safe-tx/held-discarded.png" width="206" alt="held-discarded"></a>
 <a href="simple-safe-tx/draft-execution.png"><img src="simple-safe-tx/draft-execution.png" width="206" alt="draft-execution"></a>
 
+<a name="simple-security"></a>
+## Security (simple mode)
+
+`simple-security/`, 5 states: `off`, `off-dark`, `asking-password`, `password-only`, `less-memory`
+
+<a href="simple-security/off.png"><img src="simple-security/off.png" width="206" alt="off"></a>
+<a href="simple-security/off-dark.png"><img src="simple-security/off-dark.png" width="206" alt="off-dark"></a>
+<a href="simple-security/asking-password.png"><img src="simple-security/asking-password.png" width="206" alt="asking-password"></a>
+<a href="simple-security/password-only.png"><img src="simple-security/password-only.png" width="206" alt="password-only"></a>
+<a href="simple-security/less-memory.png"><img src="simple-security/less-memory.png" width="206" alt="less-memory"></a>
+
 <a name="simple-send"></a>
 ## Send (simple mode)
 
@@ -1159,10 +1222,11 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="simple-settings"></a>
 ## Settings (simple mode)
 
-`simple-settings/`, 10 states: `default`, `default-dark`, `off`, `sign-while-syncing`, `sign-while-syncing-queued`, `sign-while-syncing-not-saved`, `metered-paused`, `metered-allowed`, `metered-not-reported`, `metered-unreadable`
+`simple-settings/`, 11 states: `default`, `default-dark`, `advanced`, `off`, `sign-while-syncing`, `sign-while-syncing-queued`, `sign-while-syncing-not-saved`, `metered-paused`, `metered-allowed`, `metered-not-reported`, `metered-unreadable`
 
 <a href="simple-settings/default.png"><img src="simple-settings/default.png" width="206" alt="default"></a>
 <a href="simple-settings/default-dark.png"><img src="simple-settings/default-dark.png" width="206" alt="default-dark"></a>
+<a href="simple-settings/advanced.png"><img src="simple-settings/advanced.png" width="206" alt="advanced"></a>
 <a href="simple-settings/off.png"><img src="simple-settings/off.png" width="206" alt="off"></a>
 <a href="simple-settings/sign-while-syncing.png"><img src="simple-settings/sign-while-syncing.png" width="206" alt="sign-while-syncing"></a>
 <a href="simple-settings/sign-while-syncing-queued.png"><img src="simple-settings/sign-while-syncing-queued.png" width="206" alt="sign-while-syncing-queued"></a>
