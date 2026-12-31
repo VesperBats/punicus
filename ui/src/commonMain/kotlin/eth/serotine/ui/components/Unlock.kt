@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -82,7 +82,7 @@ internal fun UnlockFields(
     val brief = LocalBrief.current
     // Simple mode's look keeps the password one tap away where a fingerprint or face signs. Asked for, typed
     // into, or needed after a try that signed nothing, it stays.
-    var passwordAsked by rememberSaveable { mutableStateOf(false) }
+    var passwordAsked by remember { mutableStateOf(false) }
     LaunchedEffect(unlock.error) { if (unlock.error != null) passwordAsked = true }
     val passwordHidden = brief && unlock.biometrics && !passwordAsked && unlock.error == null &&
         unlock.password.text.isEmpty()
