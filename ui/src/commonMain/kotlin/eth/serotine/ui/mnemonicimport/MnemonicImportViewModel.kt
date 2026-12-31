@@ -2,22 +2,23 @@ package eth.serotine.ui.mnemonicimport
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import eth.serotine.domain.model.Mnemonic
 import eth.serotine.domain.model.ImportProblem
+import eth.serotine.domain.model.Mnemonic
 import eth.serotine.domain.model.MnemonicProblem
 import eth.serotine.domain.model.Network
 import eth.serotine.domain.model.PrivateKey
 import eth.serotine.domain.model.PrivateKeyProblem
 import eth.serotine.domain.model.WalletPassword
 import eth.serotine.domain.repository.KeyStoreDescription
+import eth.serotine.domain.usecase.AccountImport
 import eth.serotine.domain.usecase.DescribeKeyStore
 import eth.serotine.domain.usecase.ImportMnemonicAccount
 import eth.serotine.domain.usecase.ImportPrivateKeyAccount
-import eth.serotine.domain.usecase.AccountImport
 import eth.serotine.domain.usecase.ObserveEnabledNetworks
 import eth.serotine.domain.usecase.SetNetworkEnabled
 import eth.serotine.ui.components.PasswordStep
 import eth.serotine.ui.components.STEPPED_DOWN_TEXT
+import eth.serotine.ui.components.briefProtectionText
 import eth.serotine.ui.components.chosenNetworks
 import eth.serotine.ui.components.networkChoices
 import eth.serotine.ui.components.notEnoughMemoryText
@@ -198,8 +199,10 @@ class MnemonicImportViewModel(
                 KeyStoreDescription.Unavailable // the port promises not to throw; the backstop
             }
             step = when (description) {
-                is KeyStoreDescription.Ready -> description.protectionText.let { protection ->
-                    if (description.passwordSet) PasswordStep.Existing(protection) else PasswordStep.New(protection)
+                is KeyStoreDescription.Ready -> if (description.passwordSet) {
+                    PasswordStep.Existing(description.protectionText, description.briefProtectionText)
+                } else {
+                    PasswordStep.New(description.protectionText, description.briefProtectionText)
                 }
                 KeyStoreDescription.Unavailable -> PasswordStep.Unavailable
             }

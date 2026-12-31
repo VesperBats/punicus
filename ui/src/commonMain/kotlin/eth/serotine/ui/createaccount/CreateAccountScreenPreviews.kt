@@ -4,12 +4,13 @@ import androidx.compose.runtime.Composable
 import eth.serotine.domain.model.Mnemonic
 import eth.serotine.domain.model.WalletPassword
 import eth.serotine.domain.repository.KeyProtection
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.NetworkChoice
 import eth.serotine.ui.components.PasswordStep
 import eth.serotine.ui.components.STEPPED_DOWN_TEXT
 import eth.serotine.ui.components.protectionText
-import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The Create account screen in Android Studio's preview pane, one preview per state it draws
@@ -25,9 +26,10 @@ private val HARDWARE = KeyProtection.HARDWARE.protectionText
 
 private const val PASSWORD = "made-up preview password"
 
-private val phrase = Mnemonic(WORDS)
+internal val createAccountPhrase = Mnemonic(WORDS)
 
-private val asked = CreateAccountUiState.Checking(phrase, listOf(2, 7, 12), List(3) { Mnemonic.EMPTY })
+internal val createAccountAsked =
+    CreateAccountUiState.Checking(createAccountPhrase, listOf(2, 7, 12), List(3) { Mnemonic.EMPTY })
 
 /**
  * Docs/networks.md's N8 and N9: a release build's defaults, Sepolia off; Ethereum and Gnosis Chain
@@ -42,8 +44,8 @@ private val networks = listOf(
 /** [networks] with Ethereum ticked. */
 private val ethereumTicked = networks.mapIndexed { i, it -> if (i == 0) it.copy(chosen = true) else it }
 
-private val securing = CreateAccountUiState.Securing(
-    phrase,
+internal val createAccountSecuring = CreateAccountUiState.Securing(
+    createAccountPhrase,
     step = PasswordStep.New(HARDWARE),
     password = WalletPassword(PASSWORD),
     repeat = WalletPassword(PASSWORD),
@@ -51,20 +53,22 @@ private val securing = CreateAccountUiState.Securing(
 )
 
 @Composable
-private fun CreateAccountPreview(state: CreateAccountUiState, darkTheme: Boolean = false) {
+internal fun CreateAccountPreview(state: CreateAccountUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        CreateAccountScreen(
-            state = state,
-            onWrittenDown = {},
-            onShowAgain = {},
-            onCheckedWordChange = { _, _ -> },
-            onCheck = {},
-            onPasswordChange = {},
-            onRepeatChange = {},
-            onCreate = {},
-            onStartOver = {},
-            onBack = {},
-        )
+        SimpleLook(on = simple) {
+            CreateAccountScreen(
+                state = state,
+                onWrittenDown = {},
+                onShowAgain = {},
+                onCheckedWordChange = { _, _ -> },
+                onCheck = {},
+                onPasswordChange = {},
+                onRepeatChange = {},
+                onCreate = {},
+                onStartOver = {},
+                onBack = {},
+            )
+        }
     }
 }
 
@@ -74,37 +78,37 @@ private fun CreateAccountPreparingPreview() = CreateAccountPreview(CreateAccount
 
 @Preview
 @Composable
-private fun CreateAccountShowingPreview() = CreateAccountPreview(CreateAccountUiState.Showing(phrase))
+private fun CreateAccountShowingPreview() = CreateAccountPreview(CreateAccountUiState.Showing(createAccountPhrase))
 
 @Preview
 @Composable
 private fun CreateAccountShowingDarkPreview() =
-    CreateAccountPreview(CreateAccountUiState.Showing(phrase), darkTheme = true)
+    CreateAccountPreview(CreateAccountUiState.Showing(createAccountPhrase), darkTheme = true)
 
 @Preview
 @Composable
-private fun CreateAccountCheckingPreview() = CreateAccountPreview(asked)
+private fun CreateAccountCheckingPreview() = CreateAccountPreview(createAccountAsked)
 
 @Preview
 @Composable
 private fun CreateAccountCheckedWrongPreview() = CreateAccountPreview(
-    asked.copy(typed = listOf("two", "eight", "twelve").map(::Mnemonic), wrong = true),
+    createAccountAsked.copy(typed = listOf("two", "eight", "twelve").map(::Mnemonic), wrong = true),
 )
 
 @Preview
 @Composable
-private fun CreateAccountNewPasswordPreview() = CreateAccountPreview(securing)
+private fun CreateAccountNewPasswordPreview() = CreateAccountPreview(createAccountSecuring)
 
 @Preview
 @Composable
 private fun CreateAccountPasswordHintPreview() = CreateAccountPreview(
-    securing.copy(password = WalletPassword("short"), repeat = WalletPassword.EMPTY),
+    createAccountSecuring.copy(password = WalletPassword("short"), repeat = WalletPassword.EMPTY),
 )
 
 @Preview
 @Composable
 private fun CreateAccountWrongPasswordPreview() = CreateAccountPreview(
-    securing.copy(
+    createAccountSecuring.copy(
         step = PasswordStep.Existing(HARDWARE),
         repeat = WalletPassword.EMPTY,
         passwordError = "That is not the wallet password.",
@@ -113,14 +117,18 @@ private fun CreateAccountWrongPasswordPreview() = CreateAccountPreview(
 
 @Preview
 @Composable
-private fun CreateAccountCreatingPreview() = CreateAccountPreview(securing.copy(creating = true))
+private fun CreateAccountCreatingPreview() = CreateAccountPreview(createAccountSecuring.copy(creating = true))
 
 // The password step while the key store has not answered yet (PasswordStep.Checking) draws no
 // field, a moment that passes; the one where it stopped answering is a state the user can sit on.
 @Preview
 @Composable
 private fun CreateAccountKeyStoreStoppedPreview() = CreateAccountPreview(
-    securing.copy(step = PasswordStep.Unavailable, password = WalletPassword.EMPTY, repeat = WalletPassword.EMPTY),
+    createAccountSecuring.copy(
+        step = PasswordStep.Unavailable,
+        password = WalletPassword.EMPTY,
+        repeat = WalletPassword.EMPTY,
+    ),
 )
 
 @Preview
@@ -152,7 +160,7 @@ private fun CreateAccountKeyStoreUnavailablePreview() = CreateAccountPreview(Cre
 /** N8 before a network is ticked: Create greyed out, a tap saying why. */
 @Preview
 @Composable
-private fun CreateAccountNoNetworkPreview() = CreateAccountPreview(securing.copy(networks = networks))
+private fun CreateAccountNoNetworkPreview() = CreateAccountPreview(createAccountSecuring.copy(networks = networks))
 
 /** Every preview above, which CreateAccountScreenPreviewsTest renders: a new preview goes in here too. */
 internal val createAccountScreenPreviews: List<ScreenPreview> = listOf(

@@ -56,6 +56,7 @@ class AccountNftsTest {
             "Received since this wallet began following this account · 1 not proven held yet",
             section.simpleNote,
         )
+        assertEquals("1 not proven held yet", section.caution)
     }
 
     @Test
@@ -192,6 +193,7 @@ class AccountNftsTest {
             "Received since block 9,000 · the NFTs you added were damaged and set aside: add them again",
             section.note,
         )
+        assertEquals("The NFTs you added were damaged and set aside: add them again", section.caution)
     }
 
     @Test

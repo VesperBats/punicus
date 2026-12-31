@@ -36,7 +36,7 @@ class SimpleAccountDetailScreenTest {
         total = "€9,612.30",
         totalNote = null,
         assets = listOf(AssetRow("ETH", "Ether", "3.2041 ETH", "eth", true, "block 23,614,077", "€9,612.30")),
-        freshness = "Updated 40 s ago · pull down to refresh",
+        freshness = "Updated 40 s ago",
     )
 
     private fun show(state: AccountDetailUiState) = rule.setContent {
@@ -78,7 +78,7 @@ class SimpleAccountDetailScreenTest {
     fun noBlockIsNamedAndTheValuesSayHowFreshTheyAre() {
         show(state)
 
-        rule.onNodeWithTag(ACCOUNT_FRESHNESS_TAG).assertTextEquals("Updated 40 s ago · pull down to refresh")
+        rule.onNodeWithTag(ACCOUNT_FRESHNESS_TAG).assertTextEquals("Updated 40 s ago")
         rule.onNodeWithText("block", substring = true).assertDoesNotExist()
         rule.onNodeWithContentDescription("Ethereum").assertIsDisplayed()
     }

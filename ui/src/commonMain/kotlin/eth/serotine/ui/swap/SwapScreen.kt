@@ -61,10 +61,15 @@ import eth.serotine.domain.repository.FeeLevel
 import eth.serotine.ui.components.AmountLine
 import eth.serotine.ui.components.BalanceChange
 import eth.serotine.ui.components.Blockie
+import eth.serotine.ui.components.Explained
+import eth.serotine.ui.components.FEE_EXPLAINED
 import eth.serotine.ui.components.FeeChoice
 import eth.serotine.ui.components.FromLine
 import eth.serotine.ui.components.Heading
+import eth.serotine.ui.components.HelpButton
+import eth.serotine.ui.components.HelpHeading
 import eth.serotine.ui.components.HiddenDetails
+import eth.serotine.ui.components.InlineNote
 import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.NotSentFields
 import eth.serotine.ui.components.Note
@@ -79,6 +84,7 @@ import eth.serotine.ui.components.UnderLightClientStripIfAny
 import eth.serotine.ui.components.UnlockFields
 import eth.serotine.ui.components.unavailable
 import eth.serotine.ui.mode.LocalInterfaceMode
+import eth.serotine.ui.theme.LocalBrief
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 
@@ -459,13 +465,17 @@ private fun ComposeContent(
         FromLine(form.from)
         Heading("Swap on")
         VenueChoice(state.venue, enabled = !form.quoting, onVenueChange)
-        Note(
-            if (cow) {
+        Explained(
+            full = if (cow) {
                 "Through CoW's servers, which learn this swap and its amounts while you compose it. CoW's estimate " +
                     "is not checked on chain: the order signs it, less your tolerance (plus it, for a buy)."
             } else {
                 "Verified on chain: Uniswap's pools, read through the light client. Nothing goes to a server."
             },
+            short = if (cow) "CoW's servers see this swap" else "Checked on chain, nothing goes to a server",
+            about = if (cow) "CoW Protocol" else "Uniswap",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SwapFormFields(
             form,
@@ -477,15 +487,14 @@ private fun ComposeContent(
             onReview = onReview,
             onBuyAmountChange = onBuyAmountChange,
         )
-        Heading("Fee")
+        val feeExplained = if (cow) {
+            "A CoW order pays its network fee out of the trade. This fee is for an approval, if one is needed."
+        } else {
+            FEE_EXPLAINED
+        }
+        HelpHeading("Fee", feeExplained)
         FeeChoice(state.fee, enabled = !form.quoting, onFeeChange)
-        Note(
-            if (cow) {
-                "A CoW order pays its network fee out of the trade. This fee is for an approval, if one is needed."
-            } else {
-                "The fee is paid in the network's own currency; the review shows the most it can be."
-            },
-        )
+        InlineNote(feeExplained)
         form.info?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         form.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (state.uniswapInstead) {
@@ -506,7 +515,8 @@ private fun ComposeContent(
         Button(
             onClick = onReview,
             enabled = form.canReview,
-            modifier = Modifier.align(Alignment.End).testTag(SWAP_REVIEW_TAG),
+            modifier = (if (LocalBrief.current) Modifier.fillMaxWidth() else Modifier.align(Alignment.End))
+                .testTag(SWAP_REVIEW_TAG),
         ) {
             if (form.quoting) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -775,7 +785,12 @@ private fun SimpleApprovalContent(state: SwapUiState.ApprovalReview) {
     Heading("From")
     FromLine(state.from)
     Checked("Checked on chain: this approval should go through. It moves nothing.")
-    Text(state.next, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Explained(
+        full = state.next,
+        short = "You confirm the next step separately.",
+        about = "What comes next",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     Details {
         Spender(state.spender)
         Note("It may take ${state.allowance} now.")
@@ -842,21 +857,21 @@ private fun SimpleCowContent(state: SwapUiState.CowReview) {
             Text(state.minimum, Modifier.testTag(SWAP_MINIMUM_TAG), style = MaterialTheme.typography.headlineSmall)
         }
     }
-    ReviewLine("CoW expects, not checked on chain", state.estimate)
-    Text(
-        state.simpleBasis,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { ReviewLine("CoW expects, not checked on chain", state.estimate) }
+        HelpButton("CoW's estimate", state.simpleBasis)
+    }
     Checked(state.simpleChecked)
-    Text(
-        "No network fee from this account: CoW takes it out of the trade.",
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    ReviewLine("Network fee", "Taken out of the trade")
     Heading("From, and paid to")
     FromLine(state.from)
     state.pending?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-    Heading("What CoW learns")
-    Note(state.disclosure)
+    Explained(
+        full = state.disclosure,
+        short = "CoW's servers see this order, your address and your IP address.",
+        about = "What CoW learns",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     Details {
         Note(state.estimateNote)
         Note(state.minimumNote)

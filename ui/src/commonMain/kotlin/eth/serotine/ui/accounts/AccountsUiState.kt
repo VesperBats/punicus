@@ -12,8 +12,8 @@ import eth.serotine.domain.usecase.Valuation
 import eth.serotine.ui.components.Control
 import eth.serotine.ui.components.Eip55
 import eth.serotine.ui.components.HandoffChoice
-import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.LightClientHealth
+import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.NOT_CHECKED
 import eth.serotine.ui.components.NetworkLabel
 import eth.serotine.ui.components.StaleAnchorWarning
@@ -64,7 +64,7 @@ sealed interface AccountsUiState {
      *
      * What simple mode draws instead of the sections' strips (docs/simple-ui.md, H1 to H3): a header per
      * network over its accounts, with its sync state in a few words ([NetworkSection.simpleStatus]; owner's request,
-     * 2026-11-25); [freshness], how fresh the values shown are ("Updated 2 min ago · pull down to refresh",
+     * 2026-11-25); [freshness], how fresh the values shown are ("Updated 2 min ago",
      * "Live", "Checking Ethereum and Gnosis Chain…", or "Syncing Ethereum · 2 of 6 periods" while a
      * network catches up, with the age of the rest beside it; null while nothing is proven yet);
      * [unreachable], a banner per network that cannot be checked right now while it shows balances
@@ -233,9 +233,10 @@ data class NetworkSection(
 /**
  * A network simple mode cannot check right now while it shows its accounts' balances from before
  * (docs/simple-ui.md, H3): [title] ("Can't check Ethereum right now") and what that means
- * ([text]). [chainId] names the network.
+ * ([text]), which a "?" opens beside [brief], the same in a few words (null: [text] is shown). [chainId] names the
+ * network.
  */
-data class UnreachableNetwork(val chainId: Long, val title: String, val text: String)
+data class UnreachableNetwork(val chainId: Long, val title: String, val text: String, val brief: String? = null)
 
 /**
  * One account as the list shows it: display strings only, derived once from the domain

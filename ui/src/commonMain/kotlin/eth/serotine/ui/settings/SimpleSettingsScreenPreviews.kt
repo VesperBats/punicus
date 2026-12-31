@@ -1,10 +1,11 @@
 package eth.serotine.ui.settings
 
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.LightClientHealth.NOT_RUNNING
 import eth.serotine.ui.components.LightClientHealth.NOT_VERIFIED
 import eth.serotine.ui.components.LightClientHealth.VERIFIED
-import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -48,7 +49,7 @@ private val simple = SettingsUiState(
 )
 
 @Composable
-private fun SimpleSettingsPreview(state: SettingsUiState, darkTheme: Boolean = false) {
+private fun SimpleSettingsPreview(state: SettingsUiState, darkTheme: Boolean = false, advanced: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
         SimpleSettingsScreen(
             state = state,
@@ -57,6 +58,9 @@ private fun SimpleSettingsPreview(state: SettingsUiState, darkTheme: Boolean = f
             onSecurity = {},
             onScreenCaptureChange = {},
             onDebugScreenChange = {},
+            // What is under Advanced is at the end of the list.
+            scroll = rememberScrollState(if (advanced) 10_000 else 0),
+            advancedAtStart = advanced,
         )
     }
 }
@@ -86,7 +90,8 @@ private fun SimpleSettingsOffPreview() = SimpleSettingsPreview(
 /** Lenient mode on, the same switch as in Detailed view: Sign while syncing. */
 @Preview
 @Composable
-private fun SimpleSettingsSignWhileSyncingPreview() = SimpleSettingsPreview(simple.copy(signWhileSyncing = true))
+private fun SimpleSettingsSignWhileSyncingPreview() =
+    SimpleSettingsPreview(simple.copy(signWhileSyncing = true), advanced = true)
 
 /** On with a transaction queued: turning it off leaves that queued (decision 10). */
 @Preview
@@ -97,19 +102,20 @@ private fun SimpleSettingsSignWhileSyncingQueuedPreview() = SimpleSettingsPrevie
         signWhileSyncingNote = "Turning it off leaves what is queued in place: the transaction waiting to be sent " +
             "stays queued, checked and sent, or discarded by you.",
     ),
+    advanced = true,
 )
 
 /** A switch of it that could not be saved. */
 @Preview
 @Composable
 private fun SimpleSettingsSignWhileSyncingNotSavedPreview() =
-    SimpleSettingsPreview(simple.copy(signWhileSyncingNotSaved = true))
+    SimpleSettingsPreview(simple.copy(signWhileSyncingNotSaved = true), advanced = true)
 
 /** On a metered connection, the heavy downloads not allowed: in simple mode's words, waiting for Wi-Fi. */
 @Preview
 @Composable
 private fun SimpleSettingsMeteredPausedPreview() =
-    SimpleSettingsPreview(simple.copy(meteredDownloads = meteredPausedSample))
+    SimpleSettingsPreview(simple.copy(meteredDownloads = meteredPausedSample), advanced = true)
 
 /** A desktop, which does not report metering: the switch greyed out, in simple mode's words. */
 @Preview
@@ -124,6 +130,7 @@ private fun SimpleSettingsMeteredNotReportedPreview() = SimpleSettingsPreview(
                 "runs on any connection",
         ),
     ),
+    advanced = true,
 )
 
 /** A choice that cannot be read: greyed out until it can be read. */
@@ -138,6 +145,7 @@ private fun SimpleSettingsMeteredUnreadablePreview() = SimpleSettingsPreview(
             simpleText = "$METERED_DOWNLOADS_OFF_SIMPLE (your choice cannot be read)",
         ),
     ),
+    advanced = true,
 )
 
 /** The heavy downloads allowed on a metered connection, in simple mode's words. */
@@ -151,12 +159,22 @@ private fun SimpleSettingsMeteredAllowedPreview() = SimpleSettingsPreview(
             simpleText = METERED_DOWNLOADS_ON_SIMPLE,
         ),
     ),
+    advanced = true,
+)
+
+/** Advanced open: each switch with a few words, the rest behind its "?" (owner's request, 2026-12-31). */
+@Preview
+@Composable
+private fun SimpleSettingsAdvancedPreview() = SimpleSettingsPreview(
+    simple.copy(addressIndex = AddressIndexItem(on = true, text = "On")),
+    advanced = true,
 )
 
 /** Every preview above, which SimpleSettingsScreenPreviewsTest renders: a new preview goes in here too. */
 internal val simpleSettingsScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("default") { SimpleSettingsPreviewDefault() },
     ScreenPreview("default-dark") { SimpleSettingsDarkPreview() },
+    ScreenPreview("advanced") { SimpleSettingsAdvancedPreview() },
     ScreenPreview("off") { SimpleSettingsOffPreview() },
     ScreenPreview("sign-while-syncing") { SimpleSettingsSignWhileSyncingPreview() },
     ScreenPreview("sign-while-syncing-queued") { SimpleSettingsSignWhileSyncingQueuedPreview() },

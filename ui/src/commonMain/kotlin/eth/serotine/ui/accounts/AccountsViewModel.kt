@@ -26,9 +26,9 @@ import eth.serotine.domain.usecase.ObserveLightClient
 import eth.serotine.domain.usecase.ObserveNetworkLive
 import eth.serotine.domain.usecase.ObserveOutbox
 import eth.serotine.domain.usecase.ObservePortfolio
-import eth.serotine.domain.usecase.OfferHandoff
 import eth.serotine.domain.usecase.ObserveSafes
 import eth.serotine.domain.usecase.ObserveUpgradeWarnings
+import eth.serotine.domain.usecase.OfferHandoff
 import eth.serotine.domain.usecase.Portfolio
 import eth.serotine.domain.usecase.RefreshNetworkData
 import eth.serotine.domain.usecase.SafeReading
@@ -41,20 +41,20 @@ import eth.serotine.domain.usecase.UpgradeWarnings
 import eth.serotine.ui.components.AMOUNTS_NOT_SAVED
 import eth.serotine.ui.components.Eip55
 import eth.serotine.ui.components.FreshCheckpointFetches
-import eth.serotine.ui.components.handoffChoice
 import eth.serotine.ui.components.LightClientHealth
 import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.StaleAnchorWarning
 import eth.serotine.ui.components.agoText
 import eth.serotine.ui.components.asItems
 import eth.serotine.ui.components.epochSecondsNow
-import eth.serotine.ui.outbox.pastItsHour
+import eth.serotine.ui.components.handoffChoice
 import eth.serotine.ui.components.maskAmount
 import eth.serotine.ui.components.notTurnedOn
 import eth.serotine.ui.components.redatedWhile
 import eth.serotine.ui.components.spokenList
 import eth.serotine.ui.components.totalNote
 import eth.serotine.ui.components.totalText
+import eth.serotine.ui.outbox.pastItsHour
 import eth.serotine.ui.outbox.redatedAtTheirHour
 import eth.serotine.ui.platform.formatDateTime
 import eth.serotine.ui.update.UpgradeBannerItem
@@ -378,7 +378,7 @@ class AccountsViewModel(
                 ?: "Syncing ${syncing.single().displayName}$shownAge"
             syncing.isNotEmpty() -> "Syncing ${spokenList(syncing.map { it.displayName })}$shownAge"
             refreshing && notLive.isNotEmpty() -> "Checking ${spokenList(notLive.map { it.displayName })}…"
-            oldest != null -> "Updated ${agoText(oldest, now)} · pull down to refresh"
+            oldest != null -> "Updated ${agoText(oldest, now)}"
             held.isNotEmpty() && notLive.isEmpty() && readings.values.any { it is BalanceReading.Verified } -> "Live"
             else -> null
         }
@@ -422,6 +422,11 @@ class AccountsViewModel(
                         "Sending from its accounts waits until they can be checked. The app keeps trying."
                     },
                 ).joinToString(" "),
+                brief = when {
+                    confirmed != null -> "Last confirmed ${agoText(confirmed, now)}. Sending waits."
+                    shown.isNotEmpty() -> "Balances may have changed. Sending waits."
+                    else -> "Balances can't be read yet. Sending waits."
+                },
             )
         }
         // What the total leaves out of the networks that cannot be checked; "still checking" only while

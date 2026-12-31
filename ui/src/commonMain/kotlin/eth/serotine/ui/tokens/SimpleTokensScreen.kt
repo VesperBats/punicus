@@ -2,6 +2,7 @@ package eth.serotine.ui.tokens
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * Settings → Tokens in simple mode (docs/simple-ui.md): [TokensScreen] for the same [state], each
@@ -17,19 +18,21 @@ fun SimpleTokensScreen(
     onSetHidden: (chainId: Long, address: String, hidden: Boolean) -> Unit,
     onRemove: (chainId: Long, address: String) -> Unit,
     modifier: Modifier = Modifier,
-) = TokensScreen(
-    state.copy(
-        sections = state.sections.map { section ->
-            section.copy(items = section.items.map { it.copy(status = it.simpleStatus ?: it.status) })
+) = SimpleLook {
+    TokensScreen(
+        state.copy(
+            sections = state.sections.map { section ->
+                section.copy(items = section.items.map { it.copy(status = it.simpleStatus ?: it.status) })
+            },
+        ),
+        onBack = onBack,
+        onAddToken = onAddToken,
+        onCopy = onCopy,
+        onSetHidden = onSetHidden,
+        onRemove = onRemove,
+        modifier = modifier,
+        details = state.sections.flatMap { section ->
+            section.items.filter { it.simpleStatus != null }.map { "${it.symbol} on ${section.network.name}: ${it.status}" }
         },
-    ),
-    onBack = onBack,
-    onAddToken = onAddToken,
-    onCopy = onCopy,
-    onSetHidden = onSetHidden,
-    onRemove = onRemove,
-    modifier = modifier,
-    details = state.sections.flatMap { section ->
-        section.items.filter { it.simpleStatus != null }.map { "${it.symbol} on ${section.network.name}: ${it.status}" }
-    },
-)
+    )
+}

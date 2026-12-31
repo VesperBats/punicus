@@ -3,6 +3,7 @@ package eth.serotine.ui.createsafe
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * Create Safe in simple mode (docs/simple-ui.md): [CreateSafeScreen] for the same [state], with no
@@ -19,15 +20,17 @@ fun SimpleCreateSafeScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
-) = CreateSafeScreen(
-    state = state.simple(),
-    lightClient = null,
-    actions = actions,
-    onBack = onBack,
-    modifier = modifier,
-    details = state.details(),
-    syncLine = syncLine,
-)
+) = SimpleLook {
+    CreateSafeScreen(
+        state = state.simple(),
+        lightClient = null,
+        actions = actions,
+        onBack = onBack,
+        modifier = modifier,
+        details = state.details(),
+        syncLine = syncLine,
+    )
+}
 
 /** [this] in simple mode's words: each block-naming text in its block-free form. */
 private fun CreateSafeUiState.simple(): CreateSafeUiState = when (this) {

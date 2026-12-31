@@ -3,6 +3,7 @@ package eth.serotine.ui.coworder
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * A CoW order's status in simple mode (docs/simple-ui.md): [CowOrderScreen] for the same [state],
@@ -27,30 +28,32 @@ fun SimpleCowOrderScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
-) = CowOrderScreen(
-    state = state.simple(),
-    lightClient = null,
-    onCancel = onCancel,
-    onEdit = onEdit,
-    onRefresh = onRefresh,
-    onPasswordChange = onPasswordChange,
-    onSign = onSign,
-    onSignWithBiometrics = onSignWithBiometrics,
-    onRetry = onRetry,
-    onOpenTransfer = onOpenTransfer,
-    onSwapAgain = onSwapAgain,
-    onBack = onBack,
-    modifier = modifier,
-    details = when (state) {
-        is CowOrderUiState.Shown -> listOfNotNull(
-            state.end.takeIf { state.simpleEnd != null },
-            state.error.takeIf { state.simpleError != null },
-        )
-        is CowOrderUiState.CancelReview -> state.details()
-        else -> emptyList()
-    },
-    syncLine = syncLine,
-)
+) = SimpleLook {
+    CowOrderScreen(
+        state = state.simple(),
+        lightClient = null,
+        onCancel = onCancel,
+        onEdit = onEdit,
+        onRefresh = onRefresh,
+        onPasswordChange = onPasswordChange,
+        onSign = onSign,
+        onSignWithBiometrics = onSignWithBiometrics,
+        onRetry = onRetry,
+        onOpenTransfer = onOpenTransfer,
+        onSwapAgain = onSwapAgain,
+        onBack = onBack,
+        modifier = modifier,
+        details = when (state) {
+            is CowOrderUiState.Shown -> listOfNotNull(
+                state.end.takeIf { state.simpleEnd != null },
+                state.error.takeIf { state.simpleError != null },
+            )
+            is CowOrderUiState.CancelReview -> state.details()
+            else -> emptyList()
+        },
+        syncLine = syncLine,
+    )
+}
 
 /** What the cancellation's review keeps behind *Details* in simple mode: the fee's make-up and the blocks. */
 private fun CowOrderUiState.CancelReview.details(): List<String> = listOf(

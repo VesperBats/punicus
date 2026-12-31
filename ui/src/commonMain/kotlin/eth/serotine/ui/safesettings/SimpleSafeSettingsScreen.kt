@@ -3,6 +3,7 @@ package eth.serotine.ui.safesettings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * A Safe's settings in simple mode (docs/simple-ui.md; owner's request, 2026-10-28):
@@ -21,17 +22,19 @@ fun SimpleSafeSettingsScreen(
     onShareText: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
-) = SafeSettingsScreen(
-    state = state.simple(),
-    lightClient = null,
-    actions = actions,
-    onBack = onBack,
-    onCopy = onCopy,
-    onShareText = onShareText,
-    modifier = modifier,
-    details = state.details(),
-    syncLine = syncLine,
-)
+) = SimpleLook {
+    SafeSettingsScreen(
+        state = state.simple(),
+        lightClient = null,
+        actions = actions,
+        onBack = onBack,
+        onCopy = onCopy,
+        onShareText = onShareText,
+        modifier = modifier,
+        details = state.details(),
+        syncLine = syncLine,
+    )
+}
 
 /** [this] in simple mode's words: each block-naming text in its block-free form. */
 private fun SafeSettingsUiState.simple(): SafeSettingsUiState = when (this) {

@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import eth.serotine.ui.theme.LocalBrief
 
 /** Test tag of the field that opens the menu of the assets to sell, for UI tests. */
 const val SWAP_SELL_TAG = "swap-sell"
@@ -50,6 +52,16 @@ const val SWAP_RATE_TAG = "swap-rate"
 
 /** Test tag of the button that turns the exchange rate the other way round, for UI tests. */
 const val SWAP_INVERT_RATE_TAG = "swap-invert-rate"
+
+/** Test tag of the button that opens the tolerance's field in simple mode, for UI tests. */
+const val SWAP_CHANGE_TOLERANCE_TAG = "swap-change-tolerance"
+
+private const val BUY_EXPLAINED =
+    "Only the assets your wallet lists: what a swap buys shows among the account's assets and can be sent."
+
+private const val BUY_AMOUNT_HINT = "Type the amount to buy to buy exactly it, or the amount to sell above."
+
+private const val TOLERANCE_EXPLAINED = "How far the swap may come out worse than its quote: 0.1 % to 5 %."
 
 /**
  * The swap form (screen 22), display-ready: [from] is fixed; [sellOptions] the account's assets
@@ -142,6 +154,14 @@ internal fun SwapFormFields(
     onBuyAmountChange: (String) -> Unit = {},
 ) {
     val toleranceField = remember { FocusRequester() }
+    val brief = LocalBrief.current
+    // Simple mode's look folds the tolerance away behind its value, open while what is typed in it is no tolerance.
+    var toleranceAsked by rememberSaveable { mutableStateOf(false) }
+    val toleranceShown = !brief || toleranceAsked || form.toleranceError != null
+    // Next goes to the tolerance only while its field is there; else the amount is the form's last field.
+    val lastOptions: KeyboardOptions.() -> KeyboardOptions = { if (toleranceShown) next() else done() }
+    val decimal = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Decimal)
+    val lastActions = if (toleranceShown) nextTo(toleranceField) else submitOnDone(form.canReview, onReview)
     Heading("Sell")
     val assetsEnabled = !form.quoting && !form.fixed
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -166,10 +186,10 @@ internal fun SwapFormFields(
         isError = form.amountError != null,
         supportingText = (form.amountError ?: form.amountHint ?: form.amountPlaceholder)
             ?.let { text -> { Text(text) } },
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Decimal).next(),
-        keyboardActions = nextTo(toleranceField),
+        keyboardOptions = decimal.lastOptions(),
+        keyboardActions = lastActions,
     )
-    Heading("Buy")
+    HelpHeading("Buy", BUY_EXPLAINED)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         AssetDropdown(
             options = form.buyOptions,
@@ -178,7 +198,7 @@ internal fun SwapFormFields(
             enabled = assetsEnabled,
             tag = SWAP_BUY_TAG,
         ) { onBuyChange(it.contract) }
-        Note("Only the assets your wallet lists: what a swap buys shows among the account's assets and can be sent.")
+        InlineNote(BUY_EXPLAINED)
     }
     form.buyAmount?.let { buyAmount ->
         OutlinedTextField(
@@ -192,15 +212,32 @@ internal fun SwapFormFields(
             supportingText = {
                 Text(
                     form.buyAmountError ?: form.buyAmountPlaceholder
-                        ?: "Type the amount to buy to buy exactly it, or the amount to sell above.",
+                        ?: if (brief) "Or type what you want to get" else BUY_AMOUNT_HINT,
                 )
             },
-            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Decimal).next(),
-            keyboardActions = nextTo(toleranceField),
+            keyboardOptions = decimal.lastOptions(),
+            keyboardActions = lastActions,
         )
     }
     form.estimate?.let { SwapEstimateFields(it, pair = form.sell?.contract to form.buy?.contract) }
-    Heading("Slippage tolerance")
+    if (!toleranceShown) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Price tolerance ${form.tolerance} %",
+                Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HelpButton("Price tolerance", TOLERANCE_EXPLAINED)
+            TextButton(
+                onClick = { toleranceAsked = true },
+                enabled = !form.quoting,
+                modifier = Modifier.testTag(SWAP_CHANGE_TOLERANCE_TAG),
+            ) { Text("Change") }
+        }
+        return
+    }
+    HelpHeading("Slippage tolerance", TOLERANCE_EXPLAINED)
     OutlinedTextField(
         value = form.tolerance,
         onValueChange = onToleranceChange,
@@ -209,9 +246,7 @@ internal fun SwapFormFields(
         label = { Text("Tolerance in %") },
         singleLine = true,
         isError = form.toleranceError != null,
-        supportingText = {
-            Text(form.toleranceError ?: "How far the swap may come out worse than its quote: 0.1 % to 5 %.")
-        },
+        supportingText = { Text(form.toleranceError ?: if (brief) "0.1 % to 5 %" else TOLERANCE_EXPLAINED) },
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Decimal).done(),
         keyboardActions = submitOnDone(form.canReview, onReview),
     )
@@ -253,6 +288,7 @@ private fun SwapEstimateFields(estimate: SwapEstimateItem, pair: Any?) {
             }
         }
         estimate.impact?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        // On CoW the figures are its estimate, not checked on chain, and the line says so: never behind a "?".
         Note(estimate.note)
     }
 }

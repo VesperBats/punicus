@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -42,8 +43,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eth.serotine.ui.components.CaptureNotBlocked
 import eth.serotine.ui.components.NetworkChecklist
 import eth.serotine.ui.components.PasswordStep
+import eth.serotine.ui.components.ProtectionNote
 import eth.serotine.ui.components.Unavailable
 import eth.serotine.ui.components.UnavailableDialog
 import eth.serotine.ui.components.UnavailableNotice
@@ -51,6 +54,7 @@ import eth.serotine.ui.components.unavailable
 import eth.serotine.ui.platform.KeepScreenOn
 import eth.serotine.ui.platform.OnStopUnlessConfigurationChange
 import eth.serotine.ui.platform.protectFromScreenCapture
+import eth.serotine.ui.theme.LocalBrief
 import kotlinx.coroutines.Dispatchers
 
 /** Test tag of the phrase's words, for UI tests. */
@@ -179,12 +183,7 @@ fun CreateAccountScreen(
                 )
             }
             if (!captureBlocked) {
-                Text(
-                    "Screenshots and screen recordings of this window cannot be blocked here. Make sure " +
-                        "nothing is recording your screen.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                CaptureNotBlocked()
             }
         }
     }
@@ -192,6 +191,10 @@ fun CreateAccountScreen(
 
 @Composable
 private fun ShowingContent(state: CreateAccountUiState.Showing, onWrittenDown: () -> Unit) {
+    if (LocalBrief.current) {
+        BriefShowingContent(state, onWrittenDown)
+        return
+    }
     Text(
         "Write these ${state.words.size} words down, in order, on paper. They are the only way to restore " +
             "this account: whoever has them controls it. Punicus shows them only while this account " +
@@ -207,6 +210,37 @@ private fun ShowingContent(state: CreateAccountUiState.Showing, onWrittenDown: (
                         Modifier.weight(1f),
                         fontFamily = FontFamily.Monospace,
                     )
+                }
+            }
+        }
+    }
+    Button(onClick = onWrittenDown, modifier = Modifier.fillMaxWidth()) { Text("I have written them down") }
+}
+
+/** The phrase in simple mode's look: what to do in one line, what is at stake in another, and the words as tiles. */
+@Composable
+private fun BriefShowingContent(state: CreateAccountUiState.Showing, onWrittenDown: () -> Unit) {
+    Text("Write these ${state.words.size} words on paper, in order", style = MaterialTheme.typography.headlineSmall)
+    Text(
+        "They are the only way to get your account back. Anyone who has them can take your money.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Column(Modifier.testTag(CREATE_PHRASE_TAG), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.words.chunked(2).forEachIndexed { row, pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEachIndexed { column, word ->
+                    Surface(
+                        Modifier.weight(1f),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Text(
+                            "${row * 2 + column + 1}. $word",
+                            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
                 }
             }
         }
@@ -304,14 +338,7 @@ private fun SecuringContent(
                     keyboardActions = KeyboardActions(onDone = { onCreate() }),
                 )
             }
-            Text(
-                when (step) {
-                    is PasswordStep.New -> step.protection
-                    is PasswordStep.Existing -> step.protection
-                    else -> ""
-                },
-                style = MaterialTheme.typography.bodySmall,
-            )
+            ProtectionNote(step)
         }
     }
     // The question is asked, not pre-answered: none ticked (docs/networks.md, N8).

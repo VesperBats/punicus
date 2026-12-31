@@ -66,7 +66,7 @@ private val main = AccountDetailUiState.Ready(
     totalNote = null,
     assets = listOf(ether, usdc, link),
     pricesNote = "Prices: Chainlink feeds, read through the light client",
-    freshness = "Updated 40 s ago · pull down to refresh",
+    freshness = "Updated 40 s ago",
 )
 
 @Composable
@@ -259,6 +259,7 @@ private val mainActivity = main.copy(
             "here: its token transfers.",
         simpleCoverage = "Activity since you added it. Its ETH transfers are listed only where the network " +
             "logs them, and transactions sent from it elsewhere are not listed yet.",
+        briefCoverage = "Activity since you added it. Some transfers aren't listed.",
     ),
 )
 
@@ -406,7 +407,7 @@ private fun SimpleAccountSafePreview() = SimpleAccountDetailPreview(
             checkedAt = "Verified at block 42,511,906",
         ),
         queue = SafeQueue.Shown(emptyList()),
-        freshness = "Updated 2 min ago · pull down to refresh",
+        freshness = "Updated 2 min ago",
     ),
 )
 
@@ -462,7 +463,8 @@ private fun SimpleAccountNftsPreview() = SimpleAccountDetailPreview(
             ),
             unlisted = listOf(NftRow("Free Mint Pass", "#7", "×3", "0xA7a7A7A7a7a7A7A7a7A7a7A7a7a7A7A7a7a7A7A7")),
             note = "Received since block 21,400,000",
-            simpleNote = "Received since this account was added here",
+            simpleNote = "Received since this account was added here · 1 not proven held yet",
+            caution = "1 not proven held yet",
         ),
     ),
 )

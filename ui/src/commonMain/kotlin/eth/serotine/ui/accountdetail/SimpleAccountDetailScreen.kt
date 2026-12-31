@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import eth.serotine.ui.activity.ActivityKey
 import eth.serotine.ui.activity.ActivityOrder
 import eth.serotine.ui.activity.simple
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * One account in simple mode (docs/simple-ui.md, H4 and H5): [AccountDetailScreen] for the same
@@ -49,7 +50,7 @@ fun SimpleAccountDetailScreen(
     perAppActions: PerAppActions = PerAppActions(),
     onMoreActivity: () -> Unit = {},
     selectedActivity: ActivityKey? = null,
-) {
+) = SimpleLook {
     val ready = state as? AccountDetailUiState.Ready
     AccountDetailScreen(
         state = ready?.simple() ?: state,

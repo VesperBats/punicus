@@ -120,7 +120,7 @@ private val everyday = AccountsUiState.Ready(
     total = "€19,375.85",
     totalLabel = "Total · EUR · Ethereum and Gnosis Chain",
     totalNote = "Sepolia not included",
-    freshness = "Updated 2 min ago · pull down to refresh",
+    freshness = "Updated 2 min ago",
 )
 
 @Composable
@@ -196,13 +196,14 @@ private fun SimpleAccountsUnreachablePreview() = SimpleAccountsPreview(
         ),
         total = "€4,500.00",
         totalNote = "2 Ethereum accounts not counted · Sepolia not included",
-        freshness = "Updated 40 s ago · pull down to refresh",
+        freshness = "Updated 40 s ago",
         unreachable = listOf(
             UnreachableNetwork(
                 ethereum.chainId,
                 "Can't check Ethereum right now",
                 "Its balances were last confirmed 3 h ago and may have changed. Sending from its accounts waits " +
                     "until they can be checked. The app keeps trying.",
+                "Last confirmed 3 h ago. Sending waits.",
             ),
         ),
     ),
@@ -237,6 +238,7 @@ private fun SimpleAccountsSyncingPreview() = SimpleAccountsPreview(
                 "Ethereum is still syncing",
                 "Its balances were last confirmed 3 h ago and may have changed. Sending from its accounts waits " +
                     "until it has caught up.",
+                "Last confirmed 3 h ago. Sending waits.",
             ),
         ),
     ),

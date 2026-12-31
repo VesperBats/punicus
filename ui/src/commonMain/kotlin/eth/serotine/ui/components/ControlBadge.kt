@@ -88,11 +88,18 @@ const val CONTROL_BADGE_ICON_TAG = "control-badge-icon"
  * over two lines. The name keeps at least its longest word; where even the icon finds no room
  * beside that, the badge goes under the name.
  *
+ * [iconOnly] draws the icon alone however much room there is.
+ *
  * Either way a screen reader hears the badge's text after the name, and the account's own
  * screen shows the badge in full.
  */
 @Composable
-fun NameWithControlBadge(name: String, control: Control, modifier: Modifier = Modifier) {
+fun NameWithControlBadge(
+    name: String,
+    control: Control,
+    modifier: Modifier = Modifier,
+    iconOnly: Boolean = false,
+) {
     Layout(
         content = {
             Text(name)
@@ -113,7 +120,7 @@ fun NameWithControlBadge(name: String, control: Control, modifier: Modifier = Mo
         // The name's width on one line, and its longest word: what it needs to stay readable.
         val oneLine = nameText.maxIntrinsicWidth(Constraints.Infinity)
         val longestWord = minOf(nameText.minIntrinsicWidth(Constraints.Infinity), oneLine)
-        val badge = if (oneLine + gap + asText.width <= width) asText else iconChip.measure(Constraints())
+        val badge = if (!iconOnly && oneLine + gap + asText.width <= width) asText else iconChip.measure(Constraints())
         val beside = longestWord + gap + badge.width <= width
         val nameRoom = when {
             !constraints.hasBoundedWidth -> Constraints.Infinity

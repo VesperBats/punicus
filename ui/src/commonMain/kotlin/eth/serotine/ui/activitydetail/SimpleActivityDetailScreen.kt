@@ -3,6 +3,7 @@ package eth.serotine.ui.activitydetail
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * The detail of an Activity row in simple mode (docs/simple-ui.md, H5): [ActivityDetailScreen] for
@@ -23,7 +24,7 @@ fun SimpleActivityDetailScreen(
     syncLine: LightClientItem? = null,
     onRetry: () -> Unit = {},
     onDescribe: () -> Unit = {},
-) {
+) = SimpleLook {
     val shown = state as? ActivityDetailUiState.Shown
     ActivityDetailScreen(
         state = shown?.copy(

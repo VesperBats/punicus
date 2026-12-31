@@ -43,14 +43,18 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eth.serotine.domain.model.PrivateKey
+import eth.serotine.ui.components.CaptureNotBlocked
+import eth.serotine.ui.components.Explained
 import eth.serotine.ui.components.NetworkChecklist
 import eth.serotine.ui.components.PasswordStep
+import eth.serotine.ui.components.ProtectionNote
 import eth.serotine.ui.components.Unavailable
 import eth.serotine.ui.components.UnavailableDialog
 import eth.serotine.ui.components.UnavailableNotice
 import eth.serotine.ui.components.unavailable
 import eth.serotine.ui.platform.OnStopUnlessConfigurationChange
 import eth.serotine.ui.platform.protectFromScreenCapture
+import eth.serotine.ui.theme.LocalBrief
 import kotlinx.coroutines.Dispatchers
 
 /** Test tag of the seed-phrase field, for UI tests. */
@@ -252,7 +256,23 @@ private fun EnteringContent(
                 Text("Add account")
             }
         }
-        Text(
+        if (LocalBrief.current) {
+            when (state.source) {
+                ImportSource.PHRASE -> Explained(
+                    full = "Punicus adds the first account of these words (m/44'/60'/0'/0/0). For another account of " +
+                        "the same words, open the menu of the account added and choose New account from the same phrase.",
+                    short = "Adds the first account of these words.",
+                    about = "Which account is added",
+                )
+                ImportSource.KEY -> Explained(
+                    full = "A key has no recovery phrase: no further account and no per-app address can come from it, " +
+                        "and only this key brings the account back.",
+                    short = "Keep your own copy of this key: only it brings this account back.",
+                    about = "A private key's account",
+                )
+            }
+            ProtectionNote(state.step)
+        } else Text(
             when (state.source) {
                 ImportSource.PHRASE -> "Punicus adds the first account of these words (m/44'/60'/0'/0/0). "
                 ImportSource.KEY -> "Punicus adds the account of this key. A key has no seed phrase: no further " +
@@ -262,12 +282,7 @@ private fun EnteringContent(
             style = MaterialTheme.typography.bodySmall,
         )
         if (!captureBlocked) {
-            Text(
-                "Screenshots and screen recordings of this window cannot be blocked here. Make sure " +
-                    "nothing is recording your screen.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+            CaptureNotBlocked()
         }
     }
 }
@@ -276,7 +291,11 @@ private fun EnteringContent(
 @Composable
 private fun PhraseField(state: MnemonicImportUiState.Entering, onPhraseChange: (String) -> Unit, onImport: () -> Unit) {
     Text(
-        "Enter the seed phrase of the account to add: its 12 to 24 words, separated by spaces.",
+        if (LocalBrief.current) {
+            "Your 12 to 24 words, separated by spaces."
+        } else {
+            "Enter the seed phrase of the account to add: its 12 to 24 words, separated by spaces."
+        },
         style = MaterialTheme.typography.bodyMedium,
     )
     OutlinedTextField(

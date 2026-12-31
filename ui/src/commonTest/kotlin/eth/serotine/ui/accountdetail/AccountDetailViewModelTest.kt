@@ -1451,7 +1451,7 @@ class AccountDetailViewModelTest {
         balances.of(daily.address).value =
             BalanceReading.Verified(Wei.of("1000000000000000000"), 9, provenAt = NOW - 40)
         runCurrent()
-        assertEquals("Updated 40 s ago · pull down to refresh", ready(viewModel).freshness)
+        assertEquals("Updated 40 s ago", ready(viewModel).freshness)
 
         viewModel.refresh()
         runCurrent()
@@ -1461,7 +1461,7 @@ class AccountDetailViewModelTest {
         balances.of(daily.address).value = BalanceReading.Verified(Wei.of("1000000000000000000"), 12, provenAt = NOW)
         runCurrent()
         assertEquals(false, ready(viewModel).refreshing)
-        assertEquals("Updated just now · pull down to refresh", ready(viewModel).freshness)
+        assertEquals("Updated just now", ready(viewModel).freshness)
     }
 
     @Test

@@ -29,6 +29,8 @@ sealed interface ActivityUiState {
         val coverage: String,
         val empty: String = "Nothing sent from this device yet.",
         val simpleCoverage: String = coverage,
+        /** [simpleCoverage] in a few words, which it stands behind (a "?") in simple mode; null: said in full. */
+        val briefCoverage: String? = null,
         val waiting: List<WaitingStep> = emptyList(),
         val queued: List<ActivityRow> = emptyList(),
         val index: IndexSection? = null,

@@ -3,6 +3,7 @@ package eth.serotine.ui.transferstatus
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * A transfer's status in simple mode (docs/simple-ui.md, S3): [TransferStatusScreen] for the same
@@ -22,18 +23,20 @@ fun SimpleTransferStatusScreen(
     onDiscard: () -> Unit = {},
     onSignAgain: () -> Unit = {},
     onConfirm: () -> Unit = {},
-) = TransferStatusScreen(
-    state.simple(),
-    lightClient = null,
-    onDone,
-    onRetry,
-    modifier,
-    details = state.steps.mapNotNull { step -> step.detail?.let { "${step.label}: $it" } },
-    syncLine = syncLine,
-    onDiscard = onDiscard,
-    onSignAgain = onSignAgain,
-    onConfirm = onConfirm,
-)
+) = SimpleLook {
+    TransferStatusScreen(
+        state.simple(),
+        lightClient = null,
+        onDone,
+        onRetry,
+        modifier,
+        details = state.steps.mapNotNull { step -> step.detail?.let { "${step.label}: $it" } },
+        syncLine = syncLine,
+        onDiscard = onDiscard,
+        onSignAgain = onSignAgain,
+        onConfirm = onConfirm,
+    )
+}
 
 /** The steps [this] draws, in Detailed view's words; none for a state without steps. */
 private val TransferStatusUiState.steps: List<StatusStep>

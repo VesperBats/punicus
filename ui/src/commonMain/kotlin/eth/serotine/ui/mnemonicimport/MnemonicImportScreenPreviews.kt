@@ -5,13 +5,14 @@ import eth.serotine.domain.model.Mnemonic
 import eth.serotine.domain.model.PrivateKey
 import eth.serotine.domain.model.WalletPassword
 import eth.serotine.domain.repository.KeyProtection
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.NOT_ENOUGH_MEMORY_TO_PROTECT
 import eth.serotine.ui.components.NetworkChoice
 import eth.serotine.ui.components.PasswordStep
 import eth.serotine.ui.components.STEPPED_DOWN_TEXT
 import eth.serotine.ui.components.protectionText
-import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The import screen (a seed phrase or a private key) in Android Studio's preview pane, one preview per state it draws
@@ -42,7 +43,7 @@ private val networks = listOf(
 /** [networks] with Ethereum ticked. */
 private val ethereumTicked = networks.mapIndexed { i, it -> if (i == 0) it.copy(chosen = true) else it }
 
-private val typed = MnemonicImportUiState.Entering(
+internal val mnemonicImportTyped = MnemonicImportUiState.Entering(
     Mnemonic(WORDS),
     password = WalletPassword("made-up preview password"),
     repeat = WalletPassword("made-up preview password"),
@@ -51,19 +52,21 @@ private val typed = MnemonicImportUiState.Entering(
 )
 
 /** The same, a private key typed instead of the words. */
-private val keyTyped = typed.copy(typed = Typed.Key(PrivateKey(KEY)))
+internal val mnemonicImportKeyTyped = mnemonicImportTyped.copy(typed = Typed.Key(PrivateKey(KEY)))
 
 @Composable
-private fun MnemonicImportPreview(state: MnemonicImportUiState, darkTheme: Boolean = false) {
+internal fun MnemonicImportPreview(state: MnemonicImportUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        MnemonicImportScreen(
-            state = state,
-            onPhraseChange = {},
-            onPasswordChange = {},
-            onRepeatChange = {},
-            onImport = {},
-            onBack = {},
-        )
+        SimpleLook(on = simple) {
+            MnemonicImportScreen(
+                state = state,
+                onPhraseChange = {},
+                onPasswordChange = {},
+                onRepeatChange = {},
+                onImport = {},
+                onBack = {},
+            )
+        }
     }
 }
 
@@ -73,22 +76,22 @@ private fun MnemonicImportCheckingPreview() = MnemonicImportPreview(MnemonicImpo
 
 @Preview
 @Composable
-private fun MnemonicImportNewPasswordPreview() = MnemonicImportPreview(typed)
+private fun MnemonicImportNewPasswordPreview() = MnemonicImportPreview(mnemonicImportTyped)
 
 @Preview
 @Composable
-private fun MnemonicImportNewPasswordDarkPreview() = MnemonicImportPreview(typed, darkTheme = true)
+private fun MnemonicImportNewPasswordDarkPreview() = MnemonicImportPreview(mnemonicImportTyped, darkTheme = true)
 
 @Preview
 @Composable
 private fun MnemonicImportPasswordHintPreview() = MnemonicImportPreview(
-    typed.copy(password = WalletPassword("short"), repeat = WalletPassword.EMPTY),
+    mnemonicImportTyped.copy(password = WalletPassword("short"), repeat = WalletPassword.EMPTY),
 )
 
 @Preview
 @Composable
 private fun MnemonicImportWrongPasswordPreview() = MnemonicImportPreview(
-    typed.copy(
+    mnemonicImportTyped.copy(
         repeat = WalletPassword.EMPTY,
         step = PasswordStep.Existing(HARDWARE),
         passwordError = "That is not the wallet password.",
@@ -98,18 +101,20 @@ private fun MnemonicImportWrongPasswordPreview() = MnemonicImportPreview(
 @Preview
 @Composable
 private fun MnemonicImportInvalidWordsPreview() = MnemonicImportPreview(
-    typed.copy(error = "These words are not a valid seed phrase. Check for a typo or two words in the wrong order."),
+    mnemonicImportTyped.copy(
+        error = "These words are not a valid seed phrase. Check for a typo or two words in the wrong order.",
+    ),
 )
 
 @Preview
 @Composable
 private fun MnemonicImportNotEnoughMemoryPreview() = MnemonicImportPreview(
-    typed.copy(error = NOT_ENOUGH_MEMORY_TO_PROTECT),
+    mnemonicImportTyped.copy(error = NOT_ENOUGH_MEMORY_TO_PROTECT),
 )
 
 @Preview
 @Composable
-private fun MnemonicImportImportingPreview() = MnemonicImportPreview(typed.copy(importing = true))
+private fun MnemonicImportImportingPreview() = MnemonicImportPreview(mnemonicImportTyped.copy(importing = true))
 
 @Preview
 @Composable
@@ -129,21 +134,21 @@ private fun MnemonicImportImportedSteppedDownPreview() =
 /** N9 before a network is ticked: the button greyed out, a tap saying why. */
 @Preview
 @Composable
-private fun MnemonicImportNoNetworkPreview() = MnemonicImportPreview(typed.copy(networks = networks))
+private fun MnemonicImportNoNetworkPreview() = MnemonicImportPreview(mnemonicImportTyped.copy(networks = networks))
 
 /** A private key instead of a seed phrase (owner ruling, 2026-11-25). */
 @Preview
 @Composable
-private fun MnemonicImportPrivateKeyPreview() = MnemonicImportPreview(keyTyped)
+private fun MnemonicImportPrivateKeyPreview() = MnemonicImportPreview(mnemonicImportKeyTyped)
 
 @Preview
 @Composable
-private fun MnemonicImportPrivateKeyDarkPreview() = MnemonicImportPreview(keyTyped, darkTheme = true)
+private fun MnemonicImportPrivateKeyDarkPreview() = MnemonicImportPreview(mnemonicImportKeyTyped, darkTheme = true)
 
 @Preview
 @Composable
 private fun MnemonicImportInvalidKeyPreview() = MnemonicImportPreview(
-    keyTyped.copy(
+    mnemonicImportKeyTyped.copy(
         typed = Typed.Key(PrivateKey(KEY.dropLast(2))),
         error = "A private key has 64 hex digits, not 62. A leading 0x is optional.",
     ),

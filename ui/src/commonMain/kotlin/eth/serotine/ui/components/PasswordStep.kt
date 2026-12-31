@@ -1,5 +1,6 @@
 package eth.serotine.ui.components
 
+import androidx.compose.runtime.Composable
 import eth.serotine.domain.repository.KeyProtection
 import eth.serotine.domain.repository.KeyStoreDescription
 import eth.serotine.domain.repository.MemoryStep
@@ -14,11 +15,14 @@ sealed interface PasswordStep {
     /** The key store has not answered yet: no password field, nothing can be added. */
     data object Checking : PasswordStep
 
-    /** This import sets the wallet password, typed twice; [protection] says, display-ready, how the seed is kept. */
-    data class New(val protection: String) : PasswordStep
+    /**
+     * This import sets the wallet password, typed twice; [protection] says how the seed is kept, [briefProtection]
+     * in a few words.
+     */
+    data class New(val protection: String, val briefProtection: String = protection) : PasswordStep
 
     /** A wallet password is set and must be given; [protection] as for [New]. */
-    data class Existing(val protection: String) : PasswordStep
+    data class Existing(val protection: String, val briefProtection: String = protection) : PasswordStep
 
     /** The key store does not work on this device: nothing can be added. */
     data object Unavailable : PasswordStep
@@ -33,6 +37,24 @@ internal val KeyStoreDescription.Ready.protectionText: String
     get() = when (passwordCost) {
         PasswordCost.STANDARD -> protection.protectionText
         PasswordCost.LESS_MEMORY -> "${protection.protectionText} $LESS_MEMORY_TEXT"
+    }
+
+/**
+ * [protectionText] in a few words, for simple mode, the whole of it behind a "?". What weakens the protection stays
+ * said here: no hardware behind it, or a lighter password cost (owner rulings, 2026-10-16 and 2026-10-18).
+ */
+internal val KeyStoreDescription.Ready.briefProtectionText: String
+    get() {
+        val kept = when (protection) {
+            KeyProtection.HARDWARE -> "Encrypted on this device."
+            KeyProtection.SOFTWARE_KEY_STORE -> "Encrypted on this device, without secure hardware."
+            KeyProtection.PASSWORD_ONLY, KeyProtection.PASSWORD_ONLY_TPM_NOT_USED ->
+                "Protected by your password alone: choose a strong one."
+        }
+        return when (passwordCost) {
+            PasswordCost.STANDARD -> kept
+            PasswordCost.LESS_MEMORY -> "$kept Lighter protection: this device has little memory."
+        }
     }
 
 /** What the seed screens and Security add where the password is stretched with less memory. */
@@ -78,3 +100,13 @@ internal val KeyProtection.protectionText: String
             "The seed is stored encrypted under your wallet password alone: Punicus does not use this " +
                 "computer's TPM yet, even if it has one. Choose a strong password."
     }
+
+/** How a seed is kept, as [step] says it: in full, or in simple mode in a few words with the rest behind a "?". */
+@Composable
+internal fun ProtectionNote(step: PasswordStep) {
+    when (step) {
+        is PasswordStep.New -> Explained(step.protection, step.briefProtection, "How your keys are kept")
+        is PasswordStep.Existing -> Explained(step.protection, step.briefProtection, "How your keys are kept")
+        PasswordStep.Checking, PasswordStep.Unavailable -> Unit
+    }
+}

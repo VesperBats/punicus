@@ -927,7 +927,7 @@ class AccountDetailViewModel(
                 built.fromBefore -> null
                 refreshing -> "Checking ${network.displayName}…"
                 live && built.proven.isNotEmpty() -> "Live"
-                oldest != null -> "Updated ${agoText(oldest, now)} · pull down to refresh"
+                oldest != null -> "Updated ${agoText(oldest, now)}"
                 else -> null
             }
             return ready.copy(
@@ -974,7 +974,13 @@ class AccountDetailViewModel(
             } else {
                 "Can't check ${network.displayName} right now"
             }
-            return UnreachableNetwork(network.chainId, title, "$said $after")
+            val brief = when {
+                status is LightClientStatus.StaleAnchor -> "Decide in Settings → Networks. Sending waits."
+                confirmed != null -> "Last confirmed ${agoText(confirmed, now)}. Sending waits."
+                built.fromBefore -> "Amounts may have changed. Sending waits."
+                else -> "Amounts can't be read yet. Sending waits."
+            }
+            return UnreachableNetwork(network.chainId, title, "$said $after", brief)
         }
     }
 

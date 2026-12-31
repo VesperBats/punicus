@@ -77,6 +77,13 @@ internal fun nftSection(
                     notChecked,
                     addedNote,
                 ).joinToString(" · "),
+                caution = listOfNotNull(
+                    before,
+                    "still checking older blocks".takeUnless { holdings.complete },
+                    unproven,
+                    notChecked,
+                    addedNote,
+                ).joinToString(" · ").replaceFirstChar { it.uppercase() }.ifEmpty { null },
             )
         }
     }

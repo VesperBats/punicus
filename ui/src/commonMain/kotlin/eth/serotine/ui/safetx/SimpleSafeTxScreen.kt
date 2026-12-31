@@ -1,10 +1,11 @@
 package eth.serotine.ui.safetx
 
-import eth.serotine.ui.components.SafeTxActionItem
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.SafeSwapItem
+import eth.serotine.ui.components.SafeTxActionItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * A Safe transaction in simple mode (docs/simple-ui.md): [SafeTxScreen] for the same [state], with no
@@ -23,17 +24,19 @@ fun SimpleSafeTxScreen(
     onShareText: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
-) = SafeTxScreen(
-    state = state.simple(),
-    lightClient = null,
-    actions = actions,
-    onBack = onBack,
-    onCopy = onCopy,
-    onShareText = onShareText,
-    modifier = modifier,
-    details = state.details() + state.traceBlock(),
-    syncLine = syncLine,
-)
+) = SimpleLook {
+    SafeTxScreen(
+        state = state.simple(),
+        lightClient = null,
+        actions = actions,
+        onBack = onBack,
+        onCopy = onCopy,
+        onShareText = onShareText,
+        modifier = modifier,
+        details = state.details() + state.traceBlock(),
+        syncLine = syncLine,
+    )
+}
 
 /** [this] in simple mode's words: each block-naming text in its block-free form. */
 private fun SafeTxUiState.simple(): SafeTxUiState = when (this) {

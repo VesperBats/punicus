@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eth.serotine.ui.components.CaptureNotBlocked
+import eth.serotine.ui.components.Explained
 import eth.serotine.ui.platform.protectFromScreenCapture
 import kotlinx.coroutines.Dispatchers
 
@@ -130,7 +132,7 @@ private fun ReadyContent(
         supportingContent = {
             Column {
                 Text(state.password)
-                state.protection?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                state.protection?.let { Explained(it, state.briefProtection ?: it, "How your keys are kept") }
             }
         },
     )
@@ -163,9 +165,11 @@ private fun PasswordPromptContent(
 ) {
     val captureBlocked = protectFromScreenCapture()
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            "Enter the wallet password. It opens each stored key once, so that a key only your fingerprint " +
+        Explained(
+            full = "Enter the wallet password. It opens each stored key once, so that a key only your fingerprint " +
                 "or face unlocks can wrap it. The password keeps working.",
+            short = "Enter your wallet password to turn this on.",
+            about = "Biometric unlock",
             style = MaterialTheme.typography.bodyMedium,
         )
         OutlinedTextField(
@@ -196,12 +200,7 @@ private fun PasswordPromptContent(
             }
         }
         if (!captureBlocked) {
-            Text(
-                "Screenshots and screen recordings of this window cannot be blocked here. Make sure nothing is " +
-                    "recording your screen.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+            CaptureNotBlocked()
         }
     }
 }

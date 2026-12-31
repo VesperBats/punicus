@@ -3,6 +3,7 @@ package eth.serotine.ui.safeswap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * A Safe's swap in simple mode (docs/simple-ui.md): [SafeSwapScreen] for the same [state], with no
@@ -19,15 +20,17 @@ fun SimpleSafeSwapScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
-) = SafeSwapScreen(
-    state = state.simple(),
-    lightClient = null,
-    actions = actions,
-    onBack = onBack,
-    modifier = modifier,
-    details = (state as? SafeSwapUiState.Review)?.details().orEmpty(),
-    syncLine = syncLine,
-)
+) = SimpleLook {
+    SafeSwapScreen(
+        state = state.simple(),
+        lightClient = null,
+        actions = actions,
+        onBack = onBack,
+        modifier = modifier,
+        details = (state as? SafeSwapUiState.Review)?.details().orEmpty(),
+        syncLine = syncLine,
+    )
+}
 
 /** [this] in simple mode's words: each block-naming text in its block-free form. */
 private fun SafeSwapUiState.simple(): SafeSwapUiState = when (this) {

@@ -15,7 +15,8 @@ sealed interface SecurityUiState {
 
     /**
      * [password] says whether a wallet password is set, and [protection] how this device keeps
-     * the keys under it (null before the first key); [biometrics] is the biometric unlock row.
+     * the keys under it (null before the first key), [briefProtection] the same in a few
+     * words; [biometrics] is the biometric unlock row.
      * [enabling] is the password asked to turn biometric unlock on, [changing] true while it is
      * turned off, and [message] what the last change did.
      */
@@ -26,6 +27,7 @@ sealed interface SecurityUiState {
         val enabling: PasswordPrompt? = null,
         val changing: Boolean = false,
         val message: String? = null,
+        val briefProtection: String? = protection,
     ) : SecurityUiState
 
     /** The key store does not work on this device. */
