@@ -10,6 +10,15 @@ and issues of this repository.
 
 ## [Unreleased]
 
+### Changed
+
+- Simple mode is simpler: a cleaner home, account and review, the website's
+  colours, and short texts, with each long explanation behind a small "?"
+  button. With a fingerprint or face set up, signing offers it first and the
+  password on request. Settings folds the switches few people need under
+  *Advanced*. Warnings stay in sight, nothing is checked less, and Detailed
+  view is unchanged.
+
 ## [0.7.0] - 2026-12-16
 
 ### Added

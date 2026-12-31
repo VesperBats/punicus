@@ -19,7 +19,6 @@ import eth.serotine.domain.usecase.HeavyDownloads
 import eth.serotine.domain.usecase.NetworkOverview
 import eth.serotine.domain.usecase.ObserveAddressIndexStatus
 import eth.serotine.domain.usecase.ObserveDebugScreen
-import eth.serotine.domain.usecase.ObserveTrafficScreen
 import eth.serotine.domain.usecase.ObserveDisplayCurrencies
 import eth.serotine.domain.usecase.ObserveHeavyDownloads
 import eth.serotine.domain.usecase.ObserveInterfaceMode
@@ -28,11 +27,12 @@ import eth.serotine.domain.usecase.ObserveNetworkLive
 import eth.serotine.domain.usecase.ObserveNetworkOverview
 import eth.serotine.domain.usecase.ObserveOutbox
 import eth.serotine.domain.usecase.ObserveSyncPolicy
+import eth.serotine.domain.usecase.ObserveTrafficScreen
 import eth.serotine.domain.usecase.SetDebugScreen
-import eth.serotine.domain.usecase.SetTrafficScreen
 import eth.serotine.domain.usecase.SetInterfaceMode
 import eth.serotine.domain.usecase.SetNetworkEnabled
 import eth.serotine.domain.usecase.SetSyncPolicy
+import eth.serotine.domain.usecase.SetTrafficScreen
 import eth.serotine.domain.usecase.SyncPastStaleAnchor
 import eth.serotine.domain.usecase.TokenOrigin
 import eth.serotine.domain.usecase.TurnAddressIndex
@@ -492,6 +492,7 @@ class SettingsViewModel(
             // A choice found damaged is off (and written so); Turn off confirms it, and harms nothing.
             turnOff = !on && ((choice as? AddressIndexChoice.Chosen)?.importer != null ||
                 choice == AddressIndexChoice.NotChosen || setAside),
+            notSaved = notSaved,
         )
     }
 
@@ -519,12 +520,13 @@ class SettingsViewModel(
             )
         }
         val unreadable = choice is MeteredDownloadsChoice.Unreadable
+        val failed = notSaved != null && notSaved != allowedOnMetered
         val remark = when {
             unreadable -> " (your choice cannot be read)"
             (choice as? MeteredDownloadsChoice.Chosen)?.setAside == true ->
                 " (your saved choice was damaged and set aside)"
             else -> ""
-        } + if (notSaved != null && notSaved != allowedOnMetered) " · Your choice could not be saved" else ""
+        } + if (failed) " · Your choice could not be saved" else ""
         // A connection that cannot be read waits as a metered one does.
         val waiting = if (mayRun) "" else " · Waiting now: no unmetered connection"
         val reason = if (unreadable) {
@@ -545,6 +547,7 @@ class SettingsViewModel(
             },
             simpleText = (if (allowedOnMetered) METERED_DOWNLOADS_ON_SIMPLE else METERED_DOWNLOADS_OFF_SIMPLE) +
                 remark + if (mayRun) "" else " · Waiting now for Wi-Fi or another unmetered connection",
+            notSaved = failed,
         )
     }
 

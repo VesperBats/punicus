@@ -3,6 +3,7 @@ package eth.serotine.ui.connections
 import androidx.compose.runtime.Composable
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // Connected dApps in Android Studio's preview pane, one preview per state it draws differently.
@@ -40,18 +41,20 @@ private val connected = ConnectionsUiState(
 )
 
 @Composable
-private fun ConnectionsPreview(state: ConnectionsUiState, darkTheme: Boolean = false) {
+private fun ConnectionsPreview(state: ConnectionsUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        ConnectionsScreen(
-            state,
-            onBack = {},
-            onPair = {},
-            onProposal = {},
-            onRequest = {},
-            onTransaction = {},
-            onExtend = {},
-            onDisconnect = {},
-        )
+        SimpleLook(on = simple) {
+            ConnectionsScreen(
+                state,
+                onBack = {},
+                onPair = {},
+                onProposal = {},
+                onRequest = {},
+                onTransaction = {},
+                onExtend = {},
+                onDisconnect = {},
+            )
+        }
     }
 }
 
@@ -81,6 +84,17 @@ private fun ConnectionsOffPreview() = ConnectionsPreview(ConnectionsUiState(load
 @Composable
 private fun ConnectionsLoadingPreview() = ConnectionsPreview(ConnectionsUiState())
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun ConnectionsSimpleConnectedPreview() =
+    ConnectionsPreview(connected, simple = true)
+
+@Preview
+@Composable
+private fun ConnectionsSimpleConnectedDarkPreview() =
+    ConnectionsPreview(connected, darkTheme = true, simple = true)
+
 /** Every preview above, which ConnectionsScreenPreviewsTest renders: a new preview goes in here too. */
 internal val connectionsScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("connected") { ConnectionsConnectedPreview() },
@@ -89,4 +103,6 @@ internal val connectionsScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("not-saved") { ConnectionsNotSavedPreview() },
     ScreenPreview("off") { ConnectionsOffPreview() },
     ScreenPreview("loading") { ConnectionsLoadingPreview() },
+    ScreenPreview("simple-connected") { ConnectionsSimpleConnectedPreview() },
+    ScreenPreview("simple-connected-dark") { ConnectionsSimpleConnectedDarkPreview() },
 )

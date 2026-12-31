@@ -79,7 +79,7 @@ class SimpleAccountsScreenTest {
     private fun ready(vararg accounts: AccountItem) = AccountsUiState.Ready(
         listOf(NetworkSection(ethereum.chainId, "Ethereum", false, true, strip, accounts.toList())),
         total = "€12,025.55",
-        freshness = "Updated 2 min ago · pull down to refresh",
+        freshness = "Updated 2 min ago",
     )
 
     @Test
@@ -108,7 +108,7 @@ class SimpleAccountsScreenTest {
                     NetworkSection(gnosis.chainId, "Gnosis Chain", false, true, syncing, listOf(onGnosis)),
                 ),
                 total = "€12,025.55",
-                freshness = "Updated 2 min ago · pull down to refresh",
+                freshness = "Updated 2 min ago",
             ),
         )
 
@@ -256,10 +256,10 @@ class SimpleAccountsScreenTest {
         show(ready(main))
 
         rule.onNodeWithTag(ACCOUNTS_TOTAL_TAG).assertTextEquals("€12,025.55")
-        rule.onNodeWithTag(ACCOUNTS_FRESHNESS_TAG).assertTextEquals("Updated 2 min ago · pull down to refresh")
+        rule.onNodeWithTag(ACCOUNTS_FRESHNESS_TAG).assertTextEquals("Updated 2 min ago")
         rule.onNodeWithText("Verified at block", substring = true).assertDoesNotExist()
-        // The network named in text and by its icon: in its header and on the account's row.
-        rule.onAllNodesWithText("Ethereum").assertCountEquals(2)
+        // The network named in text by its header, and by its icon there and on the account's row.
+        rule.onAllNodesWithText("Ethereum").assertCountEquals(1)
         rule.onAllNodesWithContentDescription("Ethereum").assertCountEquals(2)
     }
 

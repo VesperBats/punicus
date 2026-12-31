@@ -14,6 +14,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eth.serotine.domain.repository.FeeLevel
+import eth.serotine.ui.theme.LocalBrief
 
 // The transfer form (docs/wallet-ux.md, screen 7) as Send and Send from a Safe draw it, and the
 // pieces of their reviews they share.
@@ -161,7 +163,7 @@ private fun RecipientField(form: TransferForm, onToChange: (String) -> Unit, amo
         // The blockie once the text is an address, typed or resolved.
         leadingIcon = form.recipient?.let { recipient -> { Blockie(recipient.address, size = 24.dp) } },
         isError = form.toError,
-        supportingText = { Text(form.toNote ?: form.toHint) },
+        supportingText = (form.toNote ?: form.toHint.takeUnless { LocalBrief.current })?.let { note -> { Text(note) } },
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
@@ -232,6 +234,7 @@ private fun AmountField(
         modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag(SEND_AMOUNT_TAG),
         enabled = !form.quoting && form.asset != null,
         label = { Text(form.asset?.let { "Amount in ${it.symbol}" } ?: "Amount") },
+        textStyle = if (LocalBrief.current) MaterialTheme.typography.headlineSmall else LocalTextStyle.current,
         singleLine = true,
         trailingIcon = { TextButton(onClick = onMax, enabled = form.canMax) { Text("Max") } },
         isError = form.amountError != null,
@@ -262,6 +265,10 @@ internal fun FromLine(from: SendFrom) {
 internal fun Heading(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
 }
+
+/** What the choice of a fee means, on the transfer and swap forms. */
+internal const val FEE_EXPLAINED =
+    "The fee is paid in the network's own currency; the review shows the most it can be."
 
 /** A small note on the transfer screens. */
 @Composable

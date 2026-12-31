@@ -3,6 +3,7 @@ package eth.serotine.ui.safepropose
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * Send from a Safe in simple mode (docs/simple-ui.md): [SafeProposeScreen] for the same [state], with
@@ -21,18 +22,20 @@ fun SimpleSafeProposeScreen(
     onShareText: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
-) = SafeProposeScreen(
-    state = state.simple(),
-    lightClient = null,
-    actions = actions,
-    onBack = onBack,
-    onCopy = onCopy,
-    onShareText = onShareText,
-    modifier = modifier,
-    details = (state as? SafeProposeUiState.Review)?.details()
-        ?: (state as? SafeProposeUiState.DraftReview)?.details().orEmpty(),
-    syncLine = syncLine,
-)
+) = SimpleLook {
+    SafeProposeScreen(
+        state = state.simple(),
+        lightClient = null,
+        actions = actions,
+        onBack = onBack,
+        onCopy = onCopy,
+        onShareText = onShareText,
+        modifier = modifier,
+        details = (state as? SafeProposeUiState.Review)?.details()
+            ?: (state as? SafeProposeUiState.DraftReview)?.details().orEmpty(),
+        syncLine = syncLine,
+    )
+}
 
 /** [this] in simple mode's words: each block-naming text in its block-free form. */
 private fun SafeProposeUiState.simple(): SafeProposeUiState = when (this) {

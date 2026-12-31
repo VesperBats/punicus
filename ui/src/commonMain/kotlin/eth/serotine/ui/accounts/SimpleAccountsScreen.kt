@@ -9,23 +9,29 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -48,16 +54,20 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eth.serotine.ui.components.AccountAvatar
+import eth.serotine.ui.components.Control
+import eth.serotine.ui.components.Explained
 import eth.serotine.ui.components.HideAmountsButton
 import eth.serotine.ui.components.LightClientHealthDot
 import eth.serotine.ui.components.NameWithControlBadge
 import eth.serotine.ui.components.NetworkIcon
+import eth.serotine.ui.components.SerotineIcons
 import eth.serotine.ui.components.StaleAnchorBanner
 import eth.serotine.ui.components.StaleAnchorQuestion
 import eth.serotine.ui.components.StaleAnchorWarning
 import eth.serotine.ui.components.UnavailableDialog
 import eth.serotine.ui.components.UnavailableNotice
 import eth.serotine.ui.components.WithActionMenu
+import eth.serotine.ui.theme.SimpleLook
 import eth.serotine.ui.update.UpgradeBanner
 import kotlinx.coroutines.launch
 
@@ -77,7 +87,7 @@ const val ACCOUNTS_UNREACHABLE_TAG = "accounts-unreachable-"
  * The Accounts screen in simple mode (docs/simple-ui.md, H1 to H3), a pure function of the same
  * [state] as [AccountsScreen]: the total with how fresh the values are under it, and the accounts
  * under a header per network that says its sync state in a few words and folds its accounts away on a tap (owner's
- * requests, 2026-11-25), each with its network's icon on its blockie and its network named under its name. No
+ * requests, 2026-11-25), each with its network's icon on its blockie. No
  * light-client strip: a network that cannot be checked while it shows balances from before gets a banner, and those
  * rows are dimmed with their age. Pulling the list
  * down, or the Refresh button, asks [onRefresh]. Everything else is as [AccountsScreen] has it: the
@@ -107,7 +117,7 @@ fun SimpleAccountsScreen(
     onToggleAmounts: () -> Unit = {},
     onDismissLost: () -> Unit = {},
     selected: SelectedAccount? = null,
-) {
+) = SimpleLook {
     val snackbar = remember { SnackbarHostState() }
     val message = (state as? AccountsUiState.Ready)?.message
     val shown by rememberUpdatedState(onMessageShown)
@@ -199,7 +209,14 @@ fun SimpleAccountsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Box(Modifier.weight(1f).fillMaxWidth()) { NoAccounts(Modifier.align(Alignment.Center)) }
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            FirstAccount(
+                                onCreateAccount,
+                                onImportPhrase,
+                                onWatchAddress,
+                                Modifier.align(Alignment.Center),
+                            )
+                        }
                     }
                 } else {
                     SimpleAccountList(
@@ -278,7 +295,6 @@ private fun SimpleAccountList(
                     // A balance from before, or a network that is off: the row dimmed, its age said.
                     SimpleAccountRow(account, shown, Modifier.alpha(if (account.ageNote != null) DIMMED else 1f))
                 }
-                HorizontalDivider()
             }
         }
     }
@@ -352,7 +368,7 @@ private const val DIMMED = 0.6f
 
 /**
  * The total, large, with what it leaves out right under it ([note]: "Testnet prices", "2 Ethereum
- * accounts not counted") and how fresh the values are ("Updated 2 min ago · pull down to refresh").
+ * accounts not counted") and how fresh the values are ("Updated 2 min ago").
  * Without a total (only a testnet beside networks that are off), the note and the freshness alone.
  */
 @Composable
@@ -364,7 +380,7 @@ private fun SimpleTotal(total: String?, freshness: String?, note: String?) {
     ) {
         total?.let {
             Text("Total", style = MaterialTheme.typography.labelMedium, color = muted)
-            Text(it, Modifier.testTag(ACCOUNTS_TOTAL_TAG), style = MaterialTheme.typography.displaySmall)
+            Text(it, Modifier.testTag(ACCOUNTS_TOTAL_TAG), style = MaterialTheme.typography.displayMedium)
         }
         note?.let {
             Text(it, style = MaterialTheme.typography.labelMedium, color = muted, textAlign = TextAlign.Center)
@@ -392,7 +408,7 @@ private fun Unreachable(network: UnreachableNetwork) {
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(network.title, style = MaterialTheme.typography.titleSmall)
-            Text(network.text, style = MaterialTheme.typography.bodySmall)
+            Explained(network.text, network.brief ?: network.text, network.title)
         }
     }
 }
@@ -428,6 +444,43 @@ private fun NetworkAlarm(
     }
 }
 
+/**
+ * An empty wallet's three ways to begin, the usual one first: a new account ([onCreate]), one the user already has
+ * ([onImport]), or an address to look at ([onWatch]). The + button offers the same, and Create Safe.
+ */
+@Composable
+private fun FirstAccount(
+    onCreate: () -> Unit,
+    onImport: () -> Unit,
+    onWatch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        // Scrolls where large text or a low window leaves too little room, clear of the + button.
+        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 32.dp).padding(bottom = 88.dp)
+            .widthIn(max = 400.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            SerotineIcons.Wallet,
+            contentDescription = null,
+            Modifier.size(56.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Text("No accounts yet", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "Your keys stay on this device.",
+            Modifier.padding(bottom = 16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(onClick = onCreate, Modifier.fillMaxWidth()) { Text("Create a new wallet") }
+        OutlinedButton(onClick = onImport, Modifier.fillMaxWidth()) { Text("I already have a wallet") }
+        TextButton(onClick = onWatch) { Text("Just watch an address") }
+    }
+}
+
 @Composable
 private fun SimpleAccountRow(account: AccountItem, shown: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -435,7 +488,10 @@ private fun SimpleAccountRow(account: AccountItem, shown: Boolean, modifier: Mod
         modifier = modifier,
         colors = selectedRowColors(shown),
         leadingContent = { AccountAvatar(account.address, threshold = account.signers, network = account.network) },
-        headlineContent = { NameWithControlBadge(account.label, account.control) },
+        // Full control is the usual case, so its badge is its icon alone; the exceptions say what they are.
+        headlineContent = {
+            NameWithControlBadge(account.label, account.control, iconOnly = account.control == Control.FULL_CONTROL)
+        },
         supportingContent = {
             Column {
                 if (account.network?.testnet == true) {
@@ -449,7 +505,11 @@ private fun SimpleAccountRow(account: AccountItem, shown: Boolean, modifier: Mod
                         )
                     }
                 } else {
-                    Text(account.networkLine)
+                    // Its network is named by the header it stands under, and by its blockie's icon.
+                    listOfNotNull(
+                        account.kindNote,
+                        account.balance.takeIf { account.accountTotal != null },
+                    ).takeIf { it.isNotEmpty() }?.let { Text(it.joinToString(" · ")) }
                 }
                 account.nameNote?.let {
                     Text(it, style = MaterialTheme.typography.labelSmall, color = colors.tertiary)
@@ -460,11 +520,11 @@ private fun SimpleAccountRow(account: AccountItem, shown: Boolean, modifier: Mod
             }
         },
         trailingContent = {
-            // The account's value first, its native balance under it; on a testnet, which has no
-            // real value, the balance first.
+            // The account's value, its native balance standing under its name; on a testnet, which has no
+            // real value, the balance.
             val testnet = account.network?.testnet == true
             val first = if (testnet) account.balance else account.accountTotal ?: account.balance
-            val second = if (testnet) account.accountTotal else account.balance.takeIf { account.accountTotal != null }
+            val second = account.accountTotal.takeIf { testnet }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     first,

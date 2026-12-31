@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eth.serotine.domain.model.InterfaceMode
 import eth.serotine.ui.components.AccountAvatar
 import eth.serotine.ui.components.Blockie
+import eth.serotine.ui.components.Explained
 import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.NotSentFields
 import eth.serotine.ui.components.TokenIcon
@@ -59,6 +61,7 @@ import eth.serotine.ui.components.UnderLightClientStripIfAny
 import eth.serotine.ui.components.shortAddress
 import eth.serotine.ui.components.unavailable
 import eth.serotine.ui.mode.LocalInterfaceMode
+import eth.serotine.ui.theme.LocalBrief
 import kotlinx.coroutines.flow.StateFlow
 
 /** Test tag of simple mode's Details button, for UI tests. */
@@ -371,32 +374,50 @@ private fun Shown(state: TransferStatusUiState.Shown, onDone: () -> Unit, onRetr
                 },
             )
         }
-        Text("Transaction", style = MaterialTheme.typography.labelMedium)
+        HashAndDetails("Transaction", state.hash, details)
+        DoneButton(onDone)
+    }
+}
+
+/**
+ * The transaction's [hash] under its [label], then what *Details* opens ([details]; none: no Details). In simple
+ * mode's look the hash is under *Details* too: it is for looking a transaction up, not for knowing how it stands.
+ */
+@Composable
+private fun ColumnScope.HashAndDetails(label: String, hash: String, details: List<String>) {
+    val brief = LocalBrief.current
+    val hashLines: @Composable () -> Unit = {
+        Text(label, style = MaterialTheme.typography.labelMedium)
         SelectionContainer {
             Text(
-                state.hash,
+                hash,
                 Modifier.testTag(TRANSFER_HASH_TAG),
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
             )
         }
-        if (details.isNotEmpty()) {
-            var open by rememberSaveable { mutableStateOf(false) }
-            TextButton(onClick = { open = !open }, Modifier.testTag(TRANSFER_DETAILS_TAG)) {
-                Text(if (open) "Hide details" else "Details")
-            }
-            if (open) {
-                details.forEach {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        Button(onClick = onDone, modifier = Modifier.align(Alignment.End)) { Text("Done") }
     }
+    if (!brief) hashLines()
+    if (!brief && details.isEmpty()) return
+    var open by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }, Modifier.testTag(TRANSFER_DETAILS_TAG)) {
+        Text(if (open) "Hide details" else "Details")
+    }
+    if (open) {
+        if (brief) hashLines()
+        details.forEach {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Done, at the end of the screen: across it in simple mode's look. */
+@Composable
+private fun ColumnScope.DoneButton(onDone: () -> Unit) {
+    Button(
+        onClick = onDone,
+        modifier = if (LocalBrief.current) Modifier.fillMaxWidth() else Modifier.align(Alignment.End),
+    ) { Text("Done") }
 }
 
 /** A transfer: its amount, its recipient in full and the account it is from. */
@@ -478,37 +499,15 @@ private fun QueuedContent(
             }
         }
         if (state.again != null || state.safeAgain != null) {
+            // In full in both views: that Edit and Sign again discard the signed one is known before the tap.
             Text(
                 state.againNote,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text("Its transaction hash, once sent", style = MaterialTheme.typography.labelMedium)
-        SelectionContainer {
-            Text(
-                state.id,
-                Modifier.testTag(TRANSFER_HASH_TAG),
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-            )
-        }
-        if (details.isNotEmpty()) {
-            var open by rememberSaveable { mutableStateOf(false) }
-            TextButton(onClick = { open = !open }, Modifier.testTag(TRANSFER_DETAILS_TAG)) {
-                Text(if (open) "Hide details" else "Details")
-            }
-            if (open) {
-                details.forEach {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        Button(onClick = onDone, modifier = Modifier.align(Alignment.End)) { Text("Done") }
+        HashAndDetails("Its transaction hash, once sent", state.id, details)
+        DoneButton(onDone)
     }
 }
 

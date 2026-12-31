@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eth.serotine.ui.components.CaptureNotBlocked
 import eth.serotine.ui.components.SerotineIcons
 import eth.serotine.ui.components.Unavailable
 import eth.serotine.ui.components.UnavailableDialog
@@ -263,13 +264,7 @@ private fun RestoreSection(
         keyboardActions = KeyboardActions(onDone = { onConfirm() }),
     )
     if (!captureBlocked) {
-        Text(
-            "Screenshots and screen recordings of this window cannot be blocked here. Make sure nothing is " +
-                "recording your screen.",
-            Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
+        CaptureNotBlocked(Modifier.padding(horizontal = 16.dp))
     }
     Row(Modifier.padding(16.dp)) {
         TextButton(onClick = onClose, enabled = !form.busy) { Text("Cancel") }

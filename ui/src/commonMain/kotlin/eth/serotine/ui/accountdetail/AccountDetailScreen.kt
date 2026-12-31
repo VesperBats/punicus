@@ -85,10 +85,12 @@ import eth.serotine.ui.components.ActionDropdown
 import eth.serotine.ui.components.AddressLine
 import eth.serotine.ui.components.Blockie
 import eth.serotine.ui.components.ControlBadge
+import eth.serotine.ui.components.Explained
 import eth.serotine.ui.components.GHOST_ROWS_UNKNOWN
 import eth.serotine.ui.components.GhostCircle
 import eth.serotine.ui.components.GhostLine
 import eth.serotine.ui.components.GhostRows
+import eth.serotine.ui.components.HelpButton
 import eth.serotine.ui.components.HideAmountsButton
 import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.MenuAction
@@ -109,6 +111,7 @@ import eth.serotine.ui.components.unavailable
 import eth.serotine.ui.mode.LocalInterfaceMode
 import eth.serotine.ui.perapp.PerAppAddressRow
 import eth.serotine.ui.platform.rememberCopyText
+import eth.serotine.ui.theme.LocalBrief
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -643,123 +646,76 @@ private fun Details(
     ) {
         // Simple mode, in place of the strip: the network cannot be checked right now.
         state.cantCheck?.takeIf { simple }?.let { banner -> item { CantCheck(banner, spaced) } }
-        item {
-            Row(
-                spaced,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AccountAvatar(
-                    state.address,
-                    size = 56.dp,
-                    threshold = state.threshold,
-                    network = state.network.takeIf { simple },
-                )
-                Column {
-                    Text(
-                        state.total,
-                        Modifier.testTag(ACCOUNT_TOTAL_TAG),
-                        style = MaterialTheme.typography.headlineSmall,
+        if (simple) {
+            item { SimpleHeader(state, onCopy, perAppActions, spaced) }
+        } else {
+            item {
+                Row(
+                    spaced,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AccountAvatar(
+                        state.address,
+                        size = 56.dp,
+                        threshold = state.threshold,
                     )
-                    // Right under the total it qualifies: testnet prices, what it leaves out.
-                    state.totalNote?.let { note ->
+                    Column {
                         Text(
-                            note,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            state.total,
+                            Modifier.testTag(ACCOUNT_TOTAL_TAG),
+                            style = MaterialTheme.typography.headlineSmall,
                         )
-                    }
-                    // Simple mode: how fresh the values are, in place of the strip's block.
-                    state.freshness?.takeIf { simple }?.let {
-                        Text(
-                            it,
-                            Modifier.testTag(ACCOUNT_FRESHNESS_TAG),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // The account's network beside its control (N3, N4): the same address on
-                        // another network is another account.
-                        NetworkMark(state.network, style = MaterialTheme.typography.labelMedium)
-                        ControlBadge(state.shownControl)
-                        state.kindNote?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
-                    }
-                    if (!state.networkOn) {
-                        Text(
-                            "${state.network.name} is off in this wallet: nothing is checked.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.tertiary,
-                        )
-                    }
-                    // A per-app address (#252): the site it was made for and its path, so another wallet finds it.
-                    state.perAppMark?.let {
-                        Text(
-                            it,
-                            Modifier.testTag(ACCOUNT_PER_APP_MARK_TAG),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    // Its aliases: sites the user linked to it, each removed with no question (it deletes no key).
-                    state.perAppAliases.forEach { site ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Right under the total it qualifies: testnet prices, what it leaves out.
+                        state.totalNote?.let { note ->
                             Text(
-                                "Also seen by $site, linked by you",
-                                Modifier.weight(1f, fill = false),
+                                note,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            TextButton(
-                                onClick = { perAppActions.onRemoveAlias(site) },
-                                modifier = Modifier.testTag(ACCOUNT_PER_APP_ALIAS_REMOVE_TAG + site),
-                            ) { Text("Remove") }
                         }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // The account's network beside its control (N3, N4): the same address on
+                            // another network is another account.
+                            NetworkMark(state.network, style = MaterialTheme.typography.labelMedium)
+                            ControlBadge(state.shownControl)
+                            state.kindNote?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
+                        }
+                        HeaderNotes(state, perAppActions)
                     }
-                    // The names that point here (#274): their records, never a claim the account holds them.
-                    state.ensNames?.let {
+                }
+            }
+            // In full, as docs/wallet-ux.md's screen 4 has it, with Copy beside it.
+            item {
+                Row(
+                    spaced,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SelectionContainer(Modifier.weight(1f)) {
                         Text(
-                            it,
-                            Modifier.testTag(ACCOUNT_ENS_NAMES_TAG),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            state.address,
+                            Modifier.testTag(ACCOUNT_ADDRESS_TAG),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
                         )
                     }
-                    // Why the title is the address: the ENS name it was named by no longer points here.
-                    state.nameNote?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.tertiary,
-                        )
+                    IconButton(onClick = { onCopy(state.address) }) {
+                        Icon(SerotineIcons.ContentCopy, contentDescription = "Copy address", Modifier.size(18.dp))
                     }
                 }
             }
         }
-        // In full, as docs/wallet-ux.md's screen 4 has it, with Copy beside it.
         item {
-            Row(
-                spaced,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SelectionContainer(Modifier.weight(1f)) {
-                    Text(
-                        state.address,
-                        Modifier.testTag(ACCOUNT_ADDRESS_TAG),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                    )
-                }
-                IconButton(onClick = { onCopy(state.address) }) {
-                    Icon(SerotineIcons.ContentCopy, contentDescription = "Copy address", Modifier.size(18.dp))
-                }
+            if (simple) {
+                SimpleActions(state, onSend, onSwap, onReceive, spaced)
+            } else {
+                Actions(state, onSend, onSwap, onReceive, spaced)
             }
         }
-        item { Actions(state, onSend, onSwap, onReceive, spaced) }
         item { SegmentChoice(state.segments, state.segment, state.queue, onSegment, spaced) }
         // The same predicate as the top bar's sort entry, so the menu sorts exactly when the rows are shown.
         when {
@@ -790,6 +746,158 @@ private fun Details(
                 PerAppTabBody(checkNotNull(state.perApp), perAppActions, onCopy)
             }
             else -> item { SafeQueueList(checkNotNull(state.queue), onOpenSafeTx, onImportRequest) }
+        }
+    }
+}
+
+/** What an account's header says under its total and network, in either view, where there is something to say. */
+@Composable
+private fun HeaderNotes(state: AccountDetailUiState.Ready, perAppActions: PerAppActions) {
+    if (!state.networkOn) {
+        Text(
+            "${state.network.name} is off in this wallet: nothing is checked.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+    }
+    // A per-app address (#252): the site it was made for and its path, so another wallet finds it.
+    state.perAppMark?.let {
+        Text(
+            it,
+            Modifier.testTag(ACCOUNT_PER_APP_MARK_TAG),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    // Its aliases: sites the user linked to it, each removed with no question (it deletes no key).
+    state.perAppAliases.forEach { site ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Also seen by $site, linked by you",
+                Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(
+                onClick = { perAppActions.onRemoveAlias(site) },
+                modifier = Modifier.testTag(ACCOUNT_PER_APP_ALIAS_REMOVE_TAG + site),
+            ) { Text("Remove") }
+        }
+    }
+    // The names that point here (#274): their records, never a claim the account holds them.
+    state.ensNames?.let {
+        Text(
+            it,
+            Modifier.testTag(ACCOUNT_ENS_NAMES_TAG),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    // Why the title is the address: the ENS name it was named by no longer points here.
+    state.nameNote?.let {
+        Text(
+            it,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+    }
+}
+
+/**
+ * The account's header in simple mode (docs/simple-ui.md, H4): its blockie with its network's icon, its total, large,
+ * with how fresh the values are, its network and control, and its short address with Copy. The address in full is on
+ * Receive, and wherever the user confirms one.
+ */
+@Composable
+private fun SimpleHeader(
+    state: AccountDetailUiState.Ready,
+    onCopy: (String) -> Unit,
+    perAppActions: PerAppActions,
+    modifier: Modifier,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        AccountAvatar(state.address, size = 64.dp, threshold = state.threshold, network = state.network)
+        Text(state.total, Modifier.testTag(ACCOUNT_TOTAL_TAG), style = MaterialTheme.typography.displaySmall)
+        // Right under the total it qualifies: testnet prices, what it leaves out.
+        state.totalNote?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = muted) }
+        state.freshness?.let {
+            Text(
+                it,
+                Modifier.testTag(ACCOUNT_FRESHNESS_TAG),
+                style = MaterialTheme.typography.labelMedium,
+                color = muted,
+            )
+        }
+        Row(
+            Modifier.padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NetworkMark(state.network, style = MaterialTheme.typography.labelMedium)
+            ControlBadge(state.shownControl)
+            state.kindNote?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
+        }
+        TextButton(onClick = { onCopy(state.address) }) {
+            Text(
+                shortAddress(state.address),
+                Modifier.testTag(ACCOUNT_ADDRESS_TAG),
+                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = FontFamily.Monospace,
+            )
+            Spacer(Modifier.size(8.dp))
+            Icon(SerotineIcons.ContentCopy, contentDescription = "Copy address", Modifier.size(16.dp))
+        }
+        HeaderNotes(state, perAppActions)
+    }
+}
+
+/** [Actions] in simple mode: the same three, each its icon over its label, so that each is a large target. */
+@Composable
+private fun SimpleActions(
+    state: AccountDetailUiState.Ready,
+    onSend: (String?) -> Unit,
+    onSwap: (String?) -> Unit,
+    onReceive: () -> Unit,
+    modifier: Modifier,
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ActionGap)) {
+        val each = Modifier.weight(1f)
+        SimpleActionButton(SEND_LABEL, Icons.AutoMirrored.Filled.Send, { onSend(null) }, each, state.canSend)
+        SimpleActionButton(
+            SWAP_LABEL,
+            SerotineIcons.Swap,
+            { onSwap(null) },
+            each.testTag(ACCOUNT_SWAP_TAG),
+            state.canSwap,
+        )
+        SimpleActionButton(RECEIVE_LABEL, SerotineIcons.QrCode, onReceive, each, available = true)
+    }
+}
+
+/** One of [SimpleActions]: greyed out unless [available], a tap then saying why (owner ruling, 2026-10-18, #55). */
+@Composable
+private fun SimpleActionButton(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    available: Boolean,
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier.unavailable(!available),
+        shape = MaterialTheme.shapes.medium,
+        colors = if (available) ButtonDefaults.filledTonalButtonColors() else Unavailable.buttonColors(),
+        contentPadding = PaddingValues(horizontal = ActionPadding, vertical = 12.dp),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(icon, contentDescription = null, Modifier.size(24.dp))
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -946,7 +1054,13 @@ private fun Assets(
             Text(note, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         state.pricesNote?.let { note ->
-            Text(note, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Explained(
+                full = note,
+                short = if (state.network.testnet) "Testnet prices" else "About these prices",
+                about = "Prices",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -959,12 +1073,16 @@ private fun Assets(
  */
 @Composable
 private fun Nfts(nfts: NftSection, onToggle: () -> Unit, actions: NftActions, modifier: Modifier) {
+    val brief = LocalBrief.current
     Column(
         modifier.padding(top = 16.dp).testTag(ACCOUNT_NFTS_TAG),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("NFTs", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text("NFTs", style = MaterialTheme.typography.titleSmall)
+                if (brief) HelpButton("NFTs", listOfNotNull(nfts.note, NO_IMAGES).joinToString("\n\n"))
+            }
             // Greyed out, never hidden, while it cannot be done; a tap says why (owner ruling, 2026-10-18, #55).
             OutlinedButton(
                 onClick = actions.onOpenAdd,
@@ -994,8 +1112,12 @@ private fun Nfts(nfts: NftSection, onToggle: () -> Unit, actions: NftActions, mo
                 headlineContent = { Text("Unlisted collections ($count)") },
                 supportingContent = {
                     Text(
-                        "Not confirmed: anyone can send an NFT to any address, and a name is only " +
-                            "the contract's claim.",
+                        if (brief) {
+                            "Not confirmed: anyone can send you these."
+                        } else {
+                            "Not confirmed: anyone can send an NFT to any address, and a name is only " +
+                                "the contract's claim."
+                        },
                         style = MaterialTheme.typography.labelSmall,
                     )
                 },
@@ -1003,10 +1125,13 @@ private fun Nfts(nfts: NftSection, onToggle: () -> Unit, actions: NftActions, mo
             )
             if (nfts.unlistedOpen) nfts.unlisted.forEach { NftItem(it, unconfirmed = true, actions.onRemove) }
         }
-        nfts.note?.let {
-            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        (if (brief) listOfNotNull(nfts.caution, nfts.briefCoverage) else listOfNotNull(nfts.note, NO_IMAGES)).forEach {
+            Text(
+                it,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Text(NO_IMAGES, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -1210,17 +1335,22 @@ private fun SafeQueueList(queue: SafeQueue, onOpenSafeTx: (String) -> Unit, onIm
             is SafeQueue.Unavailable -> Text(queue.message, color = MaterialTheme.colorScheme.error)
             is SafeQueue.Shown -> {
                 if (queue.rows.isEmpty()) {
-                    Text(
-                        "Nothing queued on this device. Send proposes a transaction; Import a request brings in " +
-                            "one another owner shared.",
+                    Explained(
+                        full = "Nothing queued on this device. Send proposes a transaction; Import a request brings " +
+                            "in one another owner shared.",
+                        short = "Nothing waiting on this device.",
+                        about = "Queue",
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 queue.rows.forEach { row -> QueueItem(row) { onOpenSafeTx(row.hash) } }
                 queue.note?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
-                Text(
-                    "Signatures as this device has them; approvals made on chain, and signatures shared " +
+                Explained(
+                    full = "Signatures as this device has them; approvals made on chain, and signatures shared " +
                         "elsewhere, show on each transaction.",
+                    short = "Signatures as this device has them.",
+                    about = "Signatures",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1431,7 +1561,7 @@ private fun CantCheck(banner: UnreachableNetwork, modifier: Modifier) {
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(banner.title, style = MaterialTheme.typography.titleSmall)
-            Text(banner.text, style = MaterialTheme.typography.bodySmall)
+            Explained(banner.text, banner.brief ?: banner.text, banner.title)
         }
     }
 }

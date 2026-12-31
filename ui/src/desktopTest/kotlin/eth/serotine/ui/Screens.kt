@@ -1,6 +1,5 @@
 package eth.serotine.ui
 
-import eth.serotine.ui.firstrun.firstRunDialogPreviews
 import eth.serotine.ui.accountdetail.accountDetailScreenPreviews
 import eth.serotine.ui.accountdetail.simpleAccountDetailScreenPreviews
 import eth.serotine.ui.accounts.accountsScreenPreviews
@@ -14,10 +13,12 @@ import eth.serotine.ui.addnetwork.addOnNetworksDialogPreviews
 import eth.serotine.ui.addtoken.addTokenScreenPreviews
 import eth.serotine.ui.addtoken.simpleAddTokenScreenPreviews
 import eth.serotine.ui.components.screenCaptureWarningDialogPreviews
+import eth.serotine.ui.components.simpleHelpDialogPreviews
 import eth.serotine.ui.connections.connectionsScreenPreviews
 import eth.serotine.ui.coworder.cowOrderScreenPreviews
 import eth.serotine.ui.coworder.simpleCowOrderScreenPreviews
 import eth.serotine.ui.createaccount.createAccountScreenPreviews
+import eth.serotine.ui.createaccount.simpleCreateAccountScreenPreviews
 import eth.serotine.ui.createsafe.createSafeScreenPreviews
 import eth.serotine.ui.createsafe.simpleCreateSafeScreenPreviews
 import eth.serotine.ui.currency.currencyScreenPreviews
@@ -25,16 +26,19 @@ import eth.serotine.ui.dappproposal.dappProposalScreenPreviews
 import eth.serotine.ui.dapprequest.dappRequestScreenPreviews
 import eth.serotine.ui.dapptransaction.dappTransactionScreenPreviews
 import eth.serotine.ui.debug.debugScreenPreviews
-import eth.serotine.ui.traffic.trafficScreenPreviews
 import eth.serotine.ui.deriveaccount.deriveAccountScreenPreviews
+import eth.serotine.ui.firstrun.firstRunDialogPreviews
+import eth.serotine.ui.firstrun.simpleFirstRunDialogPreviews
 import eth.serotine.ui.gnosispay.gnosisPayScreenPreviews
 import eth.serotine.ui.handoff.handoffScreenPreviews
 import eth.serotine.ui.mnemonicimport.mnemonicImportScreenPreviews
+import eth.serotine.ui.mnemonicimport.simpleMnemonicImportScreenPreviews
 import eth.serotine.ui.pairdapp.pairDappScreenPreviews
 import eth.serotine.ui.perapp.perAppScreenPreviews
 import eth.serotine.ui.postage.postageScreenPreviews
 import eth.serotine.ui.ratewidget.widgetPairScreenPreviews
 import eth.serotine.ui.receive.receiveScreenPreviews
+import eth.serotine.ui.receive.simpleReceiveScreenPreviews
 import eth.serotine.ui.removeaccount.removeAccountDialogPreviews
 import eth.serotine.ui.renameaccount.renameAccountDialogPreviews
 import eth.serotine.ui.safeimport.safeImportScreenPreviews
@@ -48,6 +52,7 @@ import eth.serotine.ui.safeswap.simpleSafeSwapScreenPreviews
 import eth.serotine.ui.safetx.safeTxScreenPreviews
 import eth.serotine.ui.safetx.simpleSafeTxScreenPreviews
 import eth.serotine.ui.security.securityScreenPreviews
+import eth.serotine.ui.security.simpleSecurityScreenPreviews
 import eth.serotine.ui.send.sendScreenPreviews
 import eth.serotine.ui.send.simpleSendScreenPreviews
 import eth.serotine.ui.settings.settingsScreenPreviews
@@ -57,6 +62,7 @@ import eth.serotine.ui.swap.swapScreenPreviews
 import eth.serotine.ui.swarm.swarmScreenPreviews
 import eth.serotine.ui.tokens.simpleTokensScreenPreviews
 import eth.serotine.ui.tokens.tokensScreenPreviews
+import eth.serotine.ui.traffic.trafficScreenPreviews
 import eth.serotine.ui.transferstatus.simpleTransferStatusScreenPreviews
 import eth.serotine.ui.transferstatus.transferStatusScreenPreviews
 import eth.serotine.ui.update.updateRequiredScreenPreviews
@@ -137,6 +143,16 @@ internal object Screens {
     val simpleTransferStatus =
         Screen("simple-transfer-status", "Transfer status (simple mode)", simpleTransferStatusScreenPreviews)
     val simpleWatch = Screen("simple-watch", "Watch address (simple mode)", simpleWatchScreenPreviews)
+    val simpleCreateAccount =
+        Screen("simple-create-account", "Create account (simple mode)", simpleCreateAccountScreenPreviews)
+    val simpleFirstRunDialog =
+        Screen("simple-first-run-dialog", "First start (dialog, simple mode)", simpleFirstRunDialogPreviews)
+    val simpleHelpDialog =
+        Screen("simple-help-dialog", "An explanation (dialog, simple mode)", simpleHelpDialogPreviews)
+    val simpleMnemonicImport =
+        Screen("simple-mnemonic-import", "Import phrase or key (simple mode)", simpleMnemonicImportScreenPreviews)
+    val simpleReceive = Screen("simple-receive", "Receive (simple mode)", simpleReceiveScreenPreviews)
+    val simpleSecurity = Screen("simple-security", "Security (simple mode)", simpleSecurityScreenPreviews)
     val swap = Screen("swap", "Swap", swapScreenPreviews)
     val tokens = Screen("tokens", "Tokens", tokensScreenPreviews)
     val transferStatus = Screen("transfer-status", "Transfer status", transferStatusScreenPreviews)
@@ -188,12 +204,18 @@ internal object Screens {
         simpleActivityDetail,
         simpleAddToken,
         simpleCowOrder,
+        simpleCreateAccount,
         simpleCreateSafe,
+        simpleFirstRunDialog,
+        simpleHelpDialog,
+        simpleMnemonicImport,
+        simpleReceive,
         simpleSafeImport,
         simpleSafePropose,
         simpleSafeSettings,
         simpleSafeSwap,
         simpleSafeTx,
+        simpleSecurity,
         simpleSend,
         simpleSettings,
         simpleSwap,

@@ -3,6 +3,7 @@ package eth.serotine.ui.watch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * Watch address in simple mode (docs/simple-ui.md): [WatchScreen] for the same [state], with no
@@ -24,21 +25,23 @@ fun SimpleWatchScreen(
     onNetworkToggle: (chainId: Long) -> Unit = {},
     onTurnOnNetwork: (chainId: Long) -> Unit = {},
     syncLine: LightClientItem? = null,
-) = WatchScreen(
-    state.simple(),
-    lightClient = null,
-    onAddressChange,
-    onNameChange,
-    onAdd,
-    onBack,
-    modifier,
-    onRetryLookup = onRetryLookup,
-    onChooseNetworks = onChooseNetworks,
-    onNetworkToggle = onNetworkToggle,
-    onTurnOnNetwork = onTurnOnNetwork,
-    details = state.details(),
-    syncLine = syncLine,
-)
+) = SimpleLook {
+    WatchScreen(
+        state.simple(),
+        lightClient = null,
+        onAddressChange,
+        onNameChange,
+        onAdd,
+        onBack,
+        modifier,
+        onRetryLookup = onRetryLookup,
+        onChooseNetworks = onChooseNetworks,
+        onNetworkToggle = onNetworkToggle,
+        onTurnOnNetwork = onTurnOnNetwork,
+        details = state.details(),
+        syncLine = syncLine,
+    )
+}
 
 /** [this] in simple mode's words: the cards checked on chain, and the field's note, with no block. */
 private fun WatchUiState.simple(): WatchUiState = copy(

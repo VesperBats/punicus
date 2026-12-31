@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import eth.serotine.domain.model.SwapVenue
 import eth.serotine.domain.repository.FeeLevel
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * Swap in simple mode (docs/simple-ui.md, W1 to W4): [SwapScreen] for the same [state] with simple
@@ -38,30 +39,32 @@ fun SimpleSwapScreen(
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
     onBuyAmountChange: (String) -> Unit = {},
-) = SwapScreen(
-    state = state.simple(),
-    chrome = SwapChrome.Simple(syncLine),
-    onSellChange = onSellChange,
-    onBuyChange = onBuyChange,
-    onAmountChange = onAmountChange,
-    onMax = onMax,
-    onToleranceChange = onToleranceChange,
-    onFeeChange = onFeeChange,
-    onVenueChange = onVenueChange,
-    onSwapOnUniswap = onSwapOnUniswap,
-    onReview = onReview,
-    onEdit = onEdit,
-    onRefresh = onRefresh,
-    onPasswordChange = onPasswordChange,
-    onSign = onSign,
-    onSignWithBiometrics = onSignWithBiometrics,
-    onRetry = onRetry,
-    onOpenTransfer = onOpenTransfer,
-    onOpenOrder = onOpenOrder,
-    onBack = onBack,
-    modifier = modifier,
-    onBuyAmountChange = onBuyAmountChange,
-)
+) = SimpleLook {
+    SwapScreen(
+        state = state.simple(),
+        chrome = SwapChrome.Simple(syncLine),
+        onSellChange = onSellChange,
+        onBuyChange = onBuyChange,
+        onAmountChange = onAmountChange,
+        onMax = onMax,
+        onToleranceChange = onToleranceChange,
+        onFeeChange = onFeeChange,
+        onVenueChange = onVenueChange,
+        onSwapOnUniswap = onSwapOnUniswap,
+        onReview = onReview,
+        onEdit = onEdit,
+        onRefresh = onRefresh,
+        onPasswordChange = onPasswordChange,
+        onSign = onSign,
+        onSignWithBiometrics = onSignWithBiometrics,
+        onRetry = onRetry,
+        onOpenTransfer = onOpenTransfer,
+        onOpenOrder = onOpenOrder,
+        onBack = onBack,
+        modifier = modifier,
+        onBuyAmountChange = onBuyAmountChange,
+    )
+}
 
 /** [this] with no block in its form or its estimate: the reviews keep their blocks for their *Details*. */
 private fun SwapUiState.simple(): SwapUiState = when (this) {

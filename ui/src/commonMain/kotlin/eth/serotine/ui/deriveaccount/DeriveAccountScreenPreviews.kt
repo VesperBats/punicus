@@ -2,9 +2,10 @@ package eth.serotine.ui.deriveaccount
 
 import androidx.compose.runtime.Composable
 import eth.serotine.domain.model.WalletPassword
-import eth.serotine.ui.components.STEPPED_DOWN_TEXT
 import eth.serotine.ui.ScreenPreview
+import eth.serotine.ui.components.STEPPED_DOWN_TEXT
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // New account from the same phrase in Android Studio's preview pane, one preview per state it
@@ -18,9 +19,11 @@ private val added =
     DeriveAccountUiState.Added("Account 2", "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359", "Ethereum", number = 2)
 
 @Composable
-private fun DeriveAccountPreview(state: DeriveAccountUiState, darkTheme: Boolean = false) {
+private fun DeriveAccountPreview(state: DeriveAccountUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        DeriveAccountScreen(state, onPasswordChange = {}, onDerive = {}, onBack = {})
+        SimpleLook(on = simple) {
+            DeriveAccountScreen(state, onPasswordChange = {}, onDerive = {}, onBack = {})
+        }
     }
 }
 
@@ -70,6 +73,17 @@ private fun DeriveAccountUnavailablePreview() = DeriveAccountPreview(
 @Composable
 private fun DeriveAccountLoadingPreview() = DeriveAccountPreview(DeriveAccountUiState.Loading)
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun DeriveAccountSimpleAskPreview() =
+    DeriveAccountPreview(ask, simple = true)
+
+@Preview
+@Composable
+private fun DeriveAccountSimpleAskDarkPreview() =
+    DeriveAccountPreview(ask, darkTheme = true, simple = true)
+
 /** Every preview above, which DeriveAccountScreenPreviewsTest renders: a new preview goes in here too. */
 internal val deriveAccountScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("ask") { DeriveAccountAskPreview() },
@@ -82,4 +96,6 @@ internal val deriveAccountScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("added-dark") { DeriveAccountAddedDarkPreview() },
     ScreenPreview("unavailable") { DeriveAccountUnavailablePreview() },
     ScreenPreview("loading") { DeriveAccountLoadingPreview() },
+    ScreenPreview("simple-ask") { DeriveAccountSimpleAskPreview() },
+    ScreenPreview("simple-ask-dark") { DeriveAccountSimpleAskDarkPreview() },
 )

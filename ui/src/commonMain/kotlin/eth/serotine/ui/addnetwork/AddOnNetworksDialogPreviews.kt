@@ -1,9 +1,10 @@
 package eth.serotine.ui.addnetwork
 
 import androidx.compose.runtime.Composable
-import eth.serotine.ui.components.NetworkChoice
 import eth.serotine.ui.ScreenPreview
+import eth.serotine.ui.components.NetworkChoice
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The Add on another network dialog in Android Studio's preview pane, one preview per state it
@@ -21,9 +22,11 @@ private val choose = AddOnNetworksUiState.Choose(
 )
 
 @Composable
-private fun AddOnNetworksPreview(state: AddOnNetworksUiState, darkTheme: Boolean = false) {
+private fun AddOnNetworksPreview(state: AddOnNetworksUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        AddOnNetworksDialog(state, onToggle = {}, onTurnOn = {}, onAdd = {}, onCancel = {})
+        SimpleLook(on = simple) {
+            AddOnNetworksDialog(state, onToggle = {}, onTurnOn = {}, onAdd = {}, onCancel = {})
+        }
     }
 }
 
@@ -52,6 +55,17 @@ private fun AddOnNetworksSafePreview() = AddOnNetworksPreview(
     AddOnNetworksUiState.Unavailable("A Safe or another contract exists only on the network it was deployed on."),
 )
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun AddOnNetworksSimpleChoosePreview() =
+    AddOnNetworksPreview(choose, simple = true)
+
+@Preview
+@Composable
+private fun AddOnNetworksSimpleChooseDarkPreview() =
+    AddOnNetworksPreview(choose, darkTheme = true, simple = true)
+
 /** Every preview above, which AddOnNetworksDialogPreviewsTest renders: a new preview goes in here too. */
 internal val addOnNetworksDialogPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("choose") { AddOnNetworksChoosePreview() },
@@ -59,4 +73,6 @@ internal val addOnNetworksDialogPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("not-saved") { AddOnNetworksNotSavedPreview() },
     ScreenPreview("on-every-network") { AddOnNetworksOnEveryNetworkPreview() },
     ScreenPreview("safe") { AddOnNetworksSafePreview() },
+    ScreenPreview("simple-choose") { AddOnNetworksSimpleChoosePreview() },
+    ScreenPreview("simple-choose-dark") { AddOnNetworksSimpleChooseDarkPreview() },
 )

@@ -14,29 +14,29 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 | [Accounts](#accounts) | `accounts/` | 42 |
 | [Accounts on a tablet](#accounts-tablet) | `accounts-tablet/` | 5 |
 | [Activity detail](#activity-detail) | `activity-detail/` | 21 |
-| [Add on networks (dialog)](#add-on-networks-dialog) | `add-on-networks-dialog/` | 5 |
+| [Add on networks (dialog)](#add-on-networks-dialog) | `add-on-networks-dialog/` | 7 |
 | [Add token](#add-token) | `add-token/` | 11 |
-| [Connected dApps](#connections) | `connections/` | 6 |
+| [Connected dApps](#connections) | `connections/` | 8 |
 | [CoW order](#cow-order) | `cow-order/` | 16 |
 | [Create account](#create-account) | `create-account/` | 16 |
 | [Create Safe](#create-safe) | `create-safe/` | 19 |
-| [Display currency](#currency) | `currency/` | 4 |
-| [dApp connection request](#dapp-proposal) | `dapp-proposal/` | 28 |
-| [dApp signing request](#dapp-request) | `dapp-request/` | 43 |
-| [dApp transaction](#dapp-transaction) | `dapp-transaction/` | 46 |
+| [Display currency](#currency) | `currency/` | 6 |
+| [dApp connection request](#dapp-proposal) | `dapp-proposal/` | 30 |
+| [dApp signing request](#dapp-request) | `dapp-request/` | 45 |
+| [dApp transaction](#dapp-transaction) | `dapp-transaction/` | 48 |
 | [Debug](#debug) | `debug/` | 6 |
-| [Add account from the same phrase](#derive-account) | `derive-account/` | 10 |
+| [Add account from the same phrase](#derive-account) | `derive-account/` | 12 |
 | [First start (dialog)](#first-run-dialog) | `first-run-dialog/` | 2 |
-| [Gnosis Pay account](#gnosis-pay) | `gnosis-pay/` | 36 |
-| [Send from another wallet](#handoff) | `handoff/` | 18 |
+| [Gnosis Pay account](#gnosis-pay) | `gnosis-pay/` | 40 |
+| [Send from another wallet](#handoff) | `handoff/` | 21 |
 | [Import phrase or key](#mnemonic-import) | `mnemonic-import/` | 15 |
 | [No account open (wide window)](#no-account-open) | `no-account-open/` | 4 |
-| [Connect a dApp](#pair-dapp) | `pair-dapp/` | 11 |
-| [Per-app addresses](#per-app) | `per-app/` | 12 |
-| [Postage batch](#postage) | `postage/` | 13 |
+| [Connect a dApp](#pair-dapp) | `pair-dapp/` | 13 |
+| [Per-app addresses](#per-app) | `per-app/` | 14 |
+| [Postage batch](#postage) | `postage/` | 16 |
 | [Receive](#receive) | `receive/` | 7 |
-| [Remove account (dialog)](#remove-account-dialog) | `remove-account-dialog/` | 7 |
-| [Rename account (dialog)](#rename-account-dialog) | `rename-account-dialog/` | 6 |
+| [Remove account (dialog)](#remove-account-dialog) | `remove-account-dialog/` | 9 |
+| [Rename account (dialog)](#rename-account-dialog) | `rename-account-dialog/` | 8 |
 | [Import Safe](#safe-import) | `safe-import/` | 7 |
 | [Propose Safe transaction](#safe-propose) | `safe-propose/` | 17 |
 | [Safe settings](#safe-settings) | `safe-settings/` | 19 |
@@ -47,32 +47,38 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 | [Send](#send) | `send/` | 37 |
 | [Settings](#settings) | `settings/` | 39 |
 | [Account detail (simple mode)](#simple-account-detail) | `simple-account-detail/` | 14 |
-| [Home (simple mode)](#simple-accounts) | `simple-accounts/` | 20 |
+| [Home (simple mode)](#simple-accounts) | `simple-accounts/` | 23 |
 | [Home on a tablet (simple mode)](#simple-accounts-tablet) | `simple-accounts-tablet/` | 5 |
 | [Activity detail (simple mode)](#simple-activity-detail) | `simple-activity-detail/` | 5 |
 | [Add token (simple mode)](#simple-add-token) | `simple-add-token/` | 2 |
 | [CoW order (simple mode)](#simple-cow-order) | `simple-cow-order/` | 3 |
+| [Create account (simple mode)](#simple-create-account) | `simple-create-account/` | 5 |
 | [Create Safe (simple mode)](#simple-create-safe) | `simple-create-safe/` | 3 |
+| [First start (dialog, simple mode)](#simple-first-run-dialog) | `simple-first-run-dialog/` | 3 |
+| [An explanation (dialog, simple mode)](#simple-help-dialog) | `simple-help-dialog/` | 2 |
+| [Import phrase or key (simple mode)](#simple-mnemonic-import) | `simple-mnemonic-import/` | 3 |
+| [Receive (simple mode)](#simple-receive) | `simple-receive/` | 3 |
 | [Import Safe (simple mode)](#simple-safe-import) | `simple-safe-import/` | 3 |
 | [Propose Safe transaction (simple mode)](#simple-safe-propose) | `simple-safe-propose/` | 6 |
 | [Safe settings (simple mode)](#simple-safe-settings) | `simple-safe-settings/` | 6 |
 | [Safe swap (simple mode)](#simple-safe-swap) | `simple-safe-swap/` | 4 |
 | [Safe transaction (simple mode)](#simple-safe-tx) | `simple-safe-tx/` | 17 |
+| [Security (simple mode)](#simple-security) | `simple-security/` | 5 |
 | [Send (simple mode)](#simple-send) | `simple-send/` | 10 |
-| [Settings (simple mode)](#simple-settings) | `simple-settings/` | 10 |
+| [Settings (simple mode)](#simple-settings) | `simple-settings/` | 11 |
 | [Swap (simple mode)](#simple-swap) | `simple-swap/` | 14 |
 | [Tokens (simple mode)](#simple-tokens) | `simple-tokens/` | 2 |
 | [Transfer status (simple mode)](#simple-transfer-status) | `simple-transfer-status/` | 13 |
 | [Watch address (simple mode)](#simple-watch) | `simple-watch/` | 9 |
 | [Swap](#swap) | `swap/` | 41 |
-| [Swarm node](#swarm) | `swarm/` | 14 |
+| [Swarm node](#swarm) | `swarm/` | 16 |
 | [Tokens](#tokens) | `tokens/` | 7 |
 | [Traffic](#traffic) | `traffic/` | 5 |
 | [Transfer status](#transfer-status) | `transfer-status/` | 37 |
-| [Update required](#update-required) | `update-required/` | 2 |
+| [Update required](#update-required) | `update-required/` | 4 |
 | [Watch address](#watch) | `watch/` | 26 |
 | [Widget setup](#widget-pair) | `widget-pair/` | 9 |
-| [Withdraw from the chequebook](#withdraw) | `withdraw/` | 13 |
+| [Withdraw from the chequebook](#withdraw) | `withdraw/` | 16 |
 
 <a name="account-detail"></a>
 ## Account detail
@@ -243,13 +249,15 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="add-on-networks-dialog"></a>
 ## Add on networks (dialog)
 
-`add-on-networks-dialog/`, 5 states: `choose`, `choose-dark`, `not-saved`, `on-every-network`, `safe`
+`add-on-networks-dialog/`, 7 states: `choose`, `choose-dark`, `not-saved`, `on-every-network`, `safe`, `simple-choose`, `simple-choose-dark`
 
 <a href="add-on-networks-dialog/choose.png"><img src="add-on-networks-dialog/choose.png" width="206" alt="choose"></a>
 <a href="add-on-networks-dialog/choose-dark.png"><img src="add-on-networks-dialog/choose-dark.png" width="206" alt="choose-dark"></a>
 <a href="add-on-networks-dialog/not-saved.png"><img src="add-on-networks-dialog/not-saved.png" width="206" alt="not-saved"></a>
 <a href="add-on-networks-dialog/on-every-network.png"><img src="add-on-networks-dialog/on-every-network.png" width="206" alt="on-every-network"></a>
 <a href="add-on-networks-dialog/safe.png"><img src="add-on-networks-dialog/safe.png" width="206" alt="safe"></a>
+<a href="add-on-networks-dialog/simple-choose.png"><img src="add-on-networks-dialog/simple-choose.png" width="206" alt="simple-choose"></a>
+<a href="add-on-networks-dialog/simple-choose-dark.png"><img src="add-on-networks-dialog/simple-choose-dark.png" width="206" alt="simple-choose-dark"></a>
 
 <a name="add-token"></a>
 ## Add token
@@ -271,7 +279,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="connections"></a>
 ## Connected dApps
 
-`connections/`, 6 states: `connected`, `connected-dark`, `none-yet`, `not-saved`, `off`, `loading`
+`connections/`, 8 states: `connected`, `connected-dark`, `none-yet`, `not-saved`, `off`, `loading`, `simple-connected`, `simple-connected-dark`
 
 <a href="connections/connected.png"><img src="connections/connected.png" width="206" alt="connected"></a>
 <a href="connections/connected-dark.png"><img src="connections/connected-dark.png" width="206" alt="connected-dark"></a>
@@ -279,6 +287,8 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="connections/not-saved.png"><img src="connections/not-saved.png" width="206" alt="not-saved"></a>
 <a href="connections/off.png"><img src="connections/off.png" width="206" alt="off"></a>
 <a href="connections/loading.png"><img src="connections/loading.png" width="206" alt="loading"></a>
+<a href="connections/simple-connected.png"><img src="connections/simple-connected.png" width="206" alt="simple-connected"></a>
+<a href="connections/simple-connected-dark.png"><img src="connections/simple-connected-dark.png" width="206" alt="simple-connected-dark"></a>
 
 <a name="cow-order"></a>
 ## CoW order
@@ -352,17 +362,19 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="currency"></a>
 ## Display currency
 
-`currency/`, 4 states: `chosen`, `chosen-dark`, `set-aside`, `unreadable`
+`currency/`, 6 states: `chosen`, `chosen-dark`, `set-aside`, `unreadable`, `simple-chosen`, `simple-chosen-dark`
 
 <a href="currency/chosen.png"><img src="currency/chosen.png" width="206" alt="chosen"></a>
 <a href="currency/chosen-dark.png"><img src="currency/chosen-dark.png" width="206" alt="chosen-dark"></a>
 <a href="currency/set-aside.png"><img src="currency/set-aside.png" width="206" alt="set-aside"></a>
 <a href="currency/unreadable.png"><img src="currency/unreadable.png" width="206" alt="unreadable"></a>
+<a href="currency/simple-chosen.png"><img src="currency/simple-chosen.png" width="206" alt="simple-chosen"></a>
+<a href="currency/simple-chosen-dark.png"><img src="currency/simple-chosen-dark.png" width="206" alt="simple-chosen-dark"></a>
 
 <a name="dapp-proposal"></a>
 ## dApp connection request
 
-`dapp-proposal/`, 28 states: `request`, `request-dark`, `none-chosen`, `either-kind`, `real-funds`, `real-funds-dark`, `missing-required`, `missing-required-dark`, `mixed-funds-refused`, `refused`, `explaining`, `not-saved`, `ended`, `loading`, `new-address`, `new-address-dark`, `two-phrases`, `choosing-phrase`, `no-phrase`, `seen-before`, `seen-before-declined`, `moved`, `choosing-alias`, `confirming-alias`, `linked`, `typing-old-host`, `made-again`, `made-again-failed`
+`dapp-proposal/`, 30 states: `request`, `request-dark`, `none-chosen`, `either-kind`, `real-funds`, `real-funds-dark`, `missing-required`, `missing-required-dark`, `mixed-funds-refused`, `refused`, `explaining`, `not-saved`, `ended`, `loading`, `new-address`, `new-address-dark`, `two-phrases`, `choosing-phrase`, `no-phrase`, `seen-before`, `seen-before-declined`, `moved`, `choosing-alias`, `confirming-alias`, `linked`, `typing-old-host`, `made-again`, `made-again-failed`, `simple-request`, `simple-request-dark`
 
 <a href="dapp-proposal/request.png"><img src="dapp-proposal/request.png" width="206" alt="request"></a>
 <a href="dapp-proposal/request-dark.png"><img src="dapp-proposal/request-dark.png" width="206" alt="request-dark"></a>
@@ -392,11 +404,13 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="dapp-proposal/typing-old-host.png"><img src="dapp-proposal/typing-old-host.png" width="206" alt="typing-old-host"></a>
 <a href="dapp-proposal/made-again.png"><img src="dapp-proposal/made-again.png" width="206" alt="made-again"></a>
 <a href="dapp-proposal/made-again-failed.png"><img src="dapp-proposal/made-again-failed.png" width="206" alt="made-again-failed"></a>
+<a href="dapp-proposal/simple-request.png"><img src="dapp-proposal/simple-request.png" width="206" alt="simple-request"></a>
+<a href="dapp-proposal/simple-request-dark.png"><img src="dapp-proposal/simple-request-dark.png" width="206" alt="simple-request-dark"></a>
 
 <a name="dapp-request"></a>
 ## dApp signing request
 
-`dapp-request/`, 43 states: `sign-in`, `sign-in-dark`, `biometrics`, `other-site`, `message`, `hex`, `refused`, `wrong-password`, `signing`, `explaining`, `ended`, `loading`, `approval`, `approval-dark`, `unlimited`, `swap-order`, `not-decoded`, `typed-described`, `typed-described-dark`, `typed-describing`, `typed-contract-changed`, `other-network`, `real-funds`, `real-funds-dark`, `per-app`, `per-app-other-site`, `per-app-linked`, `card-limit`, `card-limit-dark`, `card-limit-not-accounts`, `safe-transfer`, `safe-transfer-dark`, `safe-batch`, `safe-module`, `safe-message`, `session-grant`, `session-grant-dark`, `safe-nft`, `known-test`, `safe-cow-order`, `safe-not-owner`, `not-a-safe`, `safe-gas-terms`
+`dapp-request/`, 45 states: `sign-in`, `sign-in-dark`, `biometrics`, `other-site`, `message`, `hex`, `refused`, `wrong-password`, `signing`, `explaining`, `ended`, `loading`, `approval`, `approval-dark`, `unlimited`, `swap-order`, `not-decoded`, `typed-described`, `typed-described-dark`, `typed-describing`, `typed-contract-changed`, `other-network`, `real-funds`, `real-funds-dark`, `per-app`, `per-app-other-site`, `per-app-linked`, `card-limit`, `card-limit-dark`, `card-limit-not-accounts`, `safe-transfer`, `safe-transfer-dark`, `safe-batch`, `safe-module`, `safe-message`, `session-grant`, `session-grant-dark`, `safe-nft`, `known-test`, `safe-cow-order`, `safe-not-owner`, `not-a-safe`, `safe-gas-terms`, `simple-biometrics`, `simple-biometrics-dark`
 
 <a href="dapp-request/sign-in.png"><img src="dapp-request/sign-in.png" width="206" alt="sign-in"></a>
 <a href="dapp-request/sign-in-dark.png"><img src="dapp-request/sign-in-dark.png" width="206" alt="sign-in-dark"></a>
@@ -441,11 +455,13 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="dapp-request/safe-not-owner.png"><img src="dapp-request/safe-not-owner.png" width="206" alt="safe-not-owner"></a>
 <a href="dapp-request/not-a-safe.png"><img src="dapp-request/not-a-safe.png" width="206" alt="not-a-safe"></a>
 <a href="dapp-request/safe-gas-terms.png"><img src="dapp-request/safe-gas-terms.png" width="206" alt="safe-gas-terms"></a>
+<a href="dapp-request/simple-biometrics.png"><img src="dapp-request/simple-biometrics.png" width="206" alt="simple-biometrics"></a>
+<a href="dapp-request/simple-biometrics-dark.png"><img src="dapp-request/simple-biometrics-dark.png" width="206" alt="simple-biometrics-dark"></a>
 
 <a name="dapp-transaction"></a>
 ## dApp transaction
 
-`dapp-transaction/`, 46 states: `payment`, `payment-dark`, `token-transfer`, `approval`, `not-decoded`, `described`, `described-dark`, `described-nested`, `described-partly`, `described-approval`, `described-unlisted`, `describing`, `contract-changed`, `code-not-checked`, `not-as-described`, `quoting`, `not-quoted`, `refused`, `safe`, `safe-dark`, `safe-no-owner`, `safe-signing`, `safe-queued`, `sending`, `not-sent`, `explaining`, `ended`, `loading`, `real-funds`, `real-funds-dark`, `traced`, `traced-dark`, `trace-disagrees`, `trace-disagrees-dark`, `trace-reverts`, `tracing`, `not-traced-here`, `not-traced-in-time`, `traced-nothing-logged`, `not-traced-unavailable`, `safe-traced`, `traced-again`, `safe-execution`, `safe-execution-dark`, `safe-approve-hash`, `approval-for-all`
+`dapp-transaction/`, 48 states: `payment`, `payment-dark`, `token-transfer`, `approval`, `not-decoded`, `described`, `described-dark`, `described-nested`, `described-partly`, `described-approval`, `described-unlisted`, `describing`, `contract-changed`, `code-not-checked`, `not-as-described`, `quoting`, `not-quoted`, `refused`, `safe`, `safe-dark`, `safe-no-owner`, `safe-signing`, `safe-queued`, `sending`, `not-sent`, `explaining`, `ended`, `loading`, `real-funds`, `real-funds-dark`, `traced`, `traced-dark`, `trace-disagrees`, `trace-disagrees-dark`, `trace-reverts`, `tracing`, `not-traced-here`, `not-traced-in-time`, `traced-nothing-logged`, `not-traced-unavailable`, `safe-traced`, `traced-again`, `safe-execution`, `safe-execution-dark`, `safe-approve-hash`, `approval-for-all`, `simple-biometrics`, `simple-biometrics-dark`
 
 <a href="dapp-transaction/payment.png"><img src="dapp-transaction/payment.png" width="206" alt="payment"></a>
 <a href="dapp-transaction/payment-dark.png"><img src="dapp-transaction/payment-dark.png" width="206" alt="payment-dark"></a>
@@ -493,6 +509,8 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="dapp-transaction/safe-execution-dark.png"><img src="dapp-transaction/safe-execution-dark.png" width="206" alt="safe-execution-dark"></a>
 <a href="dapp-transaction/safe-approve-hash.png"><img src="dapp-transaction/safe-approve-hash.png" width="206" alt="safe-approve-hash"></a>
 <a href="dapp-transaction/approval-for-all.png"><img src="dapp-transaction/approval-for-all.png" width="206" alt="approval-for-all"></a>
+<a href="dapp-transaction/simple-biometrics.png"><img src="dapp-transaction/simple-biometrics.png" width="206" alt="simple-biometrics"></a>
+<a href="dapp-transaction/simple-biometrics-dark.png"><img src="dapp-transaction/simple-biometrics-dark.png" width="206" alt="simple-biometrics-dark"></a>
 
 <a name="debug"></a>
 ## Debug
@@ -509,7 +527,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="derive-account"></a>
 ## Add account from the same phrase
 
-`derive-account/`, 10 states: `ask`, `ask-dark`, `typed`, `deriving`, `wrong-password`, `added`, `added-stepped-down`, `added-dark`, `unavailable`, `loading`
+`derive-account/`, 12 states: `ask`, `ask-dark`, `typed`, `deriving`, `wrong-password`, `added`, `added-stepped-down`, `added-dark`, `unavailable`, `loading`, `simple-ask`, `simple-ask-dark`
 
 <a href="derive-account/ask.png"><img src="derive-account/ask.png" width="206" alt="ask"></a>
 <a href="derive-account/ask-dark.png"><img src="derive-account/ask-dark.png" width="206" alt="ask-dark"></a>
@@ -521,6 +539,8 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="derive-account/added-dark.png"><img src="derive-account/added-dark.png" width="206" alt="added-dark"></a>
 <a href="derive-account/unavailable.png"><img src="derive-account/unavailable.png" width="206" alt="unavailable"></a>
 <a href="derive-account/loading.png"><img src="derive-account/loading.png" width="206" alt="loading"></a>
+<a href="derive-account/simple-ask.png"><img src="derive-account/simple-ask.png" width="206" alt="simple-ask"></a>
+<a href="derive-account/simple-ask-dark.png"><img src="derive-account/simple-ask-dark.png" width="206" alt="simple-ask-dark"></a>
 
 <a name="first-run-dialog"></a>
 ## First start (dialog)
@@ -533,7 +553,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="gnosis-pay"></a>
 ## Gnosis Pay account
 
-`gnosis-pay/`, 36 states: `overview`, `overview-dark`, `queued`, `execute-refused`, `watched`, `compose`, `compose-error`, `compose-skip`, `blocked-by-expired`, `waiting-long`, `expired-skip`, `skip-review`, `review`, `review-requoted`, `compose-quoting`, `review-signing`, `review-checking`, `review-wrong-password`, `review-not-sent`, `review-biometrics`, `queued-unverified`, `member-safe`, `co-signer`, `review-member-safe`, `control-unread`, `overview-held`, `add-member`, `add-member-error`, `add-member-skip`, `review-add-member`, `review-remove-member`, `queued-member-change`, `checking-removal`, `removal-skip`, `loading`, `unavailable`
+`gnosis-pay/`, 40 states: `overview`, `overview-dark`, `queued`, `execute-refused`, `watched`, `compose`, `compose-error`, `compose-skip`, `blocked-by-expired`, `waiting-long`, `expired-skip`, `skip-review`, `review`, `review-requoted`, `compose-quoting`, `review-signing`, `review-checking`, `review-wrong-password`, `review-not-sent`, `review-biometrics`, `queued-unverified`, `member-safe`, `co-signer`, `review-member-safe`, `control-unread`, `overview-held`, `add-member`, `add-member-error`, `add-member-skip`, `review-add-member`, `review-remove-member`, `queued-member-change`, `checking-removal`, `removal-skip`, `loading`, `unavailable`, `simple-overview`, `simple-overview-dark`, `simple-biometrics`, `simple-biometrics-dark`
 
 <a href="gnosis-pay/overview.png"><img src="gnosis-pay/overview.png" width="206" alt="overview"></a>
 <a href="gnosis-pay/overview-dark.png"><img src="gnosis-pay/overview-dark.png" width="206" alt="overview-dark"></a>
@@ -571,11 +591,15 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="gnosis-pay/removal-skip.png"><img src="gnosis-pay/removal-skip.png" width="206" alt="removal-skip"></a>
 <a href="gnosis-pay/loading.png"><img src="gnosis-pay/loading.png" width="206" alt="loading"></a>
 <a href="gnosis-pay/unavailable.png"><img src="gnosis-pay/unavailable.png" width="206" alt="unavailable"></a>
+<a href="gnosis-pay/simple-overview.png"><img src="gnosis-pay/simple-overview.png" width="206" alt="simple-overview"></a>
+<a href="gnosis-pay/simple-overview-dark.png"><img src="gnosis-pay/simple-overview-dark.png" width="206" alt="simple-overview-dark"></a>
+<a href="gnosis-pay/simple-biometrics.png"><img src="gnosis-pay/simple-biometrics.png" width="206" alt="simple-biometrics"></a>
+<a href="gnosis-pay/simple-biometrics-dark.png"><img src="gnosis-pay/simple-biometrics-dark.png" width="206" alt="simple-biometrics-dark"></a>
 
 <a name="handoff"></a>
 ## Send from another wallet
 
-`handoff/`, 18 states: `compose`, `compose-dark`, `compose-over-balance`, `review`, `review-dark`, `review-metamask-limit`, `review-opening`, `review-no-wallet`, `waiting`, `waiting-dark`, `waiting-syncing`, `sent`, `failed`, `other-sender`, `other-amount`, `not-seen`, `loading`, `cannot`
+`handoff/`, 21 states: `compose`, `compose-dark`, `compose-over-balance`, `review`, `review-dark`, `review-metamask-limit`, `review-opening`, `review-no-wallet`, `waiting`, `waiting-dark`, `waiting-syncing`, `sent`, `failed`, `other-sender`, `other-amount`, `not-seen`, `loading`, `cannot`, `simple-compose`, `simple-review`, `simple-review-dark`
 
 <a href="handoff/compose.png"><img src="handoff/compose.png" width="206" alt="compose"></a>
 <a href="handoff/compose-dark.png"><img src="handoff/compose-dark.png" width="206" alt="compose-dark"></a>
@@ -595,6 +619,9 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="handoff/not-seen.png"><img src="handoff/not-seen.png" width="206" alt="not-seen"></a>
 <a href="handoff/loading.png"><img src="handoff/loading.png" width="206" alt="loading"></a>
 <a href="handoff/cannot.png"><img src="handoff/cannot.png" width="206" alt="cannot"></a>
+<a href="handoff/simple-compose.png"><img src="handoff/simple-compose.png" width="206" alt="simple-compose"></a>
+<a href="handoff/simple-review.png"><img src="handoff/simple-review.png" width="206" alt="simple-review"></a>
+<a href="handoff/simple-review-dark.png"><img src="handoff/simple-review-dark.png" width="206" alt="simple-review-dark"></a>
 
 <a name="mnemonic-import"></a>
 ## Import phrase or key
@@ -630,7 +657,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="pair-dapp"></a>
 ## Connect a dApp
 
-`pair-dapp/`, 11 states: `empty`, `pasted`, `pasted-dark`, `busy`, `expired`, `unreadable`, `with-scan`, `with-scan-dark`, `camera-refused`, `scanned-not-a-link`, `scanner-frame`
+`pair-dapp/`, 13 states: `empty`, `pasted`, `pasted-dark`, `busy`, `expired`, `unreadable`, `with-scan`, `with-scan-dark`, `camera-refused`, `scanned-not-a-link`, `scanner-frame`, `simple-pasted`, `simple-pasted-dark`
 
 <a href="pair-dapp/empty.png"><img src="pair-dapp/empty.png" width="206" alt="empty"></a>
 <a href="pair-dapp/pasted.png"><img src="pair-dapp/pasted.png" width="206" alt="pasted"></a>
@@ -643,11 +670,13 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="pair-dapp/camera-refused.png"><img src="pair-dapp/camera-refused.png" width="206" alt="camera-refused"></a>
 <a href="pair-dapp/scanned-not-a-link.png"><img src="pair-dapp/scanned-not-a-link.png" width="206" alt="scanned-not-a-link"></a>
 <a href="pair-dapp/scanner-frame.png"><img src="pair-dapp/scanner-frame.png" width="206" alt="scanner-frame"></a>
+<a href="pair-dapp/simple-pasted.png"><img src="pair-dapp/simple-pasted.png" width="206" alt="simple-pasted"></a>
+<a href="pair-dapp/simple-pasted-dark.png"><img src="pair-dapp/simple-pasted-dark.png" width="206" alt="simple-pasted-dark"></a>
 
 <a name="per-app"></a>
 ## Per-app addresses
 
-`per-app/`, 12 states: `listed`, `listed-dark`, `none-yet`, `of-a-phrase`, `restore-form`, `restoring`, `restore-failed`, `restored`, `no-phrase`, `explaining`, `unreadable`, `loading`
+`per-app/`, 14 states: `listed`, `listed-dark`, `none-yet`, `of-a-phrase`, `restore-form`, `restoring`, `restore-failed`, `restored`, `no-phrase`, `explaining`, `unreadable`, `loading`, `simple-listed`, `simple-listed-dark`
 
 <a href="per-app/listed.png"><img src="per-app/listed.png" width="206" alt="listed"></a>
 <a href="per-app/listed-dark.png"><img src="per-app/listed-dark.png" width="206" alt="listed-dark"></a>
@@ -661,11 +690,13 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="per-app/explaining.png"><img src="per-app/explaining.png" width="206" alt="explaining"></a>
 <a href="per-app/unreadable.png"><img src="per-app/unreadable.png" width="206" alt="unreadable"></a>
 <a href="per-app/loading.png"><img src="per-app/loading.png" width="206" alt="loading"></a>
+<a href="per-app/simple-listed.png"><img src="per-app/simple-listed.png" width="206" alt="simple-listed"></a>
+<a href="per-app/simple-listed-dark.png"><img src="per-app/simple-listed-dark.png" width="206" alt="simple-listed-dark"></a>
 
 <a name="postage"></a>
 ## Postage batch
 
-`postage/`, 13 states: `buy`, `buy-dark`, `refused`, `quoting`, `top-up`, `dilute`, `approval`, `awaiting`, `purchase`, `dilution`, `signing`, `loading`, `no-payer`
+`postage/`, 16 states: `buy`, `buy-dark`, `refused`, `quoting`, `top-up`, `dilute`, `approval`, `awaiting`, `purchase`, `dilution`, `signing`, `loading`, `no-payer`, `simple-buy`, `simple-biometrics`, `simple-biometrics-dark`
 
 <a href="postage/buy.png"><img src="postage/buy.png" width="206" alt="buy"></a>
 <a href="postage/buy-dark.png"><img src="postage/buy-dark.png" width="206" alt="buy-dark"></a>
@@ -680,6 +711,9 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="postage/signing.png"><img src="postage/signing.png" width="206" alt="signing"></a>
 <a href="postage/loading.png"><img src="postage/loading.png" width="206" alt="loading"></a>
 <a href="postage/no-payer.png"><img src="postage/no-payer.png" width="206" alt="no-payer"></a>
+<a href="postage/simple-buy.png"><img src="postage/simple-buy.png" width="206" alt="simple-buy"></a>
+<a href="postage/simple-biometrics.png"><img src="postage/simple-biometrics.png" width="206" alt="simple-biometrics"></a>
+<a href="postage/simple-biometrics-dark.png"><img src="postage/simple-biometrics-dark.png" width="206" alt="simple-biometrics-dark"></a>
 
 <a name="receive"></a>
 ## Receive
@@ -697,7 +731,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="remove-account-dialog"></a>
 ## Remove account (dialog)
 
-`remove-account-dialog/`, 7 states: `keyed`, `keyed-dark`, `watched`, `removing`, `key-kept`, `loading`, `key-stays`
+`remove-account-dialog/`, 9 states: `keyed`, `keyed-dark`, `watched`, `removing`, `key-kept`, `loading`, `key-stays`, `simple-keyed`, `simple-keyed-dark`
 
 <a href="remove-account-dialog/keyed.png"><img src="remove-account-dialog/keyed.png" width="206" alt="keyed"></a>
 <a href="remove-account-dialog/keyed-dark.png"><img src="remove-account-dialog/keyed-dark.png" width="206" alt="keyed-dark"></a>
@@ -706,11 +740,13 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="remove-account-dialog/key-kept.png"><img src="remove-account-dialog/key-kept.png" width="206" alt="key-kept"></a>
 <a href="remove-account-dialog/loading.png"><img src="remove-account-dialog/loading.png" width="206" alt="loading"></a>
 <a href="remove-account-dialog/key-stays.png"><img src="remove-account-dialog/key-stays.png" width="206" alt="key-stays"></a>
+<a href="remove-account-dialog/simple-keyed.png"><img src="remove-account-dialog/simple-keyed.png" width="206" alt="simple-keyed"></a>
+<a href="remove-account-dialog/simple-keyed-dark.png"><img src="remove-account-dialog/simple-keyed-dark.png" width="206" alt="simple-keyed-dark"></a>
 
 <a name="rename-account-dialog"></a>
 ## Rename account (dialog)
 
-`rename-account-dialog/`, 6 states: `editing`, `editing-dark`, `blank`, `saving`, `list-unavailable`, `loading`
+`rename-account-dialog/`, 8 states: `editing`, `editing-dark`, `blank`, `saving`, `list-unavailable`, `loading`, `simple-editing`, `simple-editing-dark`
 
 <a href="rename-account-dialog/editing.png"><img src="rename-account-dialog/editing.png" width="206" alt="editing"></a>
 <a href="rename-account-dialog/editing-dark.png"><img src="rename-account-dialog/editing-dark.png" width="206" alt="editing-dark"></a>
@@ -718,6 +754,8 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="rename-account-dialog/saving.png"><img src="rename-account-dialog/saving.png" width="206" alt="saving"></a>
 <a href="rename-account-dialog/list-unavailable.png"><img src="rename-account-dialog/list-unavailable.png" width="206" alt="list-unavailable"></a>
 <a href="rename-account-dialog/loading.png"><img src="rename-account-dialog/loading.png" width="206" alt="loading"></a>
+<a href="rename-account-dialog/simple-editing.png"><img src="rename-account-dialog/simple-editing.png" width="206" alt="simple-editing"></a>
+<a href="rename-account-dialog/simple-editing-dark.png"><img src="rename-account-dialog/simple-editing-dark.png" width="206" alt="simple-editing-dark"></a>
 
 <a name="safe-import"></a>
 ## Import Safe
@@ -1003,7 +1041,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="simple-accounts"></a>
 ## Home (simple mode)
 
-`simple-accounts/`, 20 states: `everyday`, `everyday-dark`, `refreshing`, `syncing`, `unreachable`, `live`, `stale-anchor`, `network-off`, `needs-update`, `empty`, `empty-syncing`, `empty-stale-anchor`, `loading`, `set-aside`, `list-unavailable`, `hidden`, `hidden-dark`, `queued`, `queued-dark`, `lost-queued`
+`simple-accounts/`, 23 states: `everyday`, `everyday-dark`, `refreshing`, `syncing`, `unreachable`, `live`, `stale-anchor`, `network-off`, `needs-update`, `empty`, `empty-syncing`, `empty-stale-anchor`, `loading`, `set-aside`, `list-unavailable`, `hidden`, `hidden-dark`, `queued`, `queued-dark`, `lost-queued`, `stale-anchor-dialog`, `stale-anchor-dialog-dark`, `stale-anchor-dialog-more`
 
 <a href="simple-accounts/everyday.png"><img src="simple-accounts/everyday.png" width="206" alt="everyday"></a>
 <a href="simple-accounts/everyday-dark.png"><img src="simple-accounts/everyday-dark.png" width="206" alt="everyday-dark"></a>
@@ -1025,6 +1063,9 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="simple-accounts/queued.png"><img src="simple-accounts/queued.png" width="206" alt="queued"></a>
 <a href="simple-accounts/queued-dark.png"><img src="simple-accounts/queued-dark.png" width="206" alt="queued-dark"></a>
 <a href="simple-accounts/lost-queued.png"><img src="simple-accounts/lost-queued.png" width="206" alt="lost-queued"></a>
+<a href="simple-accounts/stale-anchor-dialog.png"><img src="simple-accounts/stale-anchor-dialog.png" width="206" alt="stale-anchor-dialog"></a>
+<a href="simple-accounts/stale-anchor-dialog-dark.png"><img src="simple-accounts/stale-anchor-dialog-dark.png" width="206" alt="stale-anchor-dialog-dark"></a>
+<a href="simple-accounts/stale-anchor-dialog-more.png"><img src="simple-accounts/stale-anchor-dialog-more.png" width="206" alt="stale-anchor-dialog-more"></a>
 
 <a name="simple-accounts-tablet"></a>
 ## Home on a tablet (simple mode)
@@ -1065,6 +1106,17 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="simple-cow-order/filled-dark.png"><img src="simple-cow-order/filled-dark.png" width="206" alt="filled-dark"></a>
 <a href="simple-cow-order/cancel-review.png"><img src="simple-cow-order/cancel-review.png" width="206" alt="cancel-review"></a>
 
+<a name="simple-create-account"></a>
+## Create account (simple mode)
+
+`simple-create-account/`, 5 states: `showing`, `showing-dark`, `checking`, `new-password`, `password-only`
+
+<a href="simple-create-account/showing.png"><img src="simple-create-account/showing.png" width="206" alt="showing"></a>
+<a href="simple-create-account/showing-dark.png"><img src="simple-create-account/showing-dark.png" width="206" alt="showing-dark"></a>
+<a href="simple-create-account/checking.png"><img src="simple-create-account/checking.png" width="206" alt="checking"></a>
+<a href="simple-create-account/new-password.png"><img src="simple-create-account/new-password.png" width="206" alt="new-password"></a>
+<a href="simple-create-account/password-only.png"><img src="simple-create-account/password-only.png" width="206" alt="password-only"></a>
+
 <a name="simple-create-safe"></a>
 ## Create Safe (simple mode)
 
@@ -1073,6 +1125,41 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="simple-create-safe/owners.png"><img src="simple-create-safe/owners.png" width="206" alt="owners"></a>
 <a href="simple-create-safe/review.png"><img src="simple-create-safe/review.png" width="206" alt="review"></a>
 <a href="simple-create-safe/review-dark.png"><img src="simple-create-safe/review-dark.png" width="206" alt="review-dark"></a>
+
+<a name="simple-first-run-dialog"></a>
+## First start (dialog, simple mode)
+
+`simple-first-run-dialog/`, 3 states: `notice`, `notice-dark`, `notice-more`
+
+<a href="simple-first-run-dialog/notice.png"><img src="simple-first-run-dialog/notice.png" width="206" alt="notice"></a>
+<a href="simple-first-run-dialog/notice-dark.png"><img src="simple-first-run-dialog/notice-dark.png" width="206" alt="notice-dark"></a>
+<a href="simple-first-run-dialog/notice-more.png"><img src="simple-first-run-dialog/notice-more.png" width="206" alt="notice-more"></a>
+
+<a name="simple-help-dialog"></a>
+## An explanation (dialog, simple mode)
+
+`simple-help-dialog/`, 2 states: `network-fee`, `network-fee-dark`
+
+<a href="simple-help-dialog/network-fee.png"><img src="simple-help-dialog/network-fee.png" width="206" alt="network-fee"></a>
+<a href="simple-help-dialog/network-fee-dark.png"><img src="simple-help-dialog/network-fee-dark.png" width="206" alt="network-fee-dark"></a>
+
+<a name="simple-mnemonic-import"></a>
+## Import phrase or key (simple mode)
+
+`simple-mnemonic-import/`, 3 states: `phrase`, `phrase-dark`, `key`
+
+<a href="simple-mnemonic-import/phrase.png"><img src="simple-mnemonic-import/phrase.png" width="206" alt="phrase"></a>
+<a href="simple-mnemonic-import/phrase-dark.png"><img src="simple-mnemonic-import/phrase-dark.png" width="206" alt="phrase-dark"></a>
+<a href="simple-mnemonic-import/key.png"><img src="simple-mnemonic-import/key.png" width="206" alt="key"></a>
+
+<a name="simple-receive"></a>
+## Receive (simple mode)
+
+`simple-receive/`, 3 states: `account`, `account-dark`, `testnet`
+
+<a href="simple-receive/account.png"><img src="simple-receive/account.png" width="206" alt="account"></a>
+<a href="simple-receive/account-dark.png"><img src="simple-receive/account-dark.png" width="206" alt="account-dark"></a>
+<a href="simple-receive/testnet.png"><img src="simple-receive/testnet.png" width="206" alt="testnet"></a>
 
 <a name="simple-safe-import"></a>
 ## Import Safe (simple mode)
@@ -1140,6 +1227,17 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="simple-safe-tx/held-discarded.png"><img src="simple-safe-tx/held-discarded.png" width="206" alt="held-discarded"></a>
 <a href="simple-safe-tx/draft-execution.png"><img src="simple-safe-tx/draft-execution.png" width="206" alt="draft-execution"></a>
 
+<a name="simple-security"></a>
+## Security (simple mode)
+
+`simple-security/`, 5 states: `off`, `off-dark`, `asking-password`, `password-only`, `less-memory`
+
+<a href="simple-security/off.png"><img src="simple-security/off.png" width="206" alt="off"></a>
+<a href="simple-security/off-dark.png"><img src="simple-security/off-dark.png" width="206" alt="off-dark"></a>
+<a href="simple-security/asking-password.png"><img src="simple-security/asking-password.png" width="206" alt="asking-password"></a>
+<a href="simple-security/password-only.png"><img src="simple-security/password-only.png" width="206" alt="password-only"></a>
+<a href="simple-security/less-memory.png"><img src="simple-security/less-memory.png" width="206" alt="less-memory"></a>
+
 <a name="simple-send"></a>
 ## Send (simple mode)
 
@@ -1159,10 +1257,11 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="simple-settings"></a>
 ## Settings (simple mode)
 
-`simple-settings/`, 10 states: `default`, `default-dark`, `off`, `sign-while-syncing`, `sign-while-syncing-queued`, `sign-while-syncing-not-saved`, `metered-paused`, `metered-allowed`, `metered-not-reported`, `metered-unreadable`
+`simple-settings/`, 11 states: `default`, `default-dark`, `advanced`, `off`, `sign-while-syncing`, `sign-while-syncing-queued`, `sign-while-syncing-not-saved`, `metered-paused`, `metered-allowed`, `metered-not-reported`, `metered-unreadable`
 
 <a href="simple-settings/default.png"><img src="simple-settings/default.png" width="206" alt="default"></a>
 <a href="simple-settings/default-dark.png"><img src="simple-settings/default-dark.png" width="206" alt="default-dark"></a>
+<a href="simple-settings/advanced.png"><img src="simple-settings/advanced.png" width="206" alt="advanced"></a>
 <a href="simple-settings/off.png"><img src="simple-settings/off.png" width="206" alt="off"></a>
 <a href="simple-settings/sign-while-syncing.png"><img src="simple-settings/sign-while-syncing.png" width="206" alt="sign-while-syncing"></a>
 <a href="simple-settings/sign-while-syncing-queued.png"><img src="simple-settings/sign-while-syncing-queued.png" width="206" alt="sign-while-syncing-queued"></a>
@@ -1284,7 +1383,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="swarm"></a>
 ## Swarm node
 
-`swarm/`, 14 states: `node`, `node-dark`, `empty`, `bounced-expired`, `held`, `add-chequebook`, `add-checking`, `add-refused`, `network-off`, `no-payer`, `not-removed`, `set-aside`, `loading`, `unavailable`
+`swarm/`, 16 states: `node`, `node-dark`, `empty`, `bounced-expired`, `held`, `add-chequebook`, `add-checking`, `add-refused`, `network-off`, `no-payer`, `not-removed`, `set-aside`, `loading`, `unavailable`, `simple-node`, `simple-node-dark`
 
 <a href="swarm/node.png"><img src="swarm/node.png" width="206" alt="node"></a>
 <a href="swarm/node-dark.png"><img src="swarm/node-dark.png" width="206" alt="node-dark"></a>
@@ -1300,6 +1399,8 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="swarm/set-aside.png"><img src="swarm/set-aside.png" width="206" alt="set-aside"></a>
 <a href="swarm/loading.png"><img src="swarm/loading.png" width="206" alt="loading"></a>
 <a href="swarm/unavailable.png"><img src="swarm/unavailable.png" width="206" alt="unavailable"></a>
+<a href="swarm/simple-node.png"><img src="swarm/simple-node.png" width="206" alt="simple-node"></a>
+<a href="swarm/simple-node-dark.png"><img src="swarm/simple-node-dark.png" width="206" alt="simple-node-dark"></a>
 
 <a name="tokens"></a>
 ## Tokens
@@ -1371,10 +1472,12 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="update-required"></a>
 ## Update required
 
-`update-required/`, 2 states: `required`, `required-dark`
+`update-required/`, 4 states: `required`, `required-dark`, `simple-required`, `simple-required-dark`
 
 <a href="update-required/required.png"><img src="update-required/required.png" width="206" alt="required"></a>
 <a href="update-required/required-dark.png"><img src="update-required/required-dark.png" width="206" alt="required-dark"></a>
+<a href="update-required/simple-required.png"><img src="update-required/simple-required.png" width="206" alt="simple-required"></a>
+<a href="update-required/simple-required-dark.png"><img src="update-required/simple-required-dark.png" width="206" alt="simple-required-dark"></a>
 
 <a name="watch"></a>
 ## Watch address
@@ -1426,7 +1529,7 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a name="withdraw"></a>
 ## Withdraw from the chequebook
 
-`withdraw/`, 13 states: `form`, `form-dark`, `refused`, `quoting`, `review`, `requoted`, `not-sent`, `wrong-password`, `checking`, `signing`, `not-verified`, `loading`, `no-key`
+`withdraw/`, 16 states: `form`, `form-dark`, `refused`, `quoting`, `review`, `requoted`, `not-sent`, `wrong-password`, `checking`, `signing`, `not-verified`, `loading`, `no-key`, `simple-form`, `simple-biometrics`, `simple-biometrics-dark`
 
 <a href="withdraw/form.png"><img src="withdraw/form.png" width="206" alt="form"></a>
 <a href="withdraw/form-dark.png"><img src="withdraw/form-dark.png" width="206" alt="form-dark"></a>
@@ -1441,3 +1544,6 @@ If the folder grows too much, there are two levers, both the owner's. Deleting t
 <a href="withdraw/not-verified.png"><img src="withdraw/not-verified.png" width="206" alt="not-verified"></a>
 <a href="withdraw/loading.png"><img src="withdraw/loading.png" width="206" alt="loading"></a>
 <a href="withdraw/no-key.png"><img src="withdraw/no-key.png" width="206" alt="no-key"></a>
+<a href="withdraw/simple-form.png"><img src="withdraw/simple-form.png" width="206" alt="simple-form"></a>
+<a href="withdraw/simple-biometrics.png"><img src="withdraw/simple-biometrics.png" width="206" alt="simple-biometrics"></a>
+<a href="withdraw/simple-biometrics-dark.png"><img src="withdraw/simple-biometrics-dark.png" width="206" alt="simple-biometrics-dark"></a>

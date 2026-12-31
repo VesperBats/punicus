@@ -5,6 +5,7 @@ import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.UnlockStep
 import eth.serotine.ui.swarm.SwarmTexts
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The postage screen in Android Studio's preview pane, one preview per state it draws
@@ -124,9 +125,11 @@ private val dilution = PostageStep.Review(
 )
 
 @Composable
-private fun PostagePreview(state: PostageUiState, darkTheme: Boolean = false) {
+private fun PostagePreview(state: PostageUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        PostageScreen(state = state, onBack = {}, actions = PostageActions())
+        SimpleLook(on = simple) {
+            PostageScreen(state = state, onBack = {}, actions = PostageActions())
+        }
     }
 }
 
@@ -188,6 +191,27 @@ private fun PostageLoadingPreview() = PostagePreview(PostageUiState.Loading)
 @Composable
 private fun PostageNoPayerPreview() = PostagePreview(PostageUiState.Unavailable(PostageTexts.NO_PAYER))
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun PostageSimpleBuyPreview() =
+    PostagePreview(buy, simple = true)
+
+/** In simple mode's look: a fingerprint or face signs, the password a tap away. */
+@Preview
+@Composable
+private fun PostageSimpleBiometricsPreview() =
+    PostagePreview(buy.copy(step = purchase.copy(unlock = UnlockStep(biometrics = true))), simple = true)
+
+@Preview
+@Composable
+private fun PostageSimpleBiometricsDarkPreview() =
+    PostagePreview(
+        buy.copy(step = purchase.copy(unlock = UnlockStep(biometrics = true))),
+        darkTheme = true,
+        simple = true,
+    )
+
 /** Every preview above, with the state it shows: what PostageScreenPreviewsTest renders. */
 internal val postageScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("buy") { PostageBuyPreview() },
@@ -203,4 +227,7 @@ internal val postageScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("signing") { PostageSigningPreview() },
     ScreenPreview("loading") { PostageLoadingPreview() },
     ScreenPreview("no-payer") { PostageNoPayerPreview() },
+    ScreenPreview("simple-buy") { PostageSimpleBuyPreview() },
+    ScreenPreview("simple-biometrics") { PostageSimpleBiometricsPreview() },
+    ScreenPreview("simple-biometrics-dark") { PostageSimpleBiometricsDarkPreview() },
 )

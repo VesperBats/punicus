@@ -35,6 +35,7 @@ internal fun nftSection(
             empty = CHECKING,
             note = "Received since block ${grouped(holdings.start)}",
             simpleNote = SINCE_FOLLOWED,
+            briefCoverage = BRIEF_COVERAGE,
         )
         NftHoldings.Unavailable -> NftSection(unlistedOpen = unlistedOpen, empty = UNAVAILABLE, addReason = UNREADABLE)
         is NftHoldings.Read -> {
@@ -77,6 +78,14 @@ internal fun nftSection(
                     notChecked,
                     addedNote,
                 ).joinToString(" · "),
+                caution = listOfNotNull(
+                    before,
+                    "still checking older blocks".takeUnless { holdings.complete },
+                    unproven,
+                    notChecked,
+                    addedNote,
+                ).joinToString(" · ").replaceFirstChar { it.uppercase() }.ifEmpty { null },
+                briefCoverage = BRIEF_COVERAGE,
             )
         }
     }
@@ -149,6 +158,8 @@ private const val CHECKING = "Checking NFTs…"
 private const val UNAVAILABLE = "NFTs cannot be read right now."
 private const val NOT_FOLLOWED = "NFTs are found once the light client is synced."
 private const val SINCE_FOLLOWED = "Received since this wallet began following this account"
+private const val BRIEF_COVERAGE =
+    "Only NFTs received since you added this account. No images: Punicus shows only what is on chain."
 private const val NOT_SYNCED =
     "The light client is not synced yet, so no NFT can be proven held. Once it is, NFTs can be added."
 private const val UNREADABLE = "NFTs cannot be read right now, so none can be proven held. Try again in a moment."

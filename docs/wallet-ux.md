@@ -27,7 +27,9 @@ the text wins.
   screens on this page are Detailed view, which Settings → Advanced →
   *Detailed view* turns on. Both views draw the same UiState, and every rule
   below holds in both, except where a rule says what simple mode does
-  instead. A screen without a simple version draws its detailed one in both.
+  instead. A screen without a simple version draws its detailed one in both,
+  in simple mode's look and with its long explanations behind a "?" there
+  (owner's request, 2026-12-31; docs/simple-ui.md, *Short texts*).
 
 - **Each account on its network, and named.** Ethereum and Gnosis Chain
   beside Sepolia, one chain per account (owner ruling, 2026-10-22; it

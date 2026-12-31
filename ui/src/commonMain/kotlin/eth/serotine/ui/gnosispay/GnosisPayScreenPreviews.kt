@@ -5,6 +5,7 @@ import eth.serotine.domain.repository.FeeLevel
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.UnlockStep
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The Gnosis Pay screen in Android Studio's preview pane, one preview per state it draws
@@ -75,9 +76,11 @@ private val compose = GnosisPayStep.Compose(
 )
 
 @Composable
-private fun GnosisPayPreview(state: GnosisPayUiState, darkTheme: Boolean = false) {
+private fun GnosisPayPreview(state: GnosisPayUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        GnosisPayScreen(state = state, onBack = {}, actions = GnosisPayActions())
+        SimpleLook(on = simple) {
+            GnosisPayScreen(state = state, onBack = {}, actions = GnosisPayActions())
+        }
     }
 }
 
@@ -558,6 +561,32 @@ private fun GnosisPayUnavailablePreview() = GnosisPayPreview(
     ),
 )
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun GnosisPaySimpleOverviewPreview() =
+    GnosisPayPreview(overview, simple = true)
+
+@Preview
+@Composable
+private fun GnosisPaySimpleOverviewDarkPreview() =
+    GnosisPayPreview(overview, darkTheme = true, simple = true)
+
+/** In simple mode's look: a fingerprint or face signs, the password a tap away. */
+@Preview
+@Composable
+private fun GnosisPaySimpleBiometricsPreview() =
+    GnosisPayPreview(overview.copy(step = review.copy(unlock = UnlockStep(biometrics = true))), simple = true)
+
+@Preview
+@Composable
+private fun GnosisPaySimpleBiometricsDarkPreview() =
+    GnosisPayPreview(
+        overview.copy(step = review.copy(unlock = UnlockStep(biometrics = true))),
+        darkTheme = true,
+        simple = true,
+    )
+
 /** Every preview above, which GnosisPayScreenPreviewsTest renders: a new preview goes in here too. */
 internal val gnosisPayScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("overview") { GnosisPayOverviewPreview() },
@@ -596,4 +625,8 @@ internal val gnosisPayScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("removal-skip") { GnosisPayRemovalSkipPreview() },
     ScreenPreview("loading") { GnosisPayLoadingPreview() },
     ScreenPreview("unavailable") { GnosisPayUnavailablePreview() },
+    ScreenPreview("simple-overview") { GnosisPaySimpleOverviewPreview() },
+    ScreenPreview("simple-overview-dark") { GnosisPaySimpleOverviewDarkPreview() },
+    ScreenPreview("simple-biometrics") { GnosisPaySimpleBiometricsPreview() },
+    ScreenPreview("simple-biometrics-dark") { GnosisPaySimpleBiometricsDarkPreview() },
 )

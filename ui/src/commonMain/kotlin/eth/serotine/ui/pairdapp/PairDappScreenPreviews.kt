@@ -10,6 +10,7 @@ import eth.serotine.domain.repository.DappPairing
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.QrScannerFrame
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // Connect a dApp in Android Studio's preview pane, one preview per state it draws differently.
@@ -20,9 +21,16 @@ private const val LINK = "wc:7f6e504bfad60b485450578e05678ed3e8e8c4751d3c6160be1
 
 /** [scanner]: drawn as on a platform with a QR code scanner (Android), with Scan. */
 @Composable
-private fun PairDappPreview(state: PairDappUiState, darkTheme: Boolean = false, scanner: Boolean = false) {
+private fun PairDappPreview(
+    state: PairDappUiState,
+    darkTheme: Boolean = false,
+    simple: Boolean = false,
+    scanner: Boolean = false,
+) {
     SerotineTheme(darkTheme = darkTheme) {
-        PairDappScreen(state, onEdit = {}, onConnect = {}, onBack = {}, onScan = if (scanner) ({}) else null)
+        SimpleLook(on = simple) {
+            PairDappScreen(state, onEdit = {}, onConnect = {}, onBack = {}, onScan = if (scanner) ({}) else null)
+        }
     }
 }
 
@@ -85,6 +93,17 @@ private fun QrScannerFramePreview() = SerotineTheme {
     }
 }
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun PairDappSimplePastedPreview() =
+    PairDappPreview(PairDappUiState(text = LINK), simple = true)
+
+@Preview
+@Composable
+private fun PairDappSimplePastedDarkPreview() =
+    PairDappPreview(PairDappUiState(text = LINK), darkTheme = true, simple = true)
+
 /** Every preview above, which PairDappScreenPreviewsTest renders: a new preview goes in here too. */
 internal val pairDappScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("empty") { PairDappEmptyPreview() },
@@ -98,4 +117,6 @@ internal val pairDappScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("camera-refused") { PairDappCameraRefusedPreview() },
     ScreenPreview("scanned-not-a-link") { PairDappScannedNotALinkPreview() },
     ScreenPreview("scanner-frame") { QrScannerFramePreview() },
+    ScreenPreview("simple-pasted") { PairDappSimplePastedPreview() },
+    ScreenPreview("simple-pasted-dark") { PairDappSimplePastedDarkPreview() },
 )

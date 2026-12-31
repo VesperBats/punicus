@@ -47,9 +47,13 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eth.serotine.domain.model.InterfaceMode
 import eth.serotine.domain.repository.FeeLevel
+import eth.serotine.ui.components.AssetChoice
+import eth.serotine.ui.components.FEE_EXPLAINED
 import eth.serotine.ui.components.FeeChoice
 import eth.serotine.ui.components.FromLine
 import eth.serotine.ui.components.Heading
+import eth.serotine.ui.components.HelpHeading
+import eth.serotine.ui.components.InlineNote
 import eth.serotine.ui.components.LightClientItem
 import eth.serotine.ui.components.NotSentFields
 import eth.serotine.ui.components.Note
@@ -62,6 +66,7 @@ import eth.serotine.ui.components.UnderLightClientStripIfAny
 import eth.serotine.ui.components.UnlockFields
 import eth.serotine.ui.mode.LocalInterfaceMode
 import eth.serotine.ui.platform.protectFromScreenCapture
+import eth.serotine.ui.theme.LocalBrief
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 
@@ -352,16 +357,20 @@ private fun ComposeContent(
             onReview = onReview,
             onAcknowledgeRecipient = onAcknowledgeRecipient,
         )
-        Heading("Fee")
+        HelpHeading("Fee", FEE_EXPLAINED)
         FeeChoice(state.fee, enabled = !state.form.quoting, onFeeChange)
-        Note("The fee is paid in the network's own currency; the review shows the most it can be.")
+        InlineNote(FEE_EXPLAINED)
         state.form.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.earlier?.let { hash ->
             OutlinedButton(onClick = { onOpenTransfer(hash) }, Modifier.testTag(SEND_EARLIER_TAG)) {
                 Text(state.earlierLabel)
             }
         }
-        ReviewButton(state.form, onReview, Modifier.align(Alignment.End))
+        ReviewButton(
+            state.form,
+            onReview,
+            if (LocalBrief.current) Modifier.fillMaxWidth() else Modifier.align(Alignment.End),
+        )
     }
 }
 
@@ -450,18 +459,7 @@ private fun SimpleReviewContent(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // The network first: what is signed is a transaction on it alone (docs/networks.md, N14).
-        Text("On ${state.network}", Modifier.testTag(SEND_NETWORK_TAG), style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            TokenIcon(state.asset.icon, state.asset.symbol, size = 40.dp)
-            SelectionContainer {
-                Text(
-                    "Send ${state.amount}",
-                    Modifier.testTag(SEND_AMOUNT_REVIEWED_TAG),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-            }
-        }
+        ReviewedAmount(state.network, state.asset, state.amount)
         state.asset.warning?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Heading("To")
         // In full, as everywhere the user confirms an address; the block it was resolved at is in Details.
@@ -588,18 +586,8 @@ private fun SimpleDraftReviewContent(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("On ${state.network}", Modifier.testTag(SEND_NETWORK_TAG), style = MaterialTheme.typography.titleMedium)
         PreparedOn(state.preparedOn)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            TokenIcon(state.asset.icon, state.asset.symbol, size = 40.dp)
-            SelectionContainer {
-                Text(
-                    "Send ${state.amount}",
-                    Modifier.testTag(SEND_AMOUNT_REVIEWED_TAG),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-            }
-        }
+        ReviewedAmount(state.network, state.asset, state.amount)
         state.asset.warning?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Heading("To")
         RecipientCard(state.recipient.copy(resolvedAt = null), onAcknowledgeRecipient)
@@ -673,6 +661,30 @@ private fun DraftUnlockContent(
         passwordTag = SEND_PASSWORD_TAG,
         signTag = SEND_SIGN_TAG,
     )
+}
+
+/**
+ * What a simple review is about, centred on top: the network first, since what is signed is a transaction on it
+ * alone (docs/networks.md, N14), then the amount.
+ */
+@Composable
+private fun ReviewedAmount(network: String, asset: AssetChoice, amount: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("On $network", Modifier.testTag(SEND_NETWORK_TAG), style = MaterialTheme.typography.titleMedium)
+        TokenIcon(asset.icon, asset.symbol, size = 56.dp)
+        SelectionContainer {
+            Text(
+                "Send $amount",
+                Modifier.testTag(SEND_AMOUNT_REVIEWED_TAG),
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
 }
 
 /** A line of the simple review: what it is, and its value at the end. */

@@ -1,5 +1,6 @@
 package eth.serotine.ui.activity
 
+import eth.serotine.ui.components.shortAddress
 import eth.serotine.domain.model.AddressIndexImporters
 import eth.serotine.domain.model.Account
 import eth.serotine.domain.model.AccountCustody
@@ -334,6 +335,12 @@ class AddressIndexActivityTest {
         assertTrue(section.lines.first().contains("entries may be missing"))
         assertTrue(section.lines.any { it.contains("blocks 9,000,000 to 9,400,000") }, section.lines.toString())
         assertTrue(section.lines.any { it.contains("has not reached the newest blocks yet, blocks 9,400,001") })
+        // Simple mode's few words, in sight, still name the key and what is not covered (owner ruling, #334).
+        assertEquals(
+            "Older activity rests on a shared index, key ${shortAddress(Eip55.format(FIXTURE_IMPORTER))}: some may " +
+                "be missing. It hasn't reached the newest activity yet.",
+            section.brief,
+        )
         assertEquals("Finalized in block 9,300,000 · checked against the chain", first.rows.single().status)
 
         more.value = 1

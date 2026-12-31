@@ -11,12 +11,19 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eth.serotine.domain.model.WalletPassword
 import eth.serotine.domain.repository.BiometricUnlock
@@ -25,6 +32,10 @@ import eth.serotine.domain.repository.Broadcast
 import eth.serotine.domain.repository.KeyStoreDescription
 import eth.serotine.domain.repository.Signing
 import eth.serotine.ui.platform.protectFromScreenCapture
+import eth.serotine.ui.theme.LocalBrief
+
+/** Test tag of the button that shows the password field where a fingerprint or face signs, for UI tests. */
+const val UNLOCK_USE_PASSWORD_TAG = "unlock-use-password"
 
 /**
  * How a screen signs (Send's review, a Safe transaction's signature, approval or execution): with
@@ -68,6 +79,45 @@ internal fun UnlockFields(
 ) {
     // Only while the password field is shown: rule 8's protections of a screen that takes it.
     val captureBlocked = protectFromScreenCapture()
+    val brief = LocalBrief.current
+    // Simple mode's look keeps the password one tap away where a fingerprint or face signs. Asked for, typed
+    // into, or needed after a try that signed nothing, it stays.
+    var passwordAsked by remember { mutableStateOf(false) }
+    LaunchedEffect(unlock.error) { if (unlock.error != null) passwordAsked = true }
+    val passwordHidden = brief && unlock.biometrics && !passwordAsked && unlock.error == null &&
+        unlock.password.text.isEmpty()
+    if (passwordHidden) {
+        Button(
+            onClick = onSignWithBiometrics,
+            enabled = canSignWithBiometrics,
+            modifier = Modifier.fillMaxWidth().testTag(signTag),
+        ) {
+            if (signing) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.size(8.dp))
+                Text(signingLabel)
+            } else {
+                // What the tap does, as the password's button says it: sign, queue or send, and where.
+                Text(signLabel)
+            }
+        }
+        Text(
+            "With your fingerprint or face",
+            Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        TextButton(
+            onClick = { passwordAsked = true },
+            enabled = !signing,
+            modifier = Modifier.fillMaxWidth().testTag(UNLOCK_USE_PASSWORD_TAG),
+        ) {
+            Text("Use password instead")
+        }
+        if (!captureBlocked) CaptureNotBlocked()
+        return
+    }
     if (unlock.biometrics) {
         FilledTonalButton(
             onClick = onSignWithBiometrics,
@@ -113,12 +163,7 @@ internal fun UnlockFields(
         }
     }
     if (!captureBlocked) {
-        Text(
-            "Screenshots and screen recordings of this window cannot be blocked here. Make sure nothing is " +
-                "recording your screen.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
+        CaptureNotBlocked()
     }
 }
 

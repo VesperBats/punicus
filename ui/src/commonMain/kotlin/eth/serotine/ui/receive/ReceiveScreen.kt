@@ -42,11 +42,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eth.serotine.ui.components.Blockie
+import eth.serotine.ui.components.HelpButton
 import eth.serotine.ui.components.NetworkMark
 import eth.serotine.ui.components.QrCode
 import eth.serotine.ui.components.SerotineIcons
 import eth.serotine.ui.platform.rememberCopyText
 import eth.serotine.ui.platform.rememberShareText
+import eth.serotine.ui.theme.LocalBrief
 import kotlinx.coroutines.launch
 
 /** Test tag of the full address under the QR code, for UI tests. */
@@ -137,6 +139,7 @@ private fun Address(state: ReceiveUiState.Ready, onCopy: () -> Unit, onShare: ((
             description = "QR code of the address",
             modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth().testTag(RECEIVE_QR_TAG),
         )
+        val brief = LocalBrief.current
         SelectionContainer {
             Text(
                 state.address,
@@ -147,13 +150,17 @@ private fun Address(state: ReceiveUiState.Ready, onCopy: () -> Unit, onShare: ((
             )
         }
         Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.tertiaryContainer) {
-            Text(
-                state.notice,
-                Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            // The warning in sight in both views; what else to know of the address, behind a "?" in simple mode.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    state.notice,
+                    Modifier.weight(1f, fill = false).padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                if (brief) state.note?.let { HelpButton("This address", it) }
+            }
         }
-        listOfNotNull(state.note, state.networkOff).forEach {
+        listOfNotNull(state.note.takeUnless { brief }, state.networkOff).forEach {
             Text(
                 it,
                 style = MaterialTheme.typography.bodySmall,

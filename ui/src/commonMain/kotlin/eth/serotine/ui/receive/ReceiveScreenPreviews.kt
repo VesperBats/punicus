@@ -2,9 +2,10 @@ package eth.serotine.ui.receive
 
 import androidx.compose.runtime.Composable
 import eth.serotine.domain.model.Network
-import eth.serotine.ui.components.NetworkLabel
 import eth.serotine.ui.ScreenPreview
+import eth.serotine.ui.components.NetworkLabel
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The Receive screen in Android Studio's preview pane, one preview per state it draws
@@ -16,27 +17,41 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 private val network = Network.SEPOLIA.displayName
 private val sepolia = NetworkLabel.of(Network.SEPOLIA)
 
-private val daily = ReceiveUiState.Ready(
+internal val receiveDaily = ReceiveUiState.Ready(
     "Daily",
     "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
     sepolia,
     "Only send $network assets to this address",
 )
 
+internal val receiveOnGnosis = receiveDaily.copy(
+    label = "Main",
+    network = NetworkLabel(100, "Gnosis Chain", testnet = false),
+    notice = "Only send Gnosis Chain assets to this address",
+    note = "The same address works on the other networks once the account is added there.",
+)
+
 @Composable
-private fun ReceivePreview(state: ReceiveUiState, canShare: Boolean = true, darkTheme: Boolean = false) {
+internal fun ReceivePreview(
+    state: ReceiveUiState,
+    canShare: Boolean = true,
+    darkTheme: Boolean = false,
+    simple: Boolean = false,
+) {
     SerotineTheme(darkTheme = darkTheme) {
-        ReceiveScreen(state = state, onBack = {}, onCopy = {}, onShare = if (canShare) ({}) else null)
+        SimpleLook(on = simple) {
+            ReceiveScreen(state = state, onBack = {}, onCopy = {}, onShare = if (canShare) ({}) else null)
+        }
     }
 }
 
 @Preview
 @Composable
-private fun ReceiveAccountPreview() = ReceivePreview(daily)
+private fun ReceiveAccountPreview() = ReceivePreview(receiveDaily)
 
 @Preview
 @Composable
-private fun ReceiveAccountDarkPreview() = ReceivePreview(daily, darkTheme = true)
+private fun ReceiveAccountDarkPreview() = ReceivePreview(receiveDaily, darkTheme = true)
 
 @Preview
 @Composable
@@ -63,20 +78,13 @@ private fun ReceiveListUnavailablePreview() = ReceivePreview(
 /** Docs/networks.md's N13: an account on Gnosis Chain, whose address works elsewhere once added there. */
 @Preview
 @Composable
-private fun ReceiveGnosisPreview() = ReceivePreview(
-    daily.copy(
-        label = "Main",
-        network = NetworkLabel(100, "Gnosis Chain", testnet = false),
-        notice = "Only send Gnosis Chain assets to this address",
-        note = "The same address works on the other networks once the account is added there.",
-    ),
-)
+private fun ReceiveGnosisPreview() = ReceivePreview(receiveOnGnosis)
 
 /** N18: Receive on a network that is off still works, and says when what arrives is shown. */
 @Preview
 @Composable
 private fun ReceiveNetworkOffPreview() = ReceivePreview(
-    daily.copy(
+    receiveDaily.copy(
         networkOff = "Sepolia is off in this wallet: what is sent here arrives, but is shown only once you turn it on.",
     ),
 )

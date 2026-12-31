@@ -214,6 +214,7 @@ import eth.serotine.ui.safetx.SAFE_TX_SIGN_TAG
 import eth.serotine.ui.send.SEND_AMOUNT_REVIEWED_TAG
 import eth.serotine.ui.send.SEND_PASSWORD_TAG
 import eth.serotine.ui.send.SEND_SIGN_TAG
+import eth.serotine.ui.settings.SETTINGS_ADVANCED_TAG
 import eth.serotine.ui.settings.SETTINGS_DEBUG_SCREEN_TAG
 import eth.serotine.ui.settings.SETTINGS_TRAFFIC_SCREEN_TAG
 import eth.serotine.ui.traffic.TRAFFIC_SECTION_TAG
@@ -845,6 +846,7 @@ class AppNavigationTest {
         // The Debug tab is Detailed view's alone: its switch shows once that is on.
         rule.onNodeWithText("Settings").performClick()
         rule.onNodeWithTag(SETTINGS_DEBUG_SCREEN_TAG).assertDoesNotExist()
+        rule.onNodeWithTag(SETTINGS_ADVANCED_TAG).performScrollTo().performClick()
         rule.onNodeWithTag(SETTINGS_DETAILED_VIEW_TAG).performScrollTo().performClick()
         rule.waitUntil { interfaceMode.mode.value == InterfaceMode.DETAILED }
         rule.onNodeWithTag(SETTINGS_DEBUG_SCREEN_TAG).performScrollTo().performClick()
@@ -876,6 +878,7 @@ class AppNavigationTest {
         assertTrue(debugScreen.enabled.value)
 
         // Detailed view again: the tab is back, its switch kept.
+        rule.onNodeWithTag(SETTINGS_ADVANCED_TAG).performScrollTo().performClick()
         rule.onNodeWithTag(SETTINGS_DETAILED_VIEW_TAG).performScrollTo().performClick()
         rule.waitUntil { interfaceMode.mode.value == InterfaceMode.DETAILED }
         rule.onNodeWithText("Debug").assertIsDisplayed()

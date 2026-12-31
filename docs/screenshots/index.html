@@ -20,7 +20,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <p>Every screen of Punicus in every state its previews draw, rendered headless from the previews (<code>ui/src/commonMain/kotlin/eth/serotine/ui/**/&lt;Feature&gt;ScreenPreviews.kt</code>). CI renders them on every pull request and commits the ones the PR changes, so the images come from one environment and a diff of this folder shows only real changes. The same screen is always at the same path, <code>&lt;screen&gt;/&lt;state&gt;.png</code>; the map of screens is <code>ui/src/desktopTest/kotlin/eth/serotine/ui/Screens.kt</code>, and a state's name sits beside its preview in the screen's previews list. A state's dark twin ends in <code>-dark</code>.</p>
 <p>Clone without the images: <code>git clone --filter=blob:none https://github.com/VesperBats/punicus.git</code> fetches a file only when a command needs it, so the history of this folder costs nothing until it is looked at. <code>git sparse-checkout set --no-cone '/*' '!/docs/screenshots/'</code> leaves it out of the working tree as well.</p>
 <p>If the folder grows too much, there are two levers, both the owner's. Deleting the folder stops the growth and keeps every past image in the history. Rewriting the history with <code>git filter-repo --path docs/screenshots --invert-paths</code> drops them for good, but changes the SHA of every commit since the first screenshot: tags, links to commits and every existing clone must follow. CI fails a pull request once the folder, or one image, passes its size budget (<code>scripts/screenshots.py</code>).</p>
-<nav><a href="#account-detail">Account detail</a> <a href="#accounts">Accounts</a> <a href="#accounts-tablet">Accounts on a tablet</a> <a href="#activity-detail">Activity detail</a> <a href="#add-on-networks-dialog">Add on networks (dialog)</a> <a href="#add-token">Add token</a> <a href="#connections">Connected dApps</a> <a href="#cow-order">CoW order</a> <a href="#create-account">Create account</a> <a href="#create-safe">Create Safe</a> <a href="#currency">Display currency</a> <a href="#dapp-proposal">dApp connection request</a> <a href="#dapp-request">dApp signing request</a> <a href="#dapp-transaction">dApp transaction</a> <a href="#debug">Debug</a> <a href="#derive-account">Add account from the same phrase</a> <a href="#first-run-dialog">First start (dialog)</a> <a href="#gnosis-pay">Gnosis Pay account</a> <a href="#handoff">Send from another wallet</a> <a href="#mnemonic-import">Import phrase or key</a> <a href="#no-account-open">No account open (wide window)</a> <a href="#pair-dapp">Connect a dApp</a> <a href="#per-app">Per-app addresses</a> <a href="#postage">Postage batch</a> <a href="#receive">Receive</a> <a href="#remove-account-dialog">Remove account (dialog)</a> <a href="#rename-account-dialog">Rename account (dialog)</a> <a href="#safe-import">Import Safe</a> <a href="#safe-propose">Propose Safe transaction</a> <a href="#safe-settings">Safe settings</a> <a href="#safe-swap">Safe swap</a> <a href="#safe-tx">Safe transaction</a> <a href="#screen-capture-warning-dialog">Screen capture warning (dialog)</a> <a href="#security">Security</a> <a href="#send">Send</a> <a href="#settings">Settings</a> <a href="#simple-account-detail">Account detail (simple mode)</a> <a href="#simple-accounts">Home (simple mode)</a> <a href="#simple-accounts-tablet">Home on a tablet (simple mode)</a> <a href="#simple-activity-detail">Activity detail (simple mode)</a> <a href="#simple-add-token">Add token (simple mode)</a> <a href="#simple-cow-order">CoW order (simple mode)</a> <a href="#simple-create-safe">Create Safe (simple mode)</a> <a href="#simple-safe-import">Import Safe (simple mode)</a> <a href="#simple-safe-propose">Propose Safe transaction (simple mode)</a> <a href="#simple-safe-settings">Safe settings (simple mode)</a> <a href="#simple-safe-swap">Safe swap (simple mode)</a> <a href="#simple-safe-tx">Safe transaction (simple mode)</a> <a href="#simple-send">Send (simple mode)</a> <a href="#simple-settings">Settings (simple mode)</a> <a href="#simple-swap">Swap (simple mode)</a> <a href="#simple-tokens">Tokens (simple mode)</a> <a href="#simple-transfer-status">Transfer status (simple mode)</a> <a href="#simple-watch">Watch address (simple mode)</a> <a href="#swap">Swap</a> <a href="#swarm">Swarm node</a> <a href="#tokens">Tokens</a> <a href="#traffic">Traffic</a> <a href="#transfer-status">Transfer status</a> <a href="#update-required">Update required</a> <a href="#watch">Watch address</a> <a href="#widget-pair">Widget setup</a> <a href="#withdraw">Withdraw from the chequebook</a> </nav>
+<nav><a href="#account-detail">Account detail</a> <a href="#accounts">Accounts</a> <a href="#accounts-tablet">Accounts on a tablet</a> <a href="#activity-detail">Activity detail</a> <a href="#add-on-networks-dialog">Add on networks (dialog)</a> <a href="#add-token">Add token</a> <a href="#connections">Connected dApps</a> <a href="#cow-order">CoW order</a> <a href="#create-account">Create account</a> <a href="#create-safe">Create Safe</a> <a href="#currency">Display currency</a> <a href="#dapp-proposal">dApp connection request</a> <a href="#dapp-request">dApp signing request</a> <a href="#dapp-transaction">dApp transaction</a> <a href="#debug">Debug</a> <a href="#derive-account">Add account from the same phrase</a> <a href="#first-run-dialog">First start (dialog)</a> <a href="#gnosis-pay">Gnosis Pay account</a> <a href="#handoff">Send from another wallet</a> <a href="#mnemonic-import">Import phrase or key</a> <a href="#no-account-open">No account open (wide window)</a> <a href="#pair-dapp">Connect a dApp</a> <a href="#per-app">Per-app addresses</a> <a href="#postage">Postage batch</a> <a href="#receive">Receive</a> <a href="#remove-account-dialog">Remove account (dialog)</a> <a href="#rename-account-dialog">Rename account (dialog)</a> <a href="#safe-import">Import Safe</a> <a href="#safe-propose">Propose Safe transaction</a> <a href="#safe-settings">Safe settings</a> <a href="#safe-swap">Safe swap</a> <a href="#safe-tx">Safe transaction</a> <a href="#screen-capture-warning-dialog">Screen capture warning (dialog)</a> <a href="#security">Security</a> <a href="#send">Send</a> <a href="#settings">Settings</a> <a href="#simple-account-detail">Account detail (simple mode)</a> <a href="#simple-accounts">Home (simple mode)</a> <a href="#simple-accounts-tablet">Home on a tablet (simple mode)</a> <a href="#simple-activity-detail">Activity detail (simple mode)</a> <a href="#simple-add-token">Add token (simple mode)</a> <a href="#simple-cow-order">CoW order (simple mode)</a> <a href="#simple-create-account">Create account (simple mode)</a> <a href="#simple-create-safe">Create Safe (simple mode)</a> <a href="#simple-first-run-dialog">First start (dialog, simple mode)</a> <a href="#simple-help-dialog">An explanation (dialog, simple mode)</a> <a href="#simple-mnemonic-import">Import phrase or key (simple mode)</a> <a href="#simple-receive">Receive (simple mode)</a> <a href="#simple-safe-import">Import Safe (simple mode)</a> <a href="#simple-safe-propose">Propose Safe transaction (simple mode)</a> <a href="#simple-safe-settings">Safe settings (simple mode)</a> <a href="#simple-safe-swap">Safe swap (simple mode)</a> <a href="#simple-safe-tx">Safe transaction (simple mode)</a> <a href="#simple-security">Security (simple mode)</a> <a href="#simple-send">Send (simple mode)</a> <a href="#simple-settings">Settings (simple mode)</a> <a href="#simple-swap">Swap (simple mode)</a> <a href="#simple-tokens">Tokens (simple mode)</a> <a href="#simple-transfer-status">Transfer status (simple mode)</a> <a href="#simple-watch">Watch address (simple mode)</a> <a href="#swap">Swap</a> <a href="#swarm">Swarm node</a> <a href="#tokens">Tokens</a> <a href="#traffic">Traffic</a> <a href="#transfer-status">Transfer status</a> <a href="#update-required">Update required</a> <a href="#watch">Watch address</a> <a href="#widget-pair">Widget setup</a> <a href="#withdraw">Withdraw from the chequebook</a> </nav>
 <section id="account-detail">
 <h2>Account detail <small>account-detail/ · 74 states</small></h2>
 <div class="shots">
@@ -184,13 +184,15 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="add-on-networks-dialog">
-<h2>Add on networks (dialog) <small>add-on-networks-dialog/ · 5 states</small></h2>
+<h2>Add on networks (dialog) <small>add-on-networks-dialog/ · 7 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="add-on-networks-dialog/choose.png"><img src="add-on-networks-dialog/choose.png" loading="lazy" alt="choose"></a><figcaption>choose</figcaption></figure>
 <figure style="width: 206px"><a href="add-on-networks-dialog/choose-dark.png"><img src="add-on-networks-dialog/choose-dark.png" loading="lazy" alt="choose-dark"></a><figcaption>choose-dark</figcaption></figure>
 <figure style="width: 206px"><a href="add-on-networks-dialog/not-saved.png"><img src="add-on-networks-dialog/not-saved.png" loading="lazy" alt="not-saved"></a><figcaption>not-saved</figcaption></figure>
 <figure style="width: 206px"><a href="add-on-networks-dialog/on-every-network.png"><img src="add-on-networks-dialog/on-every-network.png" loading="lazy" alt="on-every-network"></a><figcaption>on-every-network</figcaption></figure>
 <figure style="width: 206px"><a href="add-on-networks-dialog/safe.png"><img src="add-on-networks-dialog/safe.png" loading="lazy" alt="safe"></a><figcaption>safe</figcaption></figure>
+<figure style="width: 206px"><a href="add-on-networks-dialog/simple-choose.png"><img src="add-on-networks-dialog/simple-choose.png" loading="lazy" alt="simple-choose"></a><figcaption>simple-choose</figcaption></figure>
+<figure style="width: 206px"><a href="add-on-networks-dialog/simple-choose-dark.png"><img src="add-on-networks-dialog/simple-choose-dark.png" loading="lazy" alt="simple-choose-dark"></a><figcaption>simple-choose-dark</figcaption></figure>
 </div>
 </section>
 <section id="add-token">
@@ -210,7 +212,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="connections">
-<h2>Connected dApps <small>connections/ · 6 states</small></h2>
+<h2>Connected dApps <small>connections/ · 8 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="connections/connected.png"><img src="connections/connected.png" loading="lazy" alt="connected"></a><figcaption>connected</figcaption></figure>
 <figure style="width: 206px"><a href="connections/connected-dark.png"><img src="connections/connected-dark.png" loading="lazy" alt="connected-dark"></a><figcaption>connected-dark</figcaption></figure>
@@ -218,6 +220,8 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="connections/not-saved.png"><img src="connections/not-saved.png" loading="lazy" alt="not-saved"></a><figcaption>not-saved</figcaption></figure>
 <figure style="width: 206px"><a href="connections/off.png"><img src="connections/off.png" loading="lazy" alt="off"></a><figcaption>off</figcaption></figure>
 <figure style="width: 206px"><a href="connections/loading.png"><img src="connections/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
+<figure style="width: 206px"><a href="connections/simple-connected.png"><img src="connections/simple-connected.png" loading="lazy" alt="simple-connected"></a><figcaption>simple-connected</figcaption></figure>
+<figure style="width: 206px"><a href="connections/simple-connected-dark.png"><img src="connections/simple-connected-dark.png" loading="lazy" alt="simple-connected-dark"></a><figcaption>simple-connected-dark</figcaption></figure>
 </div>
 </section>
 <section id="cow-order">
@@ -287,16 +291,18 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="currency">
-<h2>Display currency <small>currency/ · 4 states</small></h2>
+<h2>Display currency <small>currency/ · 6 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="currency/chosen.png"><img src="currency/chosen.png" loading="lazy" alt="chosen"></a><figcaption>chosen</figcaption></figure>
 <figure style="width: 206px"><a href="currency/chosen-dark.png"><img src="currency/chosen-dark.png" loading="lazy" alt="chosen-dark"></a><figcaption>chosen-dark</figcaption></figure>
 <figure style="width: 206px"><a href="currency/set-aside.png"><img src="currency/set-aside.png" loading="lazy" alt="set-aside"></a><figcaption>set-aside</figcaption></figure>
 <figure style="width: 206px"><a href="currency/unreadable.png"><img src="currency/unreadable.png" loading="lazy" alt="unreadable"></a><figcaption>unreadable</figcaption></figure>
+<figure style="width: 206px"><a href="currency/simple-chosen.png"><img src="currency/simple-chosen.png" loading="lazy" alt="simple-chosen"></a><figcaption>simple-chosen</figcaption></figure>
+<figure style="width: 206px"><a href="currency/simple-chosen-dark.png"><img src="currency/simple-chosen-dark.png" loading="lazy" alt="simple-chosen-dark"></a><figcaption>simple-chosen-dark</figcaption></figure>
 </div>
 </section>
 <section id="dapp-proposal">
-<h2>dApp connection request <small>dapp-proposal/ · 28 states</small></h2>
+<h2>dApp connection request <small>dapp-proposal/ · 30 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="dapp-proposal/request.png"><img src="dapp-proposal/request.png" loading="lazy" alt="request"></a><figcaption>request</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-proposal/request-dark.png"><img src="dapp-proposal/request-dark.png" loading="lazy" alt="request-dark"></a><figcaption>request-dark</figcaption></figure>
@@ -326,10 +332,12 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="dapp-proposal/typing-old-host.png"><img src="dapp-proposal/typing-old-host.png" loading="lazy" alt="typing-old-host"></a><figcaption>typing-old-host</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-proposal/made-again.png"><img src="dapp-proposal/made-again.png" loading="lazy" alt="made-again"></a><figcaption>made-again</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-proposal/made-again-failed.png"><img src="dapp-proposal/made-again-failed.png" loading="lazy" alt="made-again-failed"></a><figcaption>made-again-failed</figcaption></figure>
+<figure style="width: 206px"><a href="dapp-proposal/simple-request.png"><img src="dapp-proposal/simple-request.png" loading="lazy" alt="simple-request"></a><figcaption>simple-request</figcaption></figure>
+<figure style="width: 206px"><a href="dapp-proposal/simple-request-dark.png"><img src="dapp-proposal/simple-request-dark.png" loading="lazy" alt="simple-request-dark"></a><figcaption>simple-request-dark</figcaption></figure>
 </div>
 </section>
 <section id="dapp-request">
-<h2>dApp signing request <small>dapp-request/ · 43 states</small></h2>
+<h2>dApp signing request <small>dapp-request/ · 45 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="dapp-request/sign-in.png"><img src="dapp-request/sign-in.png" loading="lazy" alt="sign-in"></a><figcaption>sign-in</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-request/sign-in-dark.png"><img src="dapp-request/sign-in-dark.png" loading="lazy" alt="sign-in-dark"></a><figcaption>sign-in-dark</figcaption></figure>
@@ -374,10 +382,12 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="dapp-request/safe-not-owner.png"><img src="dapp-request/safe-not-owner.png" loading="lazy" alt="safe-not-owner"></a><figcaption>safe-not-owner</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-request/not-a-safe.png"><img src="dapp-request/not-a-safe.png" loading="lazy" alt="not-a-safe"></a><figcaption>not-a-safe</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-request/safe-gas-terms.png"><img src="dapp-request/safe-gas-terms.png" loading="lazy" alt="safe-gas-terms"></a><figcaption>safe-gas-terms</figcaption></figure>
+<figure style="width: 206px"><a href="dapp-request/simple-biometrics.png"><img src="dapp-request/simple-biometrics.png" loading="lazy" alt="simple-biometrics"></a><figcaption>simple-biometrics</figcaption></figure>
+<figure style="width: 206px"><a href="dapp-request/simple-biometrics-dark.png"><img src="dapp-request/simple-biometrics-dark.png" loading="lazy" alt="simple-biometrics-dark"></a><figcaption>simple-biometrics-dark</figcaption></figure>
 </div>
 </section>
 <section id="dapp-transaction">
-<h2>dApp transaction <small>dapp-transaction/ · 46 states</small></h2>
+<h2>dApp transaction <small>dapp-transaction/ · 48 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="dapp-transaction/payment.png"><img src="dapp-transaction/payment.png" loading="lazy" alt="payment"></a><figcaption>payment</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-transaction/payment-dark.png"><img src="dapp-transaction/payment-dark.png" loading="lazy" alt="payment-dark"></a><figcaption>payment-dark</figcaption></figure>
@@ -425,6 +435,8 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="dapp-transaction/safe-execution-dark.png"><img src="dapp-transaction/safe-execution-dark.png" loading="lazy" alt="safe-execution-dark"></a><figcaption>safe-execution-dark</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-transaction/safe-approve-hash.png"><img src="dapp-transaction/safe-approve-hash.png" loading="lazy" alt="safe-approve-hash"></a><figcaption>safe-approve-hash</figcaption></figure>
 <figure style="width: 206px"><a href="dapp-transaction/approval-for-all.png"><img src="dapp-transaction/approval-for-all.png" loading="lazy" alt="approval-for-all"></a><figcaption>approval-for-all</figcaption></figure>
+<figure style="width: 206px"><a href="dapp-transaction/simple-biometrics.png"><img src="dapp-transaction/simple-biometrics.png" loading="lazy" alt="simple-biometrics"></a><figcaption>simple-biometrics</figcaption></figure>
+<figure style="width: 206px"><a href="dapp-transaction/simple-biometrics-dark.png"><img src="dapp-transaction/simple-biometrics-dark.png" loading="lazy" alt="simple-biometrics-dark"></a><figcaption>simple-biometrics-dark</figcaption></figure>
 </div>
 </section>
 <section id="debug">
@@ -439,7 +451,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="derive-account">
-<h2>Add account from the same phrase <small>derive-account/ · 10 states</small></h2>
+<h2>Add account from the same phrase <small>derive-account/ · 12 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="derive-account/ask.png"><img src="derive-account/ask.png" loading="lazy" alt="ask"></a><figcaption>ask</figcaption></figure>
 <figure style="width: 206px"><a href="derive-account/ask-dark.png"><img src="derive-account/ask-dark.png" loading="lazy" alt="ask-dark"></a><figcaption>ask-dark</figcaption></figure>
@@ -451,6 +463,8 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="derive-account/added-dark.png"><img src="derive-account/added-dark.png" loading="lazy" alt="added-dark"></a><figcaption>added-dark</figcaption></figure>
 <figure style="width: 206px"><a href="derive-account/unavailable.png"><img src="derive-account/unavailable.png" loading="lazy" alt="unavailable"></a><figcaption>unavailable</figcaption></figure>
 <figure style="width: 206px"><a href="derive-account/loading.png"><img src="derive-account/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
+<figure style="width: 206px"><a href="derive-account/simple-ask.png"><img src="derive-account/simple-ask.png" loading="lazy" alt="simple-ask"></a><figcaption>simple-ask</figcaption></figure>
+<figure style="width: 206px"><a href="derive-account/simple-ask-dark.png"><img src="derive-account/simple-ask-dark.png" loading="lazy" alt="simple-ask-dark"></a><figcaption>simple-ask-dark</figcaption></figure>
 </div>
 </section>
 <section id="first-run-dialog">
@@ -461,7 +475,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="gnosis-pay">
-<h2>Gnosis Pay account <small>gnosis-pay/ · 36 states</small></h2>
+<h2>Gnosis Pay account <small>gnosis-pay/ · 40 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="gnosis-pay/overview.png"><img src="gnosis-pay/overview.png" loading="lazy" alt="overview"></a><figcaption>overview</figcaption></figure>
 <figure style="width: 206px"><a href="gnosis-pay/overview-dark.png"><img src="gnosis-pay/overview-dark.png" loading="lazy" alt="overview-dark"></a><figcaption>overview-dark</figcaption></figure>
@@ -499,10 +513,14 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="gnosis-pay/removal-skip.png"><img src="gnosis-pay/removal-skip.png" loading="lazy" alt="removal-skip"></a><figcaption>removal-skip</figcaption></figure>
 <figure style="width: 206px"><a href="gnosis-pay/loading.png"><img src="gnosis-pay/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
 <figure style="width: 206px"><a href="gnosis-pay/unavailable.png"><img src="gnosis-pay/unavailable.png" loading="lazy" alt="unavailable"></a><figcaption>unavailable</figcaption></figure>
+<figure style="width: 206px"><a href="gnosis-pay/simple-overview.png"><img src="gnosis-pay/simple-overview.png" loading="lazy" alt="simple-overview"></a><figcaption>simple-overview</figcaption></figure>
+<figure style="width: 206px"><a href="gnosis-pay/simple-overview-dark.png"><img src="gnosis-pay/simple-overview-dark.png" loading="lazy" alt="simple-overview-dark"></a><figcaption>simple-overview-dark</figcaption></figure>
+<figure style="width: 206px"><a href="gnosis-pay/simple-biometrics.png"><img src="gnosis-pay/simple-biometrics.png" loading="lazy" alt="simple-biometrics"></a><figcaption>simple-biometrics</figcaption></figure>
+<figure style="width: 206px"><a href="gnosis-pay/simple-biometrics-dark.png"><img src="gnosis-pay/simple-biometrics-dark.png" loading="lazy" alt="simple-biometrics-dark"></a><figcaption>simple-biometrics-dark</figcaption></figure>
 </div>
 </section>
 <section id="handoff">
-<h2>Send from another wallet <small>handoff/ · 18 states</small></h2>
+<h2>Send from another wallet <small>handoff/ · 21 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="handoff/compose.png"><img src="handoff/compose.png" loading="lazy" alt="compose"></a><figcaption>compose</figcaption></figure>
 <figure style="width: 206px"><a href="handoff/compose-dark.png"><img src="handoff/compose-dark.png" loading="lazy" alt="compose-dark"></a><figcaption>compose-dark</figcaption></figure>
@@ -522,6 +540,9 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="handoff/not-seen.png"><img src="handoff/not-seen.png" loading="lazy" alt="not-seen"></a><figcaption>not-seen</figcaption></figure>
 <figure style="width: 206px"><a href="handoff/loading.png"><img src="handoff/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
 <figure style="width: 206px"><a href="handoff/cannot.png"><img src="handoff/cannot.png" loading="lazy" alt="cannot"></a><figcaption>cannot</figcaption></figure>
+<figure style="width: 206px"><a href="handoff/simple-compose.png"><img src="handoff/simple-compose.png" loading="lazy" alt="simple-compose"></a><figcaption>simple-compose</figcaption></figure>
+<figure style="width: 206px"><a href="handoff/simple-review.png"><img src="handoff/simple-review.png" loading="lazy" alt="simple-review"></a><figcaption>simple-review</figcaption></figure>
+<figure style="width: 206px"><a href="handoff/simple-review-dark.png"><img src="handoff/simple-review-dark.png" loading="lazy" alt="simple-review-dark"></a><figcaption>simple-review-dark</figcaption></figure>
 </div>
 </section>
 <section id="mnemonic-import">
@@ -554,7 +575,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="pair-dapp">
-<h2>Connect a dApp <small>pair-dapp/ · 11 states</small></h2>
+<h2>Connect a dApp <small>pair-dapp/ · 13 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="pair-dapp/empty.png"><img src="pair-dapp/empty.png" loading="lazy" alt="empty"></a><figcaption>empty</figcaption></figure>
 <figure style="width: 206px"><a href="pair-dapp/pasted.png"><img src="pair-dapp/pasted.png" loading="lazy" alt="pasted"></a><figcaption>pasted</figcaption></figure>
@@ -567,10 +588,12 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="pair-dapp/camera-refused.png"><img src="pair-dapp/camera-refused.png" loading="lazy" alt="camera-refused"></a><figcaption>camera-refused</figcaption></figure>
 <figure style="width: 206px"><a href="pair-dapp/scanned-not-a-link.png"><img src="pair-dapp/scanned-not-a-link.png" loading="lazy" alt="scanned-not-a-link"></a><figcaption>scanned-not-a-link</figcaption></figure>
 <figure style="width: 206px"><a href="pair-dapp/scanner-frame.png"><img src="pair-dapp/scanner-frame.png" loading="lazy" alt="scanner-frame"></a><figcaption>scanner-frame</figcaption></figure>
+<figure style="width: 206px"><a href="pair-dapp/simple-pasted.png"><img src="pair-dapp/simple-pasted.png" loading="lazy" alt="simple-pasted"></a><figcaption>simple-pasted</figcaption></figure>
+<figure style="width: 206px"><a href="pair-dapp/simple-pasted-dark.png"><img src="pair-dapp/simple-pasted-dark.png" loading="lazy" alt="simple-pasted-dark"></a><figcaption>simple-pasted-dark</figcaption></figure>
 </div>
 </section>
 <section id="per-app">
-<h2>Per-app addresses <small>per-app/ · 12 states</small></h2>
+<h2>Per-app addresses <small>per-app/ · 14 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="per-app/listed.png"><img src="per-app/listed.png" loading="lazy" alt="listed"></a><figcaption>listed</figcaption></figure>
 <figure style="width: 206px"><a href="per-app/listed-dark.png"><img src="per-app/listed-dark.png" loading="lazy" alt="listed-dark"></a><figcaption>listed-dark</figcaption></figure>
@@ -584,10 +607,12 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="per-app/explaining.png"><img src="per-app/explaining.png" loading="lazy" alt="explaining"></a><figcaption>explaining</figcaption></figure>
 <figure style="width: 206px"><a href="per-app/unreadable.png"><img src="per-app/unreadable.png" loading="lazy" alt="unreadable"></a><figcaption>unreadable</figcaption></figure>
 <figure style="width: 206px"><a href="per-app/loading.png"><img src="per-app/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
+<figure style="width: 206px"><a href="per-app/simple-listed.png"><img src="per-app/simple-listed.png" loading="lazy" alt="simple-listed"></a><figcaption>simple-listed</figcaption></figure>
+<figure style="width: 206px"><a href="per-app/simple-listed-dark.png"><img src="per-app/simple-listed-dark.png" loading="lazy" alt="simple-listed-dark"></a><figcaption>simple-listed-dark</figcaption></figure>
 </div>
 </section>
 <section id="postage">
-<h2>Postage batch <small>postage/ · 13 states</small></h2>
+<h2>Postage batch <small>postage/ · 16 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="postage/buy.png"><img src="postage/buy.png" loading="lazy" alt="buy"></a><figcaption>buy</figcaption></figure>
 <figure style="width: 206px"><a href="postage/buy-dark.png"><img src="postage/buy-dark.png" loading="lazy" alt="buy-dark"></a><figcaption>buy-dark</figcaption></figure>
@@ -602,6 +627,9 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="postage/signing.png"><img src="postage/signing.png" loading="lazy" alt="signing"></a><figcaption>signing</figcaption></figure>
 <figure style="width: 206px"><a href="postage/loading.png"><img src="postage/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
 <figure style="width: 206px"><a href="postage/no-payer.png"><img src="postage/no-payer.png" loading="lazy" alt="no-payer"></a><figcaption>no-payer</figcaption></figure>
+<figure style="width: 206px"><a href="postage/simple-buy.png"><img src="postage/simple-buy.png" loading="lazy" alt="simple-buy"></a><figcaption>simple-buy</figcaption></figure>
+<figure style="width: 206px"><a href="postage/simple-biometrics.png"><img src="postage/simple-biometrics.png" loading="lazy" alt="simple-biometrics"></a><figcaption>simple-biometrics</figcaption></figure>
+<figure style="width: 206px"><a href="postage/simple-biometrics-dark.png"><img src="postage/simple-biometrics-dark.png" loading="lazy" alt="simple-biometrics-dark"></a><figcaption>simple-biometrics-dark</figcaption></figure>
 </div>
 </section>
 <section id="receive">
@@ -617,7 +645,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="remove-account-dialog">
-<h2>Remove account (dialog) <small>remove-account-dialog/ · 7 states</small></h2>
+<h2>Remove account (dialog) <small>remove-account-dialog/ · 9 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="remove-account-dialog/keyed.png"><img src="remove-account-dialog/keyed.png" loading="lazy" alt="keyed"></a><figcaption>keyed</figcaption></figure>
 <figure style="width: 206px"><a href="remove-account-dialog/keyed-dark.png"><img src="remove-account-dialog/keyed-dark.png" loading="lazy" alt="keyed-dark"></a><figcaption>keyed-dark</figcaption></figure>
@@ -626,10 +654,12 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="remove-account-dialog/key-kept.png"><img src="remove-account-dialog/key-kept.png" loading="lazy" alt="key-kept"></a><figcaption>key-kept</figcaption></figure>
 <figure style="width: 206px"><a href="remove-account-dialog/loading.png"><img src="remove-account-dialog/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
 <figure style="width: 206px"><a href="remove-account-dialog/key-stays.png"><img src="remove-account-dialog/key-stays.png" loading="lazy" alt="key-stays"></a><figcaption>key-stays</figcaption></figure>
+<figure style="width: 206px"><a href="remove-account-dialog/simple-keyed.png"><img src="remove-account-dialog/simple-keyed.png" loading="lazy" alt="simple-keyed"></a><figcaption>simple-keyed</figcaption></figure>
+<figure style="width: 206px"><a href="remove-account-dialog/simple-keyed-dark.png"><img src="remove-account-dialog/simple-keyed-dark.png" loading="lazy" alt="simple-keyed-dark"></a><figcaption>simple-keyed-dark</figcaption></figure>
 </div>
 </section>
 <section id="rename-account-dialog">
-<h2>Rename account (dialog) <small>rename-account-dialog/ · 6 states</small></h2>
+<h2>Rename account (dialog) <small>rename-account-dialog/ · 8 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="rename-account-dialog/editing.png"><img src="rename-account-dialog/editing.png" loading="lazy" alt="editing"></a><figcaption>editing</figcaption></figure>
 <figure style="width: 206px"><a href="rename-account-dialog/editing-dark.png"><img src="rename-account-dialog/editing-dark.png" loading="lazy" alt="editing-dark"></a><figcaption>editing-dark</figcaption></figure>
@@ -637,6 +667,8 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="rename-account-dialog/saving.png"><img src="rename-account-dialog/saving.png" loading="lazy" alt="saving"></a><figcaption>saving</figcaption></figure>
 <figure style="width: 206px"><a href="rename-account-dialog/list-unavailable.png"><img src="rename-account-dialog/list-unavailable.png" loading="lazy" alt="list-unavailable"></a><figcaption>list-unavailable</figcaption></figure>
 <figure style="width: 206px"><a href="rename-account-dialog/loading.png"><img src="rename-account-dialog/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
+<figure style="width: 206px"><a href="rename-account-dialog/simple-editing.png"><img src="rename-account-dialog/simple-editing.png" loading="lazy" alt="simple-editing"></a><figcaption>simple-editing</figcaption></figure>
+<figure style="width: 206px"><a href="rename-account-dialog/simple-editing-dark.png"><img src="rename-account-dialog/simple-editing-dark.png" loading="lazy" alt="simple-editing-dark"></a><figcaption>simple-editing-dark</figcaption></figure>
 </div>
 </section>
 <section id="safe-import">
@@ -911,7 +943,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="simple-accounts">
-<h2>Home (simple mode) <small>simple-accounts/ · 20 states</small></h2>
+<h2>Home (simple mode) <small>simple-accounts/ · 23 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="simple-accounts/everyday.png"><img src="simple-accounts/everyday.png" loading="lazy" alt="everyday"></a><figcaption>everyday</figcaption></figure>
 <figure style="width: 206px"><a href="simple-accounts/everyday-dark.png"><img src="simple-accounts/everyday-dark.png" loading="lazy" alt="everyday-dark"></a><figcaption>everyday-dark</figcaption></figure>
@@ -933,6 +965,9 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="simple-accounts/queued.png"><img src="simple-accounts/queued.png" loading="lazy" alt="queued"></a><figcaption>queued</figcaption></figure>
 <figure style="width: 206px"><a href="simple-accounts/queued-dark.png"><img src="simple-accounts/queued-dark.png" loading="lazy" alt="queued-dark"></a><figcaption>queued-dark</figcaption></figure>
 <figure style="width: 206px"><a href="simple-accounts/lost-queued.png"><img src="simple-accounts/lost-queued.png" loading="lazy" alt="lost-queued"></a><figcaption>lost-queued</figcaption></figure>
+<figure style="width: 206px"><a href="simple-accounts/stale-anchor-dialog.png"><img src="simple-accounts/stale-anchor-dialog.png" loading="lazy" alt="stale-anchor-dialog"></a><figcaption>stale-anchor-dialog</figcaption></figure>
+<figure style="width: 206px"><a href="simple-accounts/stale-anchor-dialog-dark.png"><img src="simple-accounts/stale-anchor-dialog-dark.png" loading="lazy" alt="stale-anchor-dialog-dark"></a><figcaption>stale-anchor-dialog-dark</figcaption></figure>
+<figure style="width: 206px"><a href="simple-accounts/stale-anchor-dialog-more.png"><img src="simple-accounts/stale-anchor-dialog-more.png" loading="lazy" alt="stale-anchor-dialog-more"></a><figcaption>stale-anchor-dialog-more</figcaption></figure>
 </div>
 </section>
 <section id="simple-accounts-tablet">
@@ -970,12 +1005,53 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="simple-cow-order/cancel-review.png"><img src="simple-cow-order/cancel-review.png" loading="lazy" alt="cancel-review"></a><figcaption>cancel-review</figcaption></figure>
 </div>
 </section>
+<section id="simple-create-account">
+<h2>Create account (simple mode) <small>simple-create-account/ · 5 states</small></h2>
+<div class="shots">
+<figure style="width: 206px"><a href="simple-create-account/showing.png"><img src="simple-create-account/showing.png" loading="lazy" alt="showing"></a><figcaption>showing</figcaption></figure>
+<figure style="width: 206px"><a href="simple-create-account/showing-dark.png"><img src="simple-create-account/showing-dark.png" loading="lazy" alt="showing-dark"></a><figcaption>showing-dark</figcaption></figure>
+<figure style="width: 206px"><a href="simple-create-account/checking.png"><img src="simple-create-account/checking.png" loading="lazy" alt="checking"></a><figcaption>checking</figcaption></figure>
+<figure style="width: 206px"><a href="simple-create-account/new-password.png"><img src="simple-create-account/new-password.png" loading="lazy" alt="new-password"></a><figcaption>new-password</figcaption></figure>
+<figure style="width: 206px"><a href="simple-create-account/password-only.png"><img src="simple-create-account/password-only.png" loading="lazy" alt="password-only"></a><figcaption>password-only</figcaption></figure>
+</div>
+</section>
 <section id="simple-create-safe">
 <h2>Create Safe (simple mode) <small>simple-create-safe/ · 3 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="simple-create-safe/owners.png"><img src="simple-create-safe/owners.png" loading="lazy" alt="owners"></a><figcaption>owners</figcaption></figure>
 <figure style="width: 206px"><a href="simple-create-safe/review.png"><img src="simple-create-safe/review.png" loading="lazy" alt="review"></a><figcaption>review</figcaption></figure>
 <figure style="width: 206px"><a href="simple-create-safe/review-dark.png"><img src="simple-create-safe/review-dark.png" loading="lazy" alt="review-dark"></a><figcaption>review-dark</figcaption></figure>
+</div>
+</section>
+<section id="simple-first-run-dialog">
+<h2>First start (dialog, simple mode) <small>simple-first-run-dialog/ · 3 states</small></h2>
+<div class="shots">
+<figure style="width: 206px"><a href="simple-first-run-dialog/notice.png"><img src="simple-first-run-dialog/notice.png" loading="lazy" alt="notice"></a><figcaption>notice</figcaption></figure>
+<figure style="width: 206px"><a href="simple-first-run-dialog/notice-dark.png"><img src="simple-first-run-dialog/notice-dark.png" loading="lazy" alt="notice-dark"></a><figcaption>notice-dark</figcaption></figure>
+<figure style="width: 206px"><a href="simple-first-run-dialog/notice-more.png"><img src="simple-first-run-dialog/notice-more.png" loading="lazy" alt="notice-more"></a><figcaption>notice-more</figcaption></figure>
+</div>
+</section>
+<section id="simple-help-dialog">
+<h2>An explanation (dialog, simple mode) <small>simple-help-dialog/ · 2 states</small></h2>
+<div class="shots">
+<figure style="width: 206px"><a href="simple-help-dialog/network-fee.png"><img src="simple-help-dialog/network-fee.png" loading="lazy" alt="network-fee"></a><figcaption>network-fee</figcaption></figure>
+<figure style="width: 206px"><a href="simple-help-dialog/network-fee-dark.png"><img src="simple-help-dialog/network-fee-dark.png" loading="lazy" alt="network-fee-dark"></a><figcaption>network-fee-dark</figcaption></figure>
+</div>
+</section>
+<section id="simple-mnemonic-import">
+<h2>Import phrase or key (simple mode) <small>simple-mnemonic-import/ · 3 states</small></h2>
+<div class="shots">
+<figure style="width: 206px"><a href="simple-mnemonic-import/phrase.png"><img src="simple-mnemonic-import/phrase.png" loading="lazy" alt="phrase"></a><figcaption>phrase</figcaption></figure>
+<figure style="width: 206px"><a href="simple-mnemonic-import/phrase-dark.png"><img src="simple-mnemonic-import/phrase-dark.png" loading="lazy" alt="phrase-dark"></a><figcaption>phrase-dark</figcaption></figure>
+<figure style="width: 206px"><a href="simple-mnemonic-import/key.png"><img src="simple-mnemonic-import/key.png" loading="lazy" alt="key"></a><figcaption>key</figcaption></figure>
+</div>
+</section>
+<section id="simple-receive">
+<h2>Receive (simple mode) <small>simple-receive/ · 3 states</small></h2>
+<div class="shots">
+<figure style="width: 206px"><a href="simple-receive/account.png"><img src="simple-receive/account.png" loading="lazy" alt="account"></a><figcaption>account</figcaption></figure>
+<figure style="width: 206px"><a href="simple-receive/account-dark.png"><img src="simple-receive/account-dark.png" loading="lazy" alt="account-dark"></a><figcaption>account-dark</figcaption></figure>
+<figure style="width: 206px"><a href="simple-receive/testnet.png"><img src="simple-receive/testnet.png" loading="lazy" alt="testnet"></a><figcaption>testnet</figcaption></figure>
 </div>
 </section>
 <section id="simple-safe-import">
@@ -1039,6 +1115,16 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="simple-safe-tx/draft-execution.png"><img src="simple-safe-tx/draft-execution.png" loading="lazy" alt="draft-execution"></a><figcaption>draft-execution</figcaption></figure>
 </div>
 </section>
+<section id="simple-security">
+<h2>Security (simple mode) <small>simple-security/ · 5 states</small></h2>
+<div class="shots">
+<figure style="width: 206px"><a href="simple-security/off.png"><img src="simple-security/off.png" loading="lazy" alt="off"></a><figcaption>off</figcaption></figure>
+<figure style="width: 206px"><a href="simple-security/off-dark.png"><img src="simple-security/off-dark.png" loading="lazy" alt="off-dark"></a><figcaption>off-dark</figcaption></figure>
+<figure style="width: 206px"><a href="simple-security/asking-password.png"><img src="simple-security/asking-password.png" loading="lazy" alt="asking-password"></a><figcaption>asking-password</figcaption></figure>
+<figure style="width: 206px"><a href="simple-security/password-only.png"><img src="simple-security/password-only.png" loading="lazy" alt="password-only"></a><figcaption>password-only</figcaption></figure>
+<figure style="width: 206px"><a href="simple-security/less-memory.png"><img src="simple-security/less-memory.png" loading="lazy" alt="less-memory"></a><figcaption>less-memory</figcaption></figure>
+</div>
+</section>
 <section id="simple-send">
 <h2>Send (simple mode) <small>simple-send/ · 10 states</small></h2>
 <div class="shots">
@@ -1055,10 +1141,11 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="simple-settings">
-<h2>Settings (simple mode) <small>simple-settings/ · 10 states</small></h2>
+<h2>Settings (simple mode) <small>simple-settings/ · 11 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="simple-settings/default.png"><img src="simple-settings/default.png" loading="lazy" alt="default"></a><figcaption>default</figcaption></figure>
 <figure style="width: 206px"><a href="simple-settings/default-dark.png"><img src="simple-settings/default-dark.png" loading="lazy" alt="default-dark"></a><figcaption>default-dark</figcaption></figure>
+<figure style="width: 206px"><a href="simple-settings/advanced.png"><img src="simple-settings/advanced.png" loading="lazy" alt="advanced"></a><figcaption>advanced</figcaption></figure>
 <figure style="width: 206px"><a href="simple-settings/off.png"><img src="simple-settings/off.png" loading="lazy" alt="off"></a><figcaption>off</figcaption></figure>
 <figure style="width: 206px"><a href="simple-settings/sign-while-syncing.png"><img src="simple-settings/sign-while-syncing.png" loading="lazy" alt="sign-while-syncing"></a><figcaption>sign-while-syncing</figcaption></figure>
 <figure style="width: 206px"><a href="simple-settings/sign-while-syncing-queued.png"><img src="simple-settings/sign-while-syncing-queued.png" loading="lazy" alt="sign-while-syncing-queued"></a><figcaption>sign-while-syncing-queued</figcaption></figure>
@@ -1174,7 +1261,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="swarm">
-<h2>Swarm node <small>swarm/ · 14 states</small></h2>
+<h2>Swarm node <small>swarm/ · 16 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="swarm/node.png"><img src="swarm/node.png" loading="lazy" alt="node"></a><figcaption>node</figcaption></figure>
 <figure style="width: 206px"><a href="swarm/node-dark.png"><img src="swarm/node-dark.png" loading="lazy" alt="node-dark"></a><figcaption>node-dark</figcaption></figure>
@@ -1190,6 +1277,8 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="swarm/set-aside.png"><img src="swarm/set-aside.png" loading="lazy" alt="set-aside"></a><figcaption>set-aside</figcaption></figure>
 <figure style="width: 206px"><a href="swarm/loading.png"><img src="swarm/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
 <figure style="width: 206px"><a href="swarm/unavailable.png"><img src="swarm/unavailable.png" loading="lazy" alt="unavailable"></a><figcaption>unavailable</figcaption></figure>
+<figure style="width: 206px"><a href="swarm/simple-node.png"><img src="swarm/simple-node.png" loading="lazy" alt="simple-node"></a><figcaption>simple-node</figcaption></figure>
+<figure style="width: 206px"><a href="swarm/simple-node-dark.png"><img src="swarm/simple-node-dark.png" loading="lazy" alt="simple-node-dark"></a><figcaption>simple-node-dark</figcaption></figure>
 </div>
 </section>
 <section id="tokens">
@@ -1257,10 +1346,12 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="update-required">
-<h2>Update required <small>update-required/ · 2 states</small></h2>
+<h2>Update required <small>update-required/ · 4 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="update-required/required.png"><img src="update-required/required.png" loading="lazy" alt="required"></a><figcaption>required</figcaption></figure>
 <figure style="width: 206px"><a href="update-required/required-dark.png"><img src="update-required/required-dark.png" loading="lazy" alt="required-dark"></a><figcaption>required-dark</figcaption></figure>
+<figure style="width: 206px"><a href="update-required/simple-required.png"><img src="update-required/simple-required.png" loading="lazy" alt="simple-required"></a><figcaption>simple-required</figcaption></figure>
+<figure style="width: 206px"><a href="update-required/simple-required-dark.png"><img src="update-required/simple-required-dark.png" loading="lazy" alt="simple-required-dark"></a><figcaption>simple-required-dark</figcaption></figure>
 </div>
 </section>
 <section id="watch">
@@ -1309,7 +1400,7 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 </div>
 </section>
 <section id="withdraw">
-<h2>Withdraw from the chequebook <small>withdraw/ · 13 states</small></h2>
+<h2>Withdraw from the chequebook <small>withdraw/ · 16 states</small></h2>
 <div class="shots">
 <figure style="width: 206px"><a href="withdraw/form.png"><img src="withdraw/form.png" loading="lazy" alt="form"></a><figcaption>form</figcaption></figure>
 <figure style="width: 206px"><a href="withdraw/form-dark.png"><img src="withdraw/form-dark.png" loading="lazy" alt="form-dark"></a><figcaption>form-dark</figcaption></figure>
@@ -1324,6 +1415,9 @@ figcaption { font: .75rem/1.3 monospace; text-align: center; word-break: break-w
 <figure style="width: 206px"><a href="withdraw/not-verified.png"><img src="withdraw/not-verified.png" loading="lazy" alt="not-verified"></a><figcaption>not-verified</figcaption></figure>
 <figure style="width: 206px"><a href="withdraw/loading.png"><img src="withdraw/loading.png" loading="lazy" alt="loading"></a><figcaption>loading</figcaption></figure>
 <figure style="width: 206px"><a href="withdraw/no-key.png"><img src="withdraw/no-key.png" loading="lazy" alt="no-key"></a><figcaption>no-key</figcaption></figure>
+<figure style="width: 206px"><a href="withdraw/simple-form.png"><img src="withdraw/simple-form.png" loading="lazy" alt="simple-form"></a><figcaption>simple-form</figcaption></figure>
+<figure style="width: 206px"><a href="withdraw/simple-biometrics.png"><img src="withdraw/simple-biometrics.png" loading="lazy" alt="simple-biometrics"></a><figcaption>simple-biometrics</figcaption></figure>
+<figure style="width: 206px"><a href="withdraw/simple-biometrics-dark.png"><img src="withdraw/simple-biometrics-dark.png" loading="lazy" alt="simple-biometrics-dark"></a><figcaption>simple-biometrics-dark</figcaption></figure>
 </div>
 </section>
 </body>

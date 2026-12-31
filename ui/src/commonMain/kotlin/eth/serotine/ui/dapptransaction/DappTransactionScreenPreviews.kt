@@ -1,18 +1,20 @@
 package eth.serotine.ui.dapptransaction
 
+import androidx.compose.runtime.Composable
+import eth.serotine.domain.usecase.DappSignRefusal
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.ClearSignedParameter
 import eth.serotine.ui.components.ClearSignedRow
 import eth.serotine.ui.components.ClearSignedSection
 import eth.serotine.ui.components.ClearSignedText
+import eth.serotine.ui.components.NotSentItem
 import eth.serotine.ui.components.TraceSection
 import eth.serotine.ui.components.TraceText
-import androidx.compose.runtime.Composable
-import eth.serotine.domain.usecase.DappSignRefusal
-import eth.serotine.ui.components.NotSentItem
+import eth.serotine.ui.components.UnlockStep
 import eth.serotine.ui.dapprequest.DappRequestViewModel
 import eth.serotine.ui.dapprequest.SignInField
-import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // A dApp's transaction in Android Studio's preview pane, one preview per state it draws differently.
@@ -253,19 +255,21 @@ private val fromSafe = payment.copy(
 )
 
 @Composable
-private fun DappTransactionPreview(state: DappTransactionUiState, darkTheme: Boolean = false) {
+private fun DappTransactionPreview(state: DappTransactionUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        DappTransactionScreen(
-            state,
-            onPasswordChange = {},
-            onSend = {},
-            onSendWithBiometrics = {},
-            onRetry = {},
-            onRequote = {},
-            onRefuse = {},
-            onDismissExplanation = {},
-            onBack = {},
-        )
+        SimpleLook(on = simple) {
+            DappTransactionScreen(
+                state,
+                onPasswordChange = {},
+                onSend = {},
+                onSendWithBiometrics = {},
+                onRetry = {},
+                onRequote = {},
+                onRefuse = {},
+                onDismissExplanation = {},
+                onBack = {},
+            )
+        }
     }
 }
 
@@ -449,6 +453,17 @@ private fun DappTransactionEndedPreview() = DappTransactionPreview(
 @Composable
 private fun DappTransactionLoadingPreview() = DappTransactionPreview(DappTransactionUiState())
 
+/** In simple mode's look: a fingerprint or face signs, the password a tap away. */
+@Preview
+@Composable
+private fun DappTransactionSimpleBiometricsPreview() =
+    DappTransactionPreview(payment.copy(unlock = UnlockStep(biometrics = true)), simple = true)
+
+@Preview
+@Composable
+private fun DappTransactionSimpleBiometricsDarkPreview() =
+    DappTransactionPreview(payment.copy(unlock = UnlockStep(biometrics = true)), darkTheme = true, simple = true)
+
 /** Every preview above, which DappTransactionScreenPreviewsTest renders: a new preview goes in here too. */
 internal val dappTransactionScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("payment") { DappTransactionPaymentPreview() },
@@ -497,6 +512,8 @@ internal val dappTransactionScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("safe-execution-dark") { DappTransactionSafeExecutionDarkPreview() },
     ScreenPreview("safe-approve-hash") { DappTransactionSafeApproveHashPreview() },
     ScreenPreview("approval-for-all") { DappTransactionApprovalForAllPreview() },
+    ScreenPreview("simple-biometrics") { DappTransactionSimpleBiometricsPreview() },
+    ScreenPreview("simple-biometrics-dark") { DappTransactionSimpleBiometricsDarkPreview() },
 )
 
 @Preview

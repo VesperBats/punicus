@@ -56,6 +56,12 @@ class AccountNftsTest {
             "Received since this wallet began following this account · 1 not proven held yet",
             section.simpleNote,
         )
+        assertEquals("1 not proven held yet", section.caution)
+        // What the list covers, and that it shows no image, in a few words simple mode keeps in sight (#246).
+        assertEquals(
+            "Only NFTs received since you added this account. No images: Punicus shows only what is on chain.",
+            section.briefCoverage,
+        )
     }
 
     @Test
@@ -192,6 +198,7 @@ class AccountNftsTest {
             "Received since block 9,000 · the NFTs you added were damaged and set aside: add them again",
             section.note,
         )
+        assertEquals("The NFTs you added were damaged and set aside: add them again", section.caution)
     }
 
     @Test

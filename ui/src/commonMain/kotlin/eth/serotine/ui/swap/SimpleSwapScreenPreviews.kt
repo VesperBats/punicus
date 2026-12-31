@@ -3,6 +3,7 @@ package eth.serotine.ui.swap
 import androidx.compose.runtime.Composable
 import eth.serotine.domain.model.SwapVenue
 import eth.serotine.domain.repository.FeeLevel
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.AssetChoice
 import eth.serotine.ui.components.BalanceChange
 import eth.serotine.ui.components.NotSentItem
@@ -12,7 +13,6 @@ import eth.serotine.ui.components.SpenderItem
 import eth.serotine.ui.components.SwapEstimateItem
 import eth.serotine.ui.components.SwapForm
 import eth.serotine.ui.components.UnlockStep
-import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -148,6 +148,7 @@ private val cow = SwapUiState.CowReview(
     balances = listOf(
         BalanceChange("USDC balance", "1,250 USDC", "1,150 USDC once it fills", "verified at block 23,614,077"),
     ),
+    briefDisclosure = BRIEF_DISCLOSURE,
     disclosure = "Sent to CoW's servers: this account's address, the pair, the amounts, the signed order and this " +
         "device's IP address. Choose Uniswap to keep it on the chain alone.",
     unlock = UnlockStep(biometrics = true),

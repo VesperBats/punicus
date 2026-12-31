@@ -102,8 +102,8 @@ import eth.serotine.ui.FakeSigner
 import eth.serotine.ui.FakeTokenBalances
 import eth.serotine.ui.FakeTokenCatalog
 import eth.serotine.ui.FakeTransactionInputs
-import eth.serotine.ui.MemoryCurrencySetting
 import eth.serotine.ui.MemoryCowOrders
+import eth.serotine.ui.MemoryCurrencySetting
 import eth.serotine.ui.MemoryHistoryStarts
 import eth.serotine.ui.MemorySentTransfers
 import eth.serotine.ui.MemorySwapVenue
@@ -1391,6 +1391,7 @@ class SwapViewModelTest {
         assertTrue("rests on it" in review.minimumNote, review.minimumNote)
         assertEquals(SpenderItem("CoW's settlement contract", Eip55.format(cow.settlement)), review.settlement)
         assertTrue(review.disclosure.startsWith("Sent to CoW's servers"))
+        assertEquals(BRIEF_DISCLOSURE, review.briefDisclosure)
         assertEquals(listOf(usdc.address), cowApi.quotes, "CoW asked once, for the review")
 
         viewModel.onPasswordChange("made-up test password")

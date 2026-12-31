@@ -3,6 +3,7 @@ package eth.serotine.ui.currency
 import androidx.compose.runtime.Composable
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The display currency screen in Android Studio's preview pane, one preview per state it draws
@@ -22,9 +23,11 @@ private fun options(chosen: String) = listOf(
 private val euro = CurrencyUiState(options("EUR"))
 
 @Composable
-private fun CurrencyPreview(state: CurrencyUiState, darkTheme: Boolean = false) {
+private fun CurrencyPreview(state: CurrencyUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        CurrencyScreen(state = state, onChoose = {}, onBack = {})
+        SimpleLook(on = simple) {
+            CurrencyScreen(state = state, onChoose = {}, onBack = {})
+        }
     }
 }
 
@@ -56,10 +59,23 @@ private fun CurrencyUnreadablePreview() = CurrencyPreview(
     ),
 )
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun CurrencySimpleChosenPreview() =
+    CurrencyPreview(euro, simple = true)
+
+@Preview
+@Composable
+private fun CurrencySimpleChosenDarkPreview() =
+    CurrencyPreview(euro, darkTheme = true, simple = true)
+
 /** Every preview above, which CurrencyScreenPreviewsTest renders: a new preview goes in here too. */
 internal val currencyScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("chosen") { CurrencyChosenPreview() },
     ScreenPreview("chosen-dark") { CurrencyChosenDarkPreview() },
     ScreenPreview("set-aside") { CurrencySetAsidePreview() },
     ScreenPreview("unreadable") { CurrencyUnreadablePreview() },
+    ScreenPreview("simple-chosen") { CurrencySimpleChosenPreview() },
+    ScreenPreview("simple-chosen-dark") { CurrencySimpleChosenDarkPreview() },
 )

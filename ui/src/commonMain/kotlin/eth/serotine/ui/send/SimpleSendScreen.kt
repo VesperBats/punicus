@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.domain.repository.FeeLevel
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * Send in simple mode (docs/simple-ui.md, S1 and S2): [SendScreen] for the same [state] with simple
@@ -34,28 +35,30 @@ fun SimpleSendScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
-) = SendScreen(
-    state = state.simple(),
-    chrome = SendChrome.Simple(syncLine),
-    onAssetChange = onAssetChange,
-    onToChange = onToChange,
-    onPickAccount = onPickAccount,
-    onRetryLookup = onRetryLookup,
-    onAmountChange = onAmountChange,
-    onMax = onMax,
-    onFeeChange = onFeeChange,
-    onReview = onReview,
-    onEdit = onEdit,
-    onRefresh = onRefresh,
-    onPasswordChange = onPasswordChange,
-    onSign = onSign,
-    onSignWithBiometrics = onSignWithBiometrics,
-    onRetry = onRetry,
-    onAcknowledgeRecipient = onAcknowledgeRecipient,
-    onOpenTransfer = onOpenTransfer,
-    onBack = onBack,
-    modifier = modifier,
-)
+) = SimpleLook {
+    SendScreen(
+        state = state.simple(),
+        chrome = SendChrome.Simple(syncLine),
+        onAssetChange = onAssetChange,
+        onToChange = onToChange,
+        onPickAccount = onPickAccount,
+        onRetryLookup = onRetryLookup,
+        onAmountChange = onAmountChange,
+        onMax = onMax,
+        onFeeChange = onFeeChange,
+        onReview = onReview,
+        onEdit = onEdit,
+        onRefresh = onRefresh,
+        onPasswordChange = onPasswordChange,
+        onSign = onSign,
+        onSignWithBiometrics = onSignWithBiometrics,
+        onRetry = onRetry,
+        onAcknowledgeRecipient = onAcknowledgeRecipient,
+        onOpenTransfer = onOpenTransfer,
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
 
 /** [this] with no block in its form: the review keeps its blocks for its *Details*. */
 private fun SendUiState.simple(): SendUiState = when (this) {

@@ -3,6 +3,7 @@ package eth.serotine.ui.safeimport
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eth.serotine.ui.components.LightClientItem
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * Import a request in simple mode (docs/simple-ui.md): [SafeImportScreen] for the same [state],
@@ -18,12 +19,14 @@ fun SimpleSafeImportScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     syncLine: LightClientItem? = null,
-) = SafeImportScreen(
-    state = (state as? SafeImportUiState.Entering)?.let { it.copy(error = it.simpleError ?: it.error) } ?: state,
-    lightClient = null,
-    onTextChange = onTextChange,
-    onImport = onImport,
-    onBack = onBack,
-    modifier = modifier,
-    syncLine = syncLine,
-)
+) = SimpleLook {
+    SafeImportScreen(
+        state = (state as? SafeImportUiState.Entering)?.let { it.copy(error = it.simpleError ?: it.error) } ?: state,
+        lightClient = null,
+        onTextChange = onTextChange,
+        onImport = onImport,
+        onBack = onBack,
+        modifier = modifier,
+        syncLine = syncLine,
+    )
+}

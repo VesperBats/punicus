@@ -1,6 +1,7 @@
 package eth.serotine.ui.handoff
 
 import androidx.compose.runtime.Composable
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.components.AccountChoice
 import eth.serotine.ui.components.AssetChoice
 import eth.serotine.ui.components.LightClientItem
@@ -9,8 +10,8 @@ import eth.serotine.ui.components.RecipientItem
 import eth.serotine.ui.components.SendFrom
 import eth.serotine.ui.components.TransferForm
 import eth.serotine.ui.components.verifiedStripSample
-import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // Send from another wallet in Android Studio's preview pane, one preview per state it draws
@@ -77,24 +78,26 @@ private val waiting = HandoffUiState.Waiting(
 @Composable
 private fun HandoffPreview(
     state: HandoffUiState,
-    darkTheme: Boolean = false,
+    darkTheme: Boolean = false, simple: Boolean = false,
     lightClient: LightClientItem = verifiedStripSample,
 ) {
     SerotineTheme(darkTheme = darkTheme) {
-        HandoffScreen(
-            state = state,
-            lightClient = lightClient,
-            onAssetChange = {},
-            onToChange = {},
-            onPickAccount = {},
-            onRetryLookup = {},
-            onAmountChange = {},
-            onMax = {},
-            onReview = {},
-            onEdit = {},
-            onOpen = {},
-            onBack = {},
-        )
+        SimpleLook(on = simple) {
+            HandoffScreen(
+                state = state,
+                lightClient = lightClient,
+                onAssetChange = {},
+                onToChange = {},
+                onPickAccount = {},
+                onRetryLookup = {},
+                onAmountChange = {},
+                onMax = {},
+                onReview = {},
+                onEdit = {},
+                onOpen = {},
+                onBack = {},
+            )
+        }
     }
 }
 
@@ -236,6 +239,23 @@ private fun HandoffLoadingPreview() = HandoffPreview(HandoffUiState.Loading("Sep
 @Composable
 private fun HandoffCannotPreview() = HandoffPreview(HandoffUiState.Cannot("Sepolia", NO_WALLET))
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun HandoffSimpleComposePreview() =
+    HandoffPreview(compose, simple = true)
+
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun HandoffSimpleReviewPreview() =
+    HandoffPreview(review, simple = true)
+
+@Preview
+@Composable
+private fun HandoffSimpleReviewDarkPreview() =
+    HandoffPreview(review, darkTheme = true, simple = true)
+
 /** Every preview above, which HandoffScreenPreviewsTest renders: a new preview goes in here too. */
 internal val handoffScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("compose") { HandoffComposePreview() },
@@ -256,4 +276,7 @@ internal val handoffScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("not-seen") { HandoffNotSeenPreview() },
     ScreenPreview("loading") { HandoffLoadingPreview() },
     ScreenPreview("cannot") { HandoffCannotPreview() },
+    ScreenPreview("simple-compose") { HandoffSimpleComposePreview() },
+    ScreenPreview("simple-review") { HandoffSimpleReviewPreview() },
+    ScreenPreview("simple-review-dark") { HandoffSimpleReviewDarkPreview() },
 )

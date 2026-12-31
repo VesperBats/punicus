@@ -29,6 +29,8 @@ sealed interface ActivityUiState {
         val coverage: String,
         val empty: String = "Nothing sent from this device yet.",
         val simpleCoverage: String = coverage,
+        /** [simpleCoverage] in a few words, which it stands behind (a "?") in simple mode; null: said in full. */
+        val briefCoverage: String? = null,
         val waiting: List<WaitingStep> = emptyList(),
         val queued: List<ActivityRow> = emptyList(),
         val index: IndexSection? = null,
@@ -137,6 +139,8 @@ data class IndexEntryKey(val block: Long, val slot: Int, val roles: Set<AddressI
  *   nothing (more) comes from it.
  * - [footerFirst]: the footer goes above the rows, when they run oldest first, so that what loads next stays where
  *   the older rows are.
+ * - [brief]: [simpleLines] in a few words, for simple mode to keep in sight while the whole is behind a "?": what the
+ *   list rests on, the key named short, that entries may be missing, and every kind of range it does not cover.
  * - [simpleLeftOut], [simpleContradicted]: the two counts in simple mode's words.
  */
 data class IndexSection(
@@ -148,6 +152,7 @@ data class IndexSection(
     val footerFirst: Boolean = false,
     val simpleLeftOut: String? = leftOut,
     val simpleContradicted: String? = contradicted,
+    val brief: String? = null,
 )
 
 /** What follows the addr1 index's rows in an account's Activity. */

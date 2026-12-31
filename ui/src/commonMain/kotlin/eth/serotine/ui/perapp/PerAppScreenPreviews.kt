@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import eth.serotine.domain.model.WalletPassword
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // Screen D9 (per-app addresses) in Android Studio's preview pane, one preview per state it draws differently. Built
@@ -34,21 +35,23 @@ private val safe = PerAppRow(
 private val listed = PerAppUiState(loading = false, rows = listOf(uniswap, safe))
 
 @Composable
-private fun PerAppPreview(state: PerAppUiState, darkTheme: Boolean = false) {
+private fun PerAppPreview(state: PerAppUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        PerAppScreen(
-            state,
-            onBack = {},
-            onOpen = { _, _ -> },
-            onCopy = {},
-            onRestore = {},
-            onCloseRestore = {},
-            onHostChange = {},
-            onPhraseChange = {},
-            onPasswordChange = {},
-            onConfirmRestore = {},
-            onDismissExplanation = {},
-        )
+        SimpleLook(on = simple) {
+            PerAppScreen(
+                state,
+                onBack = {},
+                onOpen = { _, _ -> },
+                onCopy = {},
+                onRestore = {},
+                onCloseRestore = {},
+                onHostChange = {},
+                onPhraseChange = {},
+                onPasswordChange = {},
+                onConfirmRestore = {},
+                onDismissExplanation = {},
+            )
+        }
     }
 }
 
@@ -134,6 +137,17 @@ private fun PerAppUnreadablePreview() = PerAppPreview(
 @Composable
 private fun PerAppLoadingPreview() = PerAppPreview(PerAppUiState())
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun PerAppSimpleListedPreview() =
+    PerAppPreview(listed, simple = true)
+
+@Preview
+@Composable
+private fun PerAppSimpleListedDarkPreview() =
+    PerAppPreview(listed, darkTheme = true, simple = true)
+
 /** Every preview above, which PerAppScreenPreviewsTest renders: a new preview goes in here too. */
 internal val perAppScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("listed") { PerAppListedPreview() },
@@ -148,4 +162,6 @@ internal val perAppScreenPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("explaining") { PerAppExplainingPreview() },
     ScreenPreview("unreadable") { PerAppUnreadablePreview() },
     ScreenPreview("loading") { PerAppLoadingPreview() },
+    ScreenPreview("simple-listed") { PerAppSimpleListedPreview() },
+    ScreenPreview("simple-listed-dark") { PerAppSimpleListedDarkPreview() },
 )

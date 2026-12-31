@@ -52,6 +52,52 @@ approved 2026-10-27):
    transfer should go through", not that it will (owner's request,
    2026-10-27). The check runs the transfer at the latest verified head, and
    another transaction can land first.
+9. **Short texts, slick and simple** (owner's request, 2026-12-31). Simple
+   mode is for people who are not technical. It says each thing in a few
+   words, and an explanation that has to be long is behind a small "?"
+   button. Security and safety are not compromised for it, and Detailed view
+   stays as it is. *Short texts* and *The look* below say how.
+
+## Short texts
+
+- **`LocalBrief`** (`ui/theme/SimpleLook.kt`) is on in simple mode alone. It
+  decides how a text is drawn, never what is known, checked or allowed:
+  every screen's UiState is the same in both views.
+- **`Explained`** (`ui/components/Help.kt`) draws a full text in Detailed
+  view, and in simple mode its short form with a "?" that opens the full
+  one. `HelpHeading` does the same for a heading.
+- **What stays in sight.** What the user must know before acting is never
+  only behind a "?". Errors, refusals, testnet warnings, recipient warnings
+  and the reason an action is greyed out keep their places. So does a short
+  form of:
+  - what CoW's servers see, that CoW's estimate is not checked on chain, and
+    that the minimum signed rests on it;
+  - that the activity list may miss transfers; that its older part rests on
+    the addr1 index, whose key is named (short) with what it does not cover;
+    and what that index costs in privacy;
+  - what makes the key protection weaker here: no secure hardware, the
+    password alone, or less memory (docs/keys-and-signing.md);
+  - that a window's recording cannot be blocked;
+  - before a fresh checkpoint is fetched, that it rests on the checkpoint
+    servers' word, and that catching up anyway may show false balances.
+- **The first start's notice** shows its headings, and its lines on *Tell me
+  more*.
+- **Unlocking.** With biometrics on, the review has one button that says
+  what it does ("Sign and send on Ethereum", "With your fingerprint or
+  face" under it), and *Use password instead* opens the password field.
+  A biometric try that failed opens it too.
+- **Folded away.** The swap's tolerance is one line with *Change*, open when
+  what it holds is refused. Settings' *Advanced* is folded, open when one of
+  its changes could not be saved.
+
+## The look
+
+`SimpleLook` draws simple mode in the website's colours, light and dark, with
+rounder shapes. Every simple screen draws itself in it, and `App` puts the
+screens both views share in it while simple mode is on (create account,
+import, receive, security and the dialogs). Detailed view keeps the theme it
+had. The screenshots under `docs/screenshots/simple-*` show the screens as
+built; the mockups H1 to T1 show the plan of 2026-10-26.
 
 ## What stays the same
 
@@ -130,7 +176,7 @@ change what it trusts.
 - **What the screen says.** A display-ready line in the Home UiState
   (`AccountsUiState.Ready.freshness`), re-dated every second:
   - "Live" on a network with BALs;
-  - "Updated 2 min ago · pull down to refresh", the age of the oldest value
+  - "Updated 2 min ago", the age of the oldest value
     the screen shows;
   - "Checking Ethereum and Gnosis Chain…" while a refresh runs;
   - "Can't check Ethereum right now", with the age of what is shown, when
@@ -175,10 +221,10 @@ change what it trusts.
 
 ### Home and account
 
-- **H1 · Home.** The total in the display currency, with "Updated 2 min ago
-  · pull down to refresh" under it. Then one row per account: its blockie
-  with the network icon (and a Safe's `t/n`), its name, its network (and
-  "Safe" or "watch only"), its value and its native balance. A Sepolia
+- **H1 · Home.** The total in the display currency, with "Updated 2 min ago"
+  under it. Then one row per account: its blockie
+  with the network icon (and a Safe's `t/n`), its name, how the wallet
+  controls it, its native balance (and "Safe" where it is one) and its value. A Sepolia
   account says "Sepolia · test network" and "no real value", and the list
   ends with "Test networks aren't counted in the total." The add button,
   and the Wallet | Settings bar. No status strip: that is Detailed view's.
@@ -198,7 +244,8 @@ change what it trusts.
   view (docs/wallet-ux.md, screen 1; owner rulings, 2026-11-06).
   With no account yet, the sync line of each network that is on while it
   syncs, and a stale checkpoint's warning with "Catch up…", above
-  "No accounts yet" (#66).
+  "No accounts yet" (#66), and three ways to start: *Create a new wallet*,
+  *I already have a wallet* and *Just watch an address*.
 - **H2 · Home, pulled to refresh.** The spinner, and "Checking Ethereum and
   Gnosis Chain…" under the total, until a newer proof is shown (15 s at
   most). A wallet on live networks alone ("Live") needs no spinner. The
@@ -214,10 +261,10 @@ change what it trusts.
   from them wait until their balances can be checked again.
 - **H4 · Account.** The blockie, the account's value, its short address
   with Copy, and chips for its network and its control ("Your key", "2 of 3
-  sign", "Watch only"). Send, Swap and Receive. The Assets | Activity tabs.
+  sign", "Watch only"), centred on top. Send, Swap and Receive, each an icon
+  over its word. The Assets | Activity tabs.
   Each asset row has its icon, its name, its balance and its value, or "no
-  price". "Updated 40 s ago · pull down to refresh" under the total, as
-  on Home.
+  price". "Updated 40 s ago" under the total, as on Home.
 - **H5 · Account, Activity.** A card on top for a swap whose step 2 waits:
   "Swap 100 USDC → LINK · Step 1 done. Step 2 is waiting for you."
   with Continue. As built in part 7: "Step 1 done" only on the approval's
@@ -379,15 +426,19 @@ failed.
 
 - **T1 · Settings.** Display: Currency, Tokens. Networks: each with its
   switch and its state ("Up to date", "Test network · live", "Catching
-  up…", "Can't check right now", "Off"), and under them *Heavy downloads
-  on metered connections* ("Off: catching up on activity since you added an
+  up…", "Can't check right now", "Off"). *Heavy downloads on metered
+  connections* stood under them until 2026-12-31, and is under Advanced since
+  ("Off: catching up on activity since you added an
   account waits for Wi-Fi or another unmetered connection"; owner ruling,
   2026-10-20; docs/wallet-ux.md, screen 18). Simple mode names each source
   once (owner's choice, 2026-11-25, on #375): the log index's walk is
   "catching up", as H5 says it, and "older activity" is the addr1 rows',
   which on Android read on any connection whatever this switch says
   (owner's decision, 2026-11-25, on #367). Security: password and
-  fingerprint. Advanced: *Detailed view* ("Show the light client's state,
+  fingerprint. Advanced, folded until it is tapped since 2026-12-31, holds the
+  heavy downloads' switch too, as *Catch up on mobile data*, and the addr1
+  history's as *Find older activity*, the name Activity points to:
+  *Detailed view* ("Show the light client's state,
   blocks and proofs on every screen"), off by default: what Detailed view
   shows up front, since simple mode keeps the fee levels behind a row and
   the blocks under *Details*. *Sign while syncing*, off by default, the
@@ -449,10 +500,12 @@ reverts, or is refused, says so without its block. Every change offered or
 greyed out, and every check, is as in Detailed view.
 
 Create account, Import, New account from the same phrase and Receive name
-no block, and draw the same in both views. The account menu offers New
+no block, and draw the same in both views but for *Short texts* and *The
+look*. The account menu offers New
 account from the same phrase in both views, on Home's long press and in the
 account's top-bar menu. The Debug tab is Detailed view's alone. Every other screen has a
-simple version, or names no block and draws the same in both views:
+simple version, or names no block and draws the same in both views but for
+those two:
 Currency, Security, Add network, the update screen and the dialogs.
 
 ## Delivery: a multi-PR plan through `feature/simple-ui`

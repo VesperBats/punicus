@@ -962,7 +962,7 @@ class AccountsViewModelTest {
         runCurrent()
 
         assertEquals(
-            "Updated 2 min ago · pull down to refresh",
+            "Updated 2 min ago",
             (viewModel.uiState.value as AccountsUiState.Ready).freshness,
         )
     }
@@ -1004,7 +1004,7 @@ class AccountsViewModelTest {
         runCurrent()
         val done = viewModel.uiState.value as AccountsUiState.Ready
         assertEquals(false, done.refreshing)
-        assertEquals("Updated just now · pull down to refresh", done.freshness)
+        assertEquals("Updated just now", done.freshness)
     }
 
     @Test
@@ -1026,6 +1026,7 @@ class AccountsViewModelTest {
                     "Ethereum is still syncing",
                     "Its balances were last confirmed 3 h ago and may have changed. Sending from its accounts " +
                         "waits until it has caught up.",
+                    "Last confirmed 3 h ago. Sending waits.",
                 ),
             ),
             ready.unreachable,
@@ -1045,6 +1046,7 @@ class AccountsViewModelTest {
                     "Can't check Ethereum right now",
                     "Its balances were last confirmed 3 h ago and may have changed. Sending from its accounts " +
                         "waits until they can be checked. The app keeps trying.",
+                    "Last confirmed 3 h ago. Sending waits.",
                 ),
             ),
             stuck.unreachable,

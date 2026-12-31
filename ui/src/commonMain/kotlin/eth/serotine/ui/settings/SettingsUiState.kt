@@ -63,6 +63,8 @@ data class AddressIndexItem(
     val text: String,
     val unavailableReason: String? = null,
     val turnOff: Boolean = false,
+    /** Whether the last choice could not be saved, which [text] says: simple mode then keeps the row in sight. */
+    val notSaved: Boolean = false,
 )
 
 /**
@@ -78,7 +80,12 @@ data class MeteredDownloadsItem(
     val unavailableReason: String? = null,
     val simpleText: String = text,
     val simpleUnavailableReason: String? = unavailableReason,
+    /** Whether the last choice could not be saved, which [text] says: simple mode then keeps the row in sight. */
+    val notSaved: Boolean = false,
 )
+
+/** The addr1 history's switch in simple mode, which Activity points to by the same name. */
+internal const val OLDER_ACTIVITY_TITLE = "Find older activity"
 
 /** What the switch says while the heavy downloads are not allowed on a metered connection. */
 internal const val METERED_DOWNLOADS_OFF = "Off: the account history is walked back only on Wi-Fi or another " +

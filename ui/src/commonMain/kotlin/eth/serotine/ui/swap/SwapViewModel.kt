@@ -71,14 +71,6 @@ import eth.serotine.domain.usecase.WarmFeeHistory
 import eth.serotine.domain.usecase.WrapQuote
 import eth.serotine.domain.usecase.WrapQuoting
 import eth.serotine.ui.components.AssetOption
-import eth.serotine.ui.components.SWAPS_STAY_STRICT
-import eth.serotine.ui.components.WRAPS_STAY_STRICT
-import eth.serotine.ui.components.approxUnits
-import eth.serotine.ui.components.cowEstimateItem
-import eth.serotine.ui.components.cowNoAnswerText
-import eth.serotine.ui.components.cowRefusalText
-import eth.serotine.ui.outbox.OPEN_QUEUED
-import eth.serotine.ui.outbox.QUEUED_FIRST
 import eth.serotine.ui.components.BalanceChange
 import eth.serotine.ui.components.Eip55
 import eth.serotine.ui.components.NATIVE_DECIMALS
@@ -88,6 +80,7 @@ import eth.serotine.ui.components.PROMPT_TOO_LATE
 import eth.serotine.ui.components.QUOTE_MAX_AGE
 import eth.serotine.ui.components.ROUTER_NAME
 import eth.serotine.ui.components.STALE_QUOTE
+import eth.serotine.ui.components.SWAPS_STAY_STRICT
 import eth.serotine.ui.components.SendFrom
 import eth.serotine.ui.components.SpenderItem
 import eth.serotine.ui.components.SwapEstimateItem
@@ -96,18 +89,22 @@ import eth.serotine.ui.components.SwapPick
 import eth.serotine.ui.components.TOLERANCE_ERROR
 import eth.serotine.ui.components.TOO_SMALL
 import eth.serotine.ui.components.UnlockStep
+import eth.serotine.ui.components.WRAPS_STAY_STRICT
 import eth.serotine.ui.components.amountHint
+import eth.serotine.ui.components.approxUnits
 import eth.serotine.ui.components.biometricsOn
 import eth.serotine.ui.components.biometricsStillOffered
+import eth.serotine.ui.components.cowEstimateItem
+import eth.serotine.ui.components.cowNoAnswerText
+import eth.serotine.ui.components.cowRefusalText
 import eth.serotine.ui.components.epochSecondsNow
 import eth.serotine.ui.components.exactAmount
 import eth.serotine.ui.components.feeDetail
 import eth.serotine.ui.components.figureText
+import eth.serotine.ui.components.finalityWaitText
 import eth.serotine.ui.components.grouped
 import eth.serotine.ui.components.noRouteText
-import eth.serotine.ui.components.finalityWaitText
 import eth.serotine.ui.components.noVenueText
-import eth.serotine.ui.components.wrappedSymbol
 import eth.serotine.ui.components.notSentItem
 import eth.serotine.ui.components.notSignedText
 import eth.serotine.ui.components.priceHintText
@@ -117,11 +114,14 @@ import eth.serotine.ui.components.redatedWhile
 import eth.serotine.ui.components.routeSteps
 import eth.serotine.ui.components.sellNote
 import eth.serotine.ui.components.swapEstimateItem
-import eth.serotine.ui.components.wrapEstimateItem
 import eth.serotine.ui.components.swapOptions
 import eth.serotine.ui.components.toleranceError
 import eth.serotine.ui.components.typedAmount
 import eth.serotine.ui.components.verifiedAt
+import eth.serotine.ui.components.wrapEstimateItem
+import eth.serotine.ui.components.wrappedSymbol
+import eth.serotine.ui.outbox.OPEN_QUEUED
+import eth.serotine.ui.outbox.QUEUED_FIRST
 import eth.serotine.ui.platform.formatDateTime
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -1916,6 +1916,7 @@ class SwapViewModel(
                 "Earlier transactions from this account, not mined yet, may still take " +
                     exactAmount(it, sell.decimals, sell.symbol) + ": the balance after counts it."
             },
+            briefDisclosure = BRIEF_DISCLOSURE,
             disclosure = "Sent to CoW's servers (api.cow.fi): this account's address, the pair, the amounts, the " +
                 "signed order and this device's IP address. Whether it fills, and what it bought, is read from " +
                 "the chain, never from CoW.",
@@ -2230,3 +2231,6 @@ class SwapViewModel(
 
 /** The token's address of an asset bought, as a waiting swap keeps it: null for the network's currency. */
 private fun TransferAsset.boughtAddress(): Address? = (this as? TransferAsset.Erc20Token)?.token?.address
+
+/** What CoW learns of an order, in simple mode's few words; the whole is behind its "?". */
+internal const val BRIEF_DISCLOSURE = "CoW's servers see this order, your address and your IP address."

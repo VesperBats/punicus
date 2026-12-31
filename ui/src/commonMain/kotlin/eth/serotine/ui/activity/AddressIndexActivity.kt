@@ -23,11 +23,12 @@ import eth.serotine.domain.usecase.ObserveAddressIndexStatus
 import eth.serotine.ui.components.Eip55
 import eth.serotine.ui.components.grouped
 import eth.serotine.ui.components.shortAddress
+import eth.serotine.ui.settings.OLDER_ACTIVITY_TITLE
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -523,6 +524,9 @@ internal fun indexSection(paging: IndexPaging, network: Network, shownFromLast: 
     return IndexSection(
         lines = lines,
         simpleLines = simpleLines,
+        brief = listOf(
+            "Older activity rests on a shared index, key ${shortAddress(key)}: some may be missing.",
+        ).plus(coverage?.let(::simpleCoverageLines).orEmpty()).joinToString(" "),
         leftOut = listOfNotNull(
             leftOut.cannotVerify.takeIf { it > 0 }?.let { n ->
                 "${entries(n)} of the index ${if (n == 1) "is" else "are"} left out: " +
@@ -748,7 +752,8 @@ internal fun indexRefusalText(reason: AddressIndexRefusal, network: Network): St
 /** [indexRefusalText] in simple mode's words: no block number, no quote of the engine. */
 internal fun indexRefusalSimpleText(reason: AddressIndexRefusal, network: Network): String = when (reason) {
     AddressIndexRefusal.NotInThisBuild -> "This version can't read the shared index here."
-    AddressIndexRefusal.SettingOff -> "The shared index is off. Settings → Experimental turns it on."
+    AddressIndexRefusal.SettingOff ->
+        "The shared index is off. Settings → Advanced → $OLDER_ACTIVITY_TITLE turns it on."
     AddressIndexRefusal.TorRouting -> "Tor is on, and the shared index isn't read over Tor."
     is AddressIndexRefusal.NetworkNotServed -> "The shared index isn't read for ${reason.network.displayName} here."
     is AddressIndexRefusal.CheckpointAlarm -> "Older activity from the shared index can't be shown: the checkpoints " +

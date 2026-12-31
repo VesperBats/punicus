@@ -55,12 +55,11 @@ import eth.serotine.domain.model.AddressIndexRole
 import eth.serotine.domain.model.BatchId
 import eth.serotine.domain.model.CowOrderUid
 import eth.serotine.domain.model.Digest
+import eth.serotine.domain.model.InterfaceMode
 import eth.serotine.domain.model.Network
 import eth.serotine.domain.model.SwapKind
 import eth.serotine.domain.model.SwapVenue
 import eth.serotine.domain.repository.FeeLevel
-import eth.serotine.ui.firstrun.FirstRunUiState
-import eth.serotine.ui.firstrun.FirstRunDialog
 import eth.serotine.ui.accountdetail.AccountDetailRoute
 import eth.serotine.ui.accountdetail.PerAppActions
 import eth.serotine.ui.accounts.AccountAction
@@ -93,8 +92,9 @@ import eth.serotine.ui.dapprequest.DappRequestsWaitingViewModel
 import eth.serotine.ui.dapptransaction.DappTransactionRoute
 import eth.serotine.ui.debug.DebugRoute
 import eth.serotine.ui.debug.DebugViewModel
-import eth.serotine.ui.traffic.TrafficRoute
 import eth.serotine.ui.deriveaccount.DeriveAccountRoute
+import eth.serotine.ui.firstrun.FirstRunDialog
+import eth.serotine.ui.firstrun.FirstRunUiState
 import eth.serotine.ui.gnosispay.GnosisPayRoute
 import eth.serotine.ui.gnosispay.GnosisPayStart
 import eth.serotine.ui.handoff.HandoffRoute
@@ -125,7 +125,9 @@ import eth.serotine.ui.swap.SwapFill
 import eth.serotine.ui.swap.SwapRoute
 import eth.serotine.ui.swarm.SwarmRoute
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import eth.serotine.ui.tokens.TokensRoute
+import eth.serotine.ui.traffic.TrafficRoute
 import eth.serotine.ui.transferstatus.SafeTxAgain
 import eth.serotine.ui.transferstatus.SendAgain
 import eth.serotine.ui.transferstatus.TransferStatusRoute
@@ -177,104 +179,107 @@ internal fun App(graph: AppGraph, navController: NavHostController) {
 @Composable
 private fun AppContent(graph: AppGraph, navController: NavHostController) {
     SerotineTheme {
-        // Scoped to the host, not to a destination: it decides which destinations there are.
-        val update = viewModel { graph.updateRequiredViewModel() }
-        // One strip for every screen that draws it, followed while one of them is shown.
-        val lightClient = viewModel { graph.lightClientViewModel() }
-        // Whether the bar has a Debug tab: the app's tabs, so scoped to the host too.
-        val debugTab = viewModel { graph.debugTabViewModel() }
-        val debugShown by debugTab.shown.collectAsStateWithLifecycle()
-        // The Debug screen's filter outlives its destination, which a tab switch pops: scoped to the host too.
-        val debug = viewModel { graph.debugViewModel() }
-        // Whether the bar has a Traffic tab: the app's tabs, so scoped to the host too.
-        val trafficTab = viewModel { graph.trafficTabViewModel() }
-        val trafficShown by trafficTab.shown.collectAsStateWithLifecycle()
-        // The requests to sign waiting, whose review the app opens as each arrives: scoped to the host too.
-        val dappRequests = viewModel { graph.dappRequestsWaitingViewModel() }
-        val tabs = Tab.entries.filter {
-            when (it) {
-                Tab.DEBUG -> debugShown == true
-                Tab.TRAFFIC -> trafficShown == true
-                else -> true
+        // Simple mode's look, on the screens both views share too (docs/simple-ui.md, *The look*).
+        SimpleLook(on = LocalInterfaceMode.current == InterfaceMode.SIMPLE) {
+            // Scoped to the host, not to a destination: it decides which destinations there are.
+            val update = viewModel { graph.updateRequiredViewModel() }
+            // One strip for every screen that draws it, followed while one of them is shown.
+            val lightClient = viewModel { graph.lightClientViewModel() }
+            // Whether the bar has a Debug tab: the app's tabs, so scoped to the host too.
+            val debugTab = viewModel { graph.debugTabViewModel() }
+            val debugShown by debugTab.shown.collectAsStateWithLifecycle()
+            // The Debug screen's filter outlives its destination, which a tab switch pops: scoped to the host too.
+            val debug = viewModel { graph.debugViewModel() }
+            // Whether the bar has a Traffic tab: the app's tabs, so scoped to the host too.
+            val trafficTab = viewModel { graph.trafficTabViewModel() }
+            val trafficShown by trafficTab.shown.collectAsStateWithLifecycle()
+            // The requests to sign waiting, whose review the app opens as each arrives: scoped to the host too.
+            val dappRequests = viewModel { graph.dappRequestsWaitingViewModel() }
+            val tabs = Tab.entries.filter {
+                when (it) {
+                    Tab.DEBUG -> debugShown == true
+                    Tab.TRAFFIC -> trafficShown == true
+                    else -> true
+                }
             }
-        }
-        val entry by navController.currentBackStackEntryAsState()
-        val selected = entry?.destination?.hierarchy?.firstNotNullOfOrNull { destination ->
-            Tab.entries.firstOrNull { it.graph == destination.route }
-        }
-        val select: (Tab) -> Unit = { tab -> navController.select(tab, current = selected) }
-        // What the list beside the tab's screens keeps (its scroll position) while it is gone, behind Settings or
-        // a flow that covers it: the NavHost keeps the list's when it is its destination, and this the pane's,
-        // outside the NavHost. Two stores, so a window that crosses WIDE_WINDOW starts the other list at the top.
-        val paneState = rememberSaveableStateHolder()
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            // Read by the Accounts destination as a State, so the NavHost's graph is not built again as it
-            // changes: that destination is the empty detail pane on a wide window, whatever the tab, so that
-            // as it fades out on a tab switch it does not draw the whole list where the pane was.
-            val wide = rememberUpdatedState(maxWidth >= WIDE_WINDOW)
-            // Wider still: an Activity row's detail beside its account, a third column (owner's request, 2026-11-25).
-            val widest = rememberUpdatedState(maxWidth >= WIDEST_WINDOW)
-            // The Accounts tab's start, and the account open beside the list: looked up again as the screen
-            // shown changes, through NavController's public API (its back stack's flow is the library's own,
-            // @RestrictTo).
-            val paneEntries = remember(entry) {
-                navController.entryOrNull(Destination.ACCOUNTS) to navController.entryOrNull(ACCOUNT_ROUTE)
+            val entry by navController.currentBackStackEntryAsState()
+            val selected = entry?.destination?.hierarchy?.firstNotNullOfOrNull { destination ->
+                Tab.entries.firstOrNull { it.graph == destination.route }
             }
-            // The Accounts list beside the tab's screens: on a wide window, while that tab is shown. Not from an
-            // entry popped since (a frame before the screen shown catches up): it has no ViewModels left to give.
-            val paneStart = paneEntries.first?.takeIf {
-                wide.value && selected == Tab.ACCOUNTS && it.lifecycle.currentState != Lifecycle.State.DESTROYED
-            }
-            val onTab: (TabItem) -> Unit = { item -> tabs.firstOrNull { it.item == item }?.let(select) }
-            // One layout for both widths, so the NavHost stays where it is in the composition
-            // when the window crosses WIDE_WINDOW: only the bar or the rail, and the list, come and go.
-            Row(Modifier.fillMaxSize()) {
-                if (wide.value && selected != null) TabRail(tabs.map { it.item }, selected.item, onTab)
-                ListBesideDetail(
-                    listShown = paneStart != null,
-                    list = {
-                        paneStart?.let { start ->
-                            AccountsPane(graph, navController, start, paneEntries.second?.account(), paneState)
-                        }
-                    },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                ) {
-                    Scaffold(
-                        modifier = Modifier.fillMaxSize(),
-                        // The screens' own scaffolds take the system insets; this one only makes
-                        // room for the bar, which takes the navigation bar's.
-                        contentWindowInsets = WindowInsets(0.dp),
-                        bottomBar = {
-                            if (!wide.value && selected != null) TabBar(tabs.map { it.item }, selected.item, onTab)
+            val select: (Tab) -> Unit = { tab -> navController.select(tab, current = selected) }
+            // What the list beside the tab's screens keeps (its scroll position) while it is gone, behind Settings or
+            // a flow that covers it: the NavHost keeps the list's when it is its destination, and this the pane's,
+            // outside the NavHost. Two stores, so a window that crosses WIDE_WINDOW starts the other list at the top.
+            val paneState = rememberSaveableStateHolder()
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                // Read by the Accounts destination as a State, so the NavHost's graph is not built again as it
+                // changes: that destination is the empty detail pane on a wide window, whatever the tab, so that
+                // as it fades out on a tab switch it does not draw the whole list where the pane was.
+                val wide = rememberUpdatedState(maxWidth >= WIDE_WINDOW)
+                // Wider still: an Activity row's detail beside its account, a third column (owner's request, 2026-11-25).
+                val widest = rememberUpdatedState(maxWidth >= WIDEST_WINDOW)
+                // The Accounts tab's start, and the account open beside the list: looked up again as the screen
+                // shown changes, through NavController's public API (its back stack's flow is the library's own,
+                // @RestrictTo).
+                val paneEntries = remember(entry) {
+                    navController.entryOrNull(Destination.ACCOUNTS) to navController.entryOrNull(ACCOUNT_ROUTE)
+                }
+                // The Accounts list beside the tab's screens: on a wide window, while that tab is shown. Not from an
+                // entry popped since (a frame before the screen shown catches up): it has no ViewModels left to give.
+                val paneStart = paneEntries.first?.takeIf {
+                    wide.value && selected == Tab.ACCOUNTS && it.lifecycle.currentState != Lifecycle.State.DESTROYED
+                }
+                val onTab: (TabItem) -> Unit = { item -> tabs.firstOrNull { it.item == item }?.let(select) }
+                // One layout for both widths, so the NavHost stays where it is in the composition
+                // when the window crosses WIDE_WINDOW: only the bar or the rail, and the list, come and go.
+                Row(Modifier.fillMaxSize()) {
+                    if (wide.value && selected != null) TabRail(tabs.map { it.item }, selected.item, onTab)
+                    ListBesideDetail(
+                        listShown = paneStart != null,
+                        list = {
+                            paneStart?.let { start ->
+                                AccountsPane(graph, navController, start, paneEntries.second?.account(), paneState)
+                            }
                         },
-                    ) { padding ->
-                        // Every screen ends at the top of the on-screen keyboard (imePadding, less the
-                        // bar it already clears), so what the keyboard would cover can be scrolled to.
-                        Destinations(
-                            graph,
-                            navController,
-                            update,
-                            lightClient,
-                            debugShown,
-                            debug,
-                            trafficShown,
-                            dappRequests,
-                            wide,
-                            widest,
-                            Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
-                        )
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    ) {
+                        Scaffold(
+                            modifier = Modifier.fillMaxSize(),
+                            // The screens' own scaffolds take the system insets; this one only makes
+                            // room for the bar, which takes the navigation bar's.
+                            contentWindowInsets = WindowInsets(0.dp),
+                            bottomBar = {
+                                if (!wide.value && selected != null) TabBar(tabs.map { it.item }, selected.item, onTab)
+                            },
+                        ) { padding ->
+                            // Every screen ends at the top of the on-screen keyboard (imePadding, less the
+                            // bar it already clears), so what the keyboard would cover can be scrolled to.
+                            Destinations(
+                                graph,
+                                navController,
+                                update,
+                                lightClient,
+                                debugShown,
+                                debug,
+                                trafficShown,
+                                dappRequests,
+                                wide,
+                                widest,
+                                Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
+                            )
+                        }
                     }
                 }
             }
-        }
-        ScreenCaptureWarnings()
-        // What to expect while Punicus finds its first peers, once, until OK (owner's request, 2026-11-26); never
-        // over the update screen, which replaces every other.
-        val firstRun = viewModel { graph.firstRunViewModel() }
-        val firstRunState = firstRun.uiState.collectAsStateWithLifecycle().value
-        val updateRequired = update.uiState.collectAsStateWithLifecycle().value is UpdateRequiredUiState.Required
-        if (firstRunState is FirstRunUiState.Shown && !updateRequired) {
-            FirstRunDialog(firstRunState.text, onOk = firstRun::ok)
+            ScreenCaptureWarnings()
+            // What to expect while Punicus finds its first peers, once, until OK (owner's request, 2026-11-26); never
+            // over the update screen, which replaces every other.
+            val firstRun = viewModel { graph.firstRunViewModel() }
+            val firstRunState = firstRun.uiState.collectAsStateWithLifecycle().value
+            val updateRequired = update.uiState.collectAsStateWithLifecycle().value is UpdateRequiredUiState.Required
+            if (firstRunState is FirstRunUiState.Shown && !updateRequired) {
+                FirstRunDialog(firstRunState.text, onOk = firstRun::ok)
+            }
         }
     }
 }

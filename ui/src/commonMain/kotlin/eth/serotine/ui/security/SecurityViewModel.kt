@@ -10,6 +10,7 @@ import eth.serotine.domain.repository.KeyStoreDescription
 import eth.serotine.domain.usecase.DescribeKeyStore
 import eth.serotine.domain.usecase.DisableBiometricUnlock
 import eth.serotine.domain.usecase.EnableBiometricUnlock
+import eth.serotine.ui.components.briefProtectionText
 import eth.serotine.ui.components.protectionText
 import eth.serotine.ui.security.SecurityUiState.Ready
 import kotlinx.coroutines.CancellationException
@@ -121,6 +122,7 @@ class SecurityViewModel(
             is KeyStoreDescription.Ready -> Ready(
                 password = if (description.passwordSet) "Set" else "Not set yet: the first key you store sets it",
                 protection = description.protectionText.takeIf { description.passwordSet },
+                briefProtection = description.briefProtectionText.takeIf { description.passwordSet },
                 biometrics = rowOf(description.biometrics, description.passwordSet),
                 message = message,
             )

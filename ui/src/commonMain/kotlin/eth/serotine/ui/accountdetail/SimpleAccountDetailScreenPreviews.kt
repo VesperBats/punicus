@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import eth.serotine.domain.model.AccountKind
 import eth.serotine.domain.model.Address
 import eth.serotine.domain.model.AddressIndexRole
+import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.accounts.UnreachableNetwork
 import eth.serotine.ui.activity.ActivityDirection
 import eth.serotine.ui.activity.ActivityKey
@@ -16,7 +17,6 @@ import eth.serotine.ui.activity.IndexSection
 import eth.serotine.ui.components.Control
 import eth.serotine.ui.components.Eip55
 import eth.serotine.ui.components.NetworkLabel
-import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -66,7 +66,7 @@ private val main = AccountDetailUiState.Ready(
     totalNote = null,
     assets = listOf(ether, usdc, link),
     pricesNote = "Prices: Chainlink feeds, read through the light client",
-    freshness = "Updated 40 s ago · pull down to refresh",
+    freshness = "Updated 40 s ago",
 )
 
 @Composable
@@ -259,6 +259,7 @@ private val mainActivity = main.copy(
             "here: its token transfers.",
         simpleCoverage = "Activity since you added it. Its ETH transfers are listed only where the network " +
             "logs them, and transactions sent from it elsewhere are not listed yet.",
+        briefCoverage = "Activity since you added it. Some transfers aren't listed.",
     ),
 )
 
@@ -369,6 +370,8 @@ private fun SimpleAccountActivityIndexPreview() = SimpleAccountDetailPreview(
                         "${Eip55.format(Address.of("0x" + "1e".repeat(20)))}: some activity may be missing.",
                     "It hasn't reached the newest activity yet.",
                 ),
+                brief = "Older activity rests on a shared index, key 0x1e1E…1e1E: some may be missing. It hasn't " +
+                    "reached the newest activity yet.",
                 footer = IndexFooter.End(
                     "The addr1 index starts at block 23,000,000: nothing older comes from it.",
                     "The shared index starts here: nothing older comes from it.",
@@ -406,7 +409,7 @@ private fun SimpleAccountSafePreview() = SimpleAccountDetailPreview(
             checkedAt = "Verified at block 42,511,906",
         ),
         queue = SafeQueue.Shown(emptyList()),
-        freshness = "Updated 2 min ago · pull down to refresh",
+        freshness = "Updated 2 min ago",
     ),
 )
 
@@ -462,7 +465,10 @@ private fun SimpleAccountNftsPreview() = SimpleAccountDetailPreview(
             ),
             unlisted = listOf(NftRow("Free Mint Pass", "#7", "×3", "0xA7a7A7A7a7a7A7A7a7A7a7A7a7a7A7A7a7a7A7A7")),
             note = "Received since block 21,400,000",
-            simpleNote = "Received since this account was added here",
+            simpleNote = "Received since this account was added here · 1 not proven held yet",
+            caution = "1 not proven held yet",
+            briefCoverage = "Only NFTs received since you added this account. No images: Punicus shows only what is " +
+                "on chain.",
         ),
     ),
 )

@@ -1,6 +1,5 @@
 package eth.serotine.ui.activity
 
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import eth.serotine.ui.accounts.selectedRow
 import eth.serotine.ui.accounts.selectedRowColors
 import eth.serotine.ui.components.AccountAvatar
+import eth.serotine.ui.components.Explained
 import eth.serotine.ui.components.GHOST_ROWS_UNKNOWN
 import eth.serotine.ui.components.GhostCircle
 import eth.serotine.ui.components.GhostLine
@@ -47,6 +48,7 @@ import eth.serotine.ui.components.GhostRows
 import eth.serotine.ui.components.SerotineIcons
 import eth.serotine.ui.components.Unavailable
 import eth.serotine.ui.components.unavailable
+import eth.serotine.ui.theme.LocalBrief
 
 /** Test tag of each transaction row, for UI tests. */
 const val ACTIVITY_ROW_TAG = "activity-row"
@@ -126,10 +128,11 @@ fun LazyListScope.activityItems(
                 )
             }
             item {
-                Text(
-                    state.coverage,
-                    Modifier.padding(bottom = 8.dp),
-                    style = MaterialTheme.typography.bodySmall,
+                Explained(
+                    full = state.coverage,
+                    short = state.briefCoverage ?: state.coverage,
+                    about = "What is listed",
+                    modifier = Modifier.padding(bottom = 8.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -176,8 +179,19 @@ private fun IndexLines(index: IndexSection) {
         Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag(ACTIVITY_INDEX_TAG),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        index.lines.forEach {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val brief = index.brief
+        if (LocalBrief.current && brief != null) {
+            // What it rests on, its key and what it does not cover stay in sight (owner ruling, 2026-11-21, #334).
+            Explained(
+                full = index.lines.joinToString("\n\n"),
+                short = brief,
+                about = "Older activity",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            index.lines.forEach {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         index.leftOut?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

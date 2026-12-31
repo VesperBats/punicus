@@ -10,9 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -23,15 +28,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eth.serotine.domain.model.InterfaceMode
+import eth.serotine.ui.components.Explained
 import eth.serotine.ui.components.LightClientHealthDot
 import eth.serotine.ui.components.StaleAnchorBanner
 import eth.serotine.ui.components.StaleAnchorQuestion
@@ -42,12 +50,16 @@ import eth.serotine.ui.components.UnavailableFix
 import eth.serotine.ui.components.UnavailableNotice
 import eth.serotine.ui.components.unavailable
 import eth.serotine.ui.mode.LocalInterfaceMode
+import eth.serotine.ui.theme.LocalBrief
 
 /** Test tag of the app's version line, for UI tests. */
 const val SETTINGS_VERSION_TAG = "settings-version"
 
 /** Test tag of the debug build's screen-recording row, for UI tests. */
 const val SETTINGS_SCREEN_CAPTURE_TAG = "settings-screen-capture"
+
+/** Test tag of the row that folds the advanced switches in simple mode, for UI tests. */
+const val SETTINGS_ADVANCED_TAG = "settings-advanced"
 
 /** Test tag of Detailed view's row, for UI tests. */
 const val SETTINGS_DETAILED_VIEW_TAG = "settings-detailed-view"
@@ -189,16 +201,18 @@ fun SettingsScreen(
     onTrafficScreenChange: (Boolean) -> Unit = {},
     /** Where the list is scrolled to: a preview of a row far down passes one scrolled there. */
     scroll: ScrollState = rememberScrollState(),
+    /** Whether simple mode's look starts with *Advanced* open: for a preview of what is under it. */
+    advancedAtStart: Boolean = false,
 ) {
     var asking by remember { mutableStateOf<StaleAnchorWarning?>(null) }
     var explainingAddressIndex by remember { mutableStateOf<String?>(null) }
     explainingAddressIndex?.let { reason ->
-        UnavailableDialog(UnavailableNotice(ADDRESS_INDEX_TITLE, reason), onDismiss = { explainingAddressIndex = null })
+        UnavailableDialog(UnavailableNotice(addressIndexTitle(), reason), onDismiss = { explainingAddressIndex = null })
     }
     var explainingConnections by remember { mutableStateOf(false) }
     var explainingMetered by remember { mutableStateOf<String?>(null) }
     explainingMetered?.let { reason ->
-        UnavailableDialog(UnavailableNotice(METERED_DOWNLOADS_TITLE, reason), onDismiss = { explainingMetered = null })
+        UnavailableDialog(UnavailableNotice(meteredDownloadsTitle(), reason), onDismiss = { explainingMetered = null })
     }
     if (explainingConnections) {
         // The per-app addresses made before (#252) stay listed and restorable without connections.
@@ -228,6 +242,12 @@ fun SettingsScreen(
             dismissButton = { TextButton(onClick = onCancelTurnOff) { Text("Cancel") } },
         )
     }
+    // Simple mode's look folds the switches few people touch under Advanced, open where a change was not saved.
+    val brief = LocalBrief.current
+    var advancedAsked by rememberSaveable { mutableStateOf(advancedAtStart) }
+    val notSaved = state.detailedViewNotSaved || state.signWhileSyncingNotSaved ||
+        state.meteredDownloads?.notSaved == true || state.addressIndex?.notSaved == true
+    val advanced = !brief || advancedAsked || notSaved
     Scaffold(modifier = modifier, topBar = { TopAppBar(title = { Text("Settings") }) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(scroll)) {
             Section("Display")
@@ -305,9 +325,13 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            MeteredDownloads(state.meteredDownloads, onMeteredDownloadsChange) { explainingMetered = it }
-            Section("Advanced")
-            ListItem(
+            if (brief) {
+                AdvancedHeader(advanced, notSaved) { advancedAsked = !advanced }
+            } else {
+                MeteredDownloads(state.meteredDownloads, onMeteredDownloadsChange) { explainingMetered = it }
+                Section("Advanced")
+            }
+            if (advanced) ListItem(
                 modifier = Modifier
                     .toggleable(value = state.detailedView, role = Role.Switch, onValueChange = onDetailedViewChange)
                     .testTag(SETTINGS_DETAILED_VIEW_TAG),
@@ -366,7 +390,7 @@ fun SettingsScreen(
                     trailingContent = { Switch(checked = trafficScreen, onCheckedChange = null) },
                 )
             }
-            ListItem(
+            if (advanced) ListItem(
                 modifier = Modifier
                     .toggleable(
                         value = state.signWhileSyncing,
@@ -377,7 +401,12 @@ fun SettingsScreen(
                 headlineContent = { Text("Sign while syncing") },
                 supportingContent = {
                     Column {
-                        Text(SIGN_WHILE_SYNCING)
+                        Explained(
+                            SIGN_WHILE_SYNCING,
+                            "Sign now, send once it checks out.",
+                            "Sign while syncing",
+                            style = LocalTextStyle.current,
+                        )
                         state.signWhileSyncingNote?.let { Text(it) }
                         if (state.signWhileSyncingNotSaved) {
                             Text("The change could not be saved.", color = MaterialTheme.colorScheme.error)
@@ -387,8 +416,11 @@ fun SettingsScreen(
                 // The row is the toggle: the switch only shows its state.
                 trailingContent = { Switch(checked = state.signWhileSyncing, onCheckedChange = null) },
             )
-            state.addressIndex?.let { item ->
-                Section("Experimental")
+            if (brief && advanced) {
+                MeteredDownloads(state.meteredDownloads, onMeteredDownloadsChange) { explainingMetered = it }
+            }
+            state.addressIndex?.takeIf { advanced }?.let { item ->
+                if (!brief) Section("Experimental")
                 AddressIndexRow(item, onAddressIndexChange) { explainingAddressIndex = it }
             }
             state.screenCaptureAllowed?.let { allowed ->
@@ -419,9 +451,15 @@ fun SettingsScreen(
     }
 }
 
-private const val METERED_DOWNLOADS_TITLE = "Heavy downloads on metered connections"
+/** The metered switch's name, on its row and its dialog alike: "catching up" in simple mode (docs/simple-ui.md, T1). */
+@Composable
+private fun meteredDownloadsTitle(): String =
+    if (LocalBrief.current) "Catch up on mobile data" else "Heavy downloads on metered connections"
 
-private const val ADDRESS_INDEX_TITLE = "Account history from the addr1 index"
+/** The addr1 history's name, on its row, its "?" and its dialog alike. */
+@Composable
+private fun addressIndexTitle(): String =
+    if (LocalBrief.current) OLDER_ACTIVITY_TITLE else "Account history from the addr1 index"
 
 /** What the addr1 history does, and what others learn once it is on (docs/privacy-policy.md). */
 private const val ADDRESS_INDEX_TEXT = "Experimental, on by default. Activity also lists the entries of the addr1 " +
@@ -445,11 +483,18 @@ private fun AddressIndexRow(item: AddressIndexItem, onChange: (Boolean) -> Unit,
     val color = if (reason == null) Color.Unspecified else Unavailable.contentColor()
     ListItem(
         modifier = row.testTag(SETTINGS_ADDRESS_INDEX_TAG),
-        headlineContent = { Text(ADDRESS_INDEX_TITLE, color = color) },
+        headlineContent = {
+            Text(addressIndexTitle(), color = color)
+        },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.text, color = color)
-                Text(ADDRESS_INDEX_TEXT, color = color, style = MaterialTheme.typography.bodySmall)
+                Explained(
+                    ADDRESS_INDEX_TEXT,
+                    "Experimental. While it is on, others can see your IP address and which history you read.",
+                    addressIndexTitle(),
+                    color = color,
+                )
             }
         },
         // The row takes the tap, so a greyed switch still says why.
@@ -483,10 +528,28 @@ private fun MeteredDownloads(
     val color = if (enabled) Color.Unspecified else Unavailable.contentColor()
     ListItem(
         modifier = row.testTag(SETTINGS_METERED_TAG),
-        headlineContent = { Text(METERED_DOWNLOADS_TITLE, color = color) },
+        headlineContent = {
+            Text(meteredDownloadsTitle(), color = color)
+        },
         supportingContent = item?.let { { Text(it.text, color = color) } },
         // The row takes the tap, so a greyed switch still says why.
         trailingContent = { Switch(checked = item?.on == true, onCheckedChange = null, enabled = enabled) },
+    )
+}
+
+/** The row that folds the advanced switches away and back, in simple mode's look; [notSaved] says why it stays open. */
+@Composable
+private fun AdvancedHeader(open: Boolean, notSaved: Boolean, onToggle: () -> Unit) {
+    ListItem(
+        modifier = Modifier
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = if (open) "Shown" else "Hidden" }
+            .testTag(SETTINGS_ADVANCED_TAG),
+        headlineContent = { Text("Advanced") },
+        supportingContent = if (notSaved) ({ Text("A change below could not be saved.") }) else null,
+        trailingContent = {
+            Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
+        },
     )
 }
 

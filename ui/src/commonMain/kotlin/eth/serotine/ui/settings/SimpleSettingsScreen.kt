@@ -1,7 +1,10 @@
 package eth.serotine.ui.settings
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import eth.serotine.ui.theme.SimpleLook
 
 /**
  * The Settings tab in simple mode (docs/simple-ui.md, T1): [SettingsScreen] as it is, each
@@ -33,30 +36,36 @@ fun SimpleSettingsScreen(
     onPerApp: () -> Unit = {},
     onAddressIndexChange: (Boolean) -> Unit = {},
     onTrafficScreenChange: (Boolean) -> Unit = {},
-) = SettingsScreen(
-    state.copy(
-        networks = state.networks.map { it.copy(line = it.simpleLine) },
-        meteredDownloads = state.meteredDownloads?.let {
-            it.copy(text = it.simpleText, unavailableReason = it.simpleUnavailableReason)
-        },
-    ),
-    onCurrency,
-    onTokens,
-    onSecurity,
-    onScreenCaptureChange,
-    onDebugScreenChange,
-    modifier,
-    onNetworkChange,
-    onConfirmTurnOff,
-    onCancelTurnOff,
-    onSyncPastStaleAnchor,
-    onDetailedViewChange,
-    onConnections,
-    connectionsOff,
-    onSignWhileSyncingChange,
-    onMeteredDownloadsChange,
-    onFetchFreshCheckpoint,
-    onPerApp,
-    onAddressIndexChange,
-    onTrafficScreenChange,
-)
+    scroll: ScrollState = rememberScrollState(),
+    advancedAtStart: Boolean = false,
+) = SimpleLook {
+    SettingsScreen(
+        state.copy(
+            networks = state.networks.map { it.copy(line = it.simpleLine) },
+            meteredDownloads = state.meteredDownloads?.let {
+                it.copy(text = it.simpleText, unavailableReason = it.simpleUnavailableReason)
+            },
+        ),
+        onCurrency,
+        onTokens,
+        onSecurity,
+        onScreenCaptureChange,
+        onDebugScreenChange,
+        modifier,
+        onNetworkChange,
+        onConfirmTurnOff,
+        onCancelTurnOff,
+        onSyncPastStaleAnchor,
+        onDetailedViewChange,
+        onConnections,
+        connectionsOff,
+        onSignWhileSyncingChange,
+        onMeteredDownloadsChange,
+        onFetchFreshCheckpoint,
+        onPerApp,
+        onAddressIndexChange,
+        onTrafficScreenChange,
+        scroll,
+        advancedAtStart,
+    )
+}

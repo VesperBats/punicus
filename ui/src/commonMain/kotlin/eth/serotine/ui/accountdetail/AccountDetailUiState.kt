@@ -412,8 +412,10 @@ data class AssetRow(
  * [unlisted], under a row that is collapsed until the user opens it ([unlistedOpen]); [empty], what
  * the section says while it lists none ("No NFTs found", "Checking NFTs…"), or null; and [note], what
  * it covers and what it does not ("Received since block 9,000 · 2 not checked yet"), which simple mode
- * says without a block ([simpleNote]). *Add an NFT* (by contract and token id, for one received before
- * the history starts) is greyed out while [addReason] says why it cannot be done, and [adding] is its
+ * says without a block ([simpleNote]), and [caution], what of it is no fixed explanation but how the list stands now
+ * ("2 not checked yet"). Simple mode keeps [caution] in sight, and [briefCoverage], what the list covers and that it
+ * shows no images in a few words, while the rest is behind a "?". *Add an NFT* (by contract and token id, for one
+ * received before the history starts) is greyed out while [addReason] says why it cannot be done, and [adding] is its
  * dialog while open.
  */
 data class NftSection(
@@ -423,6 +425,8 @@ data class NftSection(
     val empty: String? = null,
     val note: String? = null,
     val simpleNote: String? = null,
+    val caution: String? = null,
+    val briefCoverage: String? = null,
     val addReason: String? = null,
     val adding: AddNftForm? = null,
 )

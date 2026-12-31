@@ -369,8 +369,7 @@ class AccountActivity(
             // gap the detailed coverage names is named here too.
             val histories = parts.map { it.second }
             val sinceWhen = if (deployedHere) "since it was deployed from this device" else "since you added it"
-            val simple = listOfNotNull(
-                "Activity $sinceWhen.",
+            val status = listOfNotNull(
                 // The log index's walk, named as Settings' metered switch names it; "older activity" is the addr1
                 // rows' (owner's choice, 2026-11-25, on #375).
                 "Still catching up.".takeIf {
@@ -380,13 +379,18 @@ class AccountActivity(
                     .takeIf { histories.any { it == IndexedHistory.Unavailable } },
                 "Activity on chain is listed once the light client is synced."
                     .takeIf { histories.any { it == IndexedHistory.NotFollowed } },
-                if (safe == null) notListedYet(account.network) else null,
-            ).joinToString(" ")
+            )
+            val opening = listOf("Activity $sinceWhen.") + status
+            val gaps = if (safe == null) notListedYet(account.network) else null
+            val simple = (opening + listOfNotNull(gaps)).joinToString(" ")
+            // Where something is not listed, the few words say that much, and what it is stands behind the "?".
+            val brief = gaps?.let { (opening + "Some transfers aren't listed.").joinToString(" ") }
             return ActivityUiState.Shown(
                 rows = merged(sent + dated + datedFromIndex, undated).byDay(dates, now()),
                 coverage = covered.joinToString(" "),
                 empty = "Nothing listed yet.",
                 simpleCoverage = simple,
+                briefCoverage = brief,
                 waiting = waiting,
                 queued = queued,
                 index = index?.let { indexSection(it, account.network, shownFromLast(it, fromIndex, tokens)) },

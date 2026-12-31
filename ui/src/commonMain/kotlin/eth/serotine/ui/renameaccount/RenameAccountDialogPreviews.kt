@@ -3,6 +3,7 @@ package eth.serotine.ui.renameaccount
 import androidx.compose.runtime.Composable
 import eth.serotine.ui.ScreenPreview
 import eth.serotine.ui.theme.SerotineTheme
+import eth.serotine.ui.theme.SimpleLook
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // The rename dialog in Android Studio's preview pane, one preview per state it draws
@@ -13,9 +14,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 private val editing = RenameAccountUiState.Editing("Daily")
 
 @Composable
-private fun RenameAccountPreview(state: RenameAccountUiState, darkTheme: Boolean = false) {
+private fun RenameAccountPreview(state: RenameAccountUiState, darkTheme: Boolean = false, simple: Boolean = false) {
     SerotineTheme(darkTheme = darkTheme) {
-        RenameAccountDialog(state = state, onNameChange = {}, onSave = {}, onCancel = {})
+        SimpleLook(on = simple) {
+            RenameAccountDialog(state = state, onNameChange = {}, onSave = {}, onCancel = {})
+        }
     }
 }
 
@@ -45,6 +48,17 @@ private fun RenameAccountListUnavailablePreview() = RenameAccountPreview(
 @Composable
 private fun RenameAccountLoadingPreview() = RenameAccountPreview(RenameAccountUiState.Loading)
 
+/** In simple mode's look (docs/simple-ui.md, *The look*). */
+@Preview
+@Composable
+private fun RenameAccountSimpleEditingPreview() =
+    RenameAccountPreview(editing, simple = true)
+
+@Preview
+@Composable
+private fun RenameAccountSimpleEditingDarkPreview() =
+    RenameAccountPreview(editing, darkTheme = true, simple = true)
+
 /** Every preview above, which RenameAccountDialogPreviewsTest renders: a new preview goes in here too. */
 internal val renameAccountDialogPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("editing") { RenameAccountEditingPreview() },
@@ -53,4 +67,6 @@ internal val renameAccountDialogPreviews: List<ScreenPreview> = listOf(
     ScreenPreview("saving") { RenameAccountSavingPreview() },
     ScreenPreview("list-unavailable") { RenameAccountListUnavailablePreview() },
     ScreenPreview("loading") { RenameAccountLoadingPreview() },
+    ScreenPreview("simple-editing") { RenameAccountSimpleEditingPreview() },
+    ScreenPreview("simple-editing-dark") { RenameAccountSimpleEditingDarkPreview() },
 )

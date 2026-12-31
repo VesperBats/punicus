@@ -41,6 +41,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eth.serotine.ui.components.Blockie
+import eth.serotine.ui.components.CaptureNotBlocked
 import eth.serotine.ui.platform.protectFromScreenCapture
 import kotlinx.coroutines.Dispatchers
 
@@ -156,12 +157,7 @@ private fun AskContent(state: DeriveAccountUiState.Ask, onPasswordChange: (Strin
         }
     }
     if (!captureBlocked) {
-        Text(
-            "Screenshots and screen recordings of this window cannot be blocked here. Make sure nothing is " +
-                "recording your screen.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
+        CaptureNotBlocked()
     }
 }
 

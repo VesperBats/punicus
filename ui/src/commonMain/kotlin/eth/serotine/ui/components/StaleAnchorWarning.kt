@@ -12,6 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import eth.serotine.domain.model.Network
 import eth.serotine.domain.repository.LightClientStatus
+import eth.serotine.ui.theme.LocalBrief
 
 /** Test tag of a stale anchor's "Catch up…" button, for UI tests; the network's chain id follows. */
 const val STALE_ANCHOR_CATCH_UP_TAG = "stale-anchor-catch-up-"
@@ -36,6 +41,9 @@ const val STALE_ANCHOR_UNCONFIRMED_TAG = "stale-anchor-unconfirmed"
 /** Test tag of the stale-anchor dialog's "Not now", for UI tests. */
 const val STALE_ANCHOR_DISMISS_TAG = "stale-anchor-dismiss"
 
+/** Test tag of the button that opens the stale-anchor dialog's whole explanation in simple mode, for UI tests. */
+const val STALE_ANCHOR_MORE_TAG = "stale-anchor-more"
+
 /** Test tag of what the stale-anchor dialog says of the last fetch: its progress, refusal or warning. */
 const val STALE_ANCHOR_STATUS_TAG = "stale-anchor-status"
 
@@ -50,7 +58,8 @@ const val STALE_ANCHOR_STATUS_TAG = "stale-anchor-status"
  *
  * While the servers are asked, [fetching], said by [fetchingText]. A fetch refused says why in [fetchProblem]; when the
  * servers agreed but no long-known peer confirmed it, [unconfirmedWarning] says what that risks and
- * [useUnconfirmed] offers to take it anyway, which is asked again each time.
+ * [useUnconfirmed] offers to take it anyway, which is asked again each time. [briefBanner] and [briefBody] say the
+ * same in a few words, for simple mode: each way's risk is in them, and [body] stays a tap away.
  */
 data class StaleAnchorWarning(
     val chainId: Long,
@@ -66,6 +75,8 @@ data class StaleAnchorWarning(
     val unconfirmedWarning: String? = null,
     val useUnconfirmed: String = "Use it anyway",
     val fetchingText: String = "Asking the checkpoint servers and the peers Punicus has long known…",
+    val briefBanner: String = banner,
+    val briefBody: String = body,
 ) {
     companion object {
         /**
@@ -107,6 +118,14 @@ data class StaleAnchorWarning(
                     "could be false. If you go on, check large amounts elsewhere before you act on them. " +
                     "This holds while Punicus keeps running: when it starts again and the checkpoint is " +
                     "still too old, it asks again.",
+                briefBanner = "$name needs your OK to catch up. Until then nothing on it is checked.",
+                briefBody = "Punicus's last trusted checkpoint for $name is $age old: too old to catch up safely " +
+                    "on its own.\n\n" +
+                    "Fetch a fresh checkpoint (recommended): trusts $name's public checkpoint servers, if they " +
+                    "all agree. They see your IP address.\n\n" +
+                    "Catch up anyway: trusts the validators who signed $age ago. If enough of them now lie, " +
+                    "balances and payments shown could be false: check large amounts elsewhere. Your keys stay " +
+                    "secret, and nothing moves without your signature.",
                 fetching = fetch == CheckpointFetchState.Fetching || fetch == CheckpointFetchState.Applied,
                 fetchProblem = refused?.let { "No fresh checkpoint: ${it.reason.removeSuffix(".")}." },
                 unconfirmedWarning = UNCONFIRMED.takeIf { refused?.unconfirmed == true },
@@ -132,7 +151,11 @@ data class StaleAnchorWarning(
 @Composable
 internal fun StaleAnchorBanner(warning: StaleAnchorWarning, color: Color, onAction: () -> Unit) {
     Column(Modifier.padding(top = 4.dp)) {
-        Text(warning.banner, style = MaterialTheme.typography.labelMedium, color = color)
+        Text(
+            if (LocalBrief.current) warning.briefBanner else warning.banner,
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+        )
         TextButton(onClick = onAction, modifier = Modifier.testTag(STALE_ANCHOR_CATCH_UP_TAG + warning.chainId)) {
             Text(warning.action)
         }
@@ -146,7 +169,8 @@ internal fun StaleAnchorBanner(warning: StaleAnchorWarning, color: Color, onActi
  * "Not now" still closes the dialog: the engine's call cannot be cut short, and the fetch goes on
  * without it. Its answer is in the warning when the dialog is opened again, and an applied one is
  * said once. What the last fetch came to is said first, above the explanation, so it is seen
- * without scrolling.
+ * without scrolling. In simple mode's look the explanation is its short form until *Tell me more*, which
+ * [moreAtStart] has open from the start, for a preview.
  */
 @Composable
 internal fun StaleAnchorDialog(
@@ -154,6 +178,7 @@ internal fun StaleAnchorDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     onFetch: (useUnconfirmed: Boolean) -> Unit = {},
+    moreAtStart: Boolean = false,
 ) {
     val busy = warning.fetching
     // Red, through the button's colors, so a disabled one greys out like the others.
@@ -179,7 +204,18 @@ internal fun StaleAnchorDialog(
                     )
                 }
                 warning.unconfirmedWarning?.takeIf { !busy }?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Text(warning.body)
+                if (LocalBrief.current && warning.briefBody != warning.body) {
+                    // The choice and its risks in a few words, the whole of it a tap away.
+                    var full by rememberSaveable { mutableStateOf(moreAtStart) }
+                    Text(if (full) warning.body else warning.briefBody)
+                    if (!full) {
+                        TextButton(onClick = { full = true }, Modifier.testTag(STALE_ANCHOR_MORE_TAG)) {
+                            Text("Tell me more")
+                        }
+                    }
+                } else {
+                    Text(warning.body)
+                }
             }
         },
         // Every action in one column, "Not now" last. AlertDialog's own button row lays a dismiss
