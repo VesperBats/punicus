@@ -326,7 +326,10 @@ internal class ProvenReads<K, T>(
         proofs[key]?.let { EngineReading.LastKnown(it.reading.value, it.reading.blockNumber, it.headTimestamp) }
     } ?: kept.load(key)
 
-    /** One read of [key] at [head], produced at [headTimestamp], kept when it is a proof. */
+    /**
+     * One read of [key] at [head], produced at [headTimestamp], kept when it is a proof: dated by the time of its
+     * own block where that is known, which the head can have left during the read.
+     */
     private suspend fun prove(chain: VerifiedChain, key: K, head: Long, headTimestamp: Long?): EngineReading<T> {
         // Read before the proof: a refresh asked while it is made asks for another.
         val refreshes = schedule?.refreshes?.value ?: 0
@@ -339,13 +342,14 @@ internal class ProvenReads<K, T>(
             null
         } ?: return UNPROVEN
         if (made !is EngineReading.Proven) return made // a refusal: an answer, not a proof to keep
-        val proven = made.copy(provenAt = headTimestamp)
+        val provenAt = chain.headTime(made.blockNumber) ?: headTimestamp
+        val proven = made.copy(provenAt = provenAt)
         proofsLock.withLock {
             proofs.remove(key) // re-inserted last: the map's order is the order of proving
-            proofs[key] = Kept(head, headTimestamp, refreshes, proven)
+            proofs[key] = Kept(head, provenAt, refreshes, proven)
             if (proofs.size > MAX_CACHED) proofs.remove(proofs.keys.first())
         }
-        kept.save(key, EngineReading.LastKnown(proven.value, proven.blockNumber, headTimestamp))
+        kept.save(key, EngineReading.LastKnown(proven.value, proven.blockNumber, provenAt))
         return proven
     }
 

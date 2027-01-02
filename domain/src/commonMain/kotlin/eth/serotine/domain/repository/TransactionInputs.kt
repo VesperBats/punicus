@@ -26,8 +26,8 @@ interface TransactionInputs {
     suspend fun nonce(network: Network, account: Address): NonceReading
 
     /**
-     * [account]'s verified count of mined transactions on [network] at the head (`latest`): every nonce below
-     * it is used on chain.
+     * [account]'s verified count of mined transactions on [network] at `latest`, which the engine may
+     * answer a block or two below the head: every nonce below it is used on chain.
      */
     suspend fun minedNonce(network: Network, account: Address): NonceReading
 

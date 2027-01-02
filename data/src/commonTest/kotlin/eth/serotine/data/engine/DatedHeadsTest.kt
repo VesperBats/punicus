@@ -1,5 +1,7 @@
 package eth.serotine.data.engine
 
+import eth.serotine.data.engine.EngineSnapshot.Running.OwnHead
+import eth.serotine.domain.model.Address
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -23,7 +25,7 @@ class DatedHeadsTest {
      * `latest` is of [provenAt], produced at [time].
      */
     private fun served(head: Long, notAfter: Long?, time: Long?, provenAt: Long = head) {
-        engine.base.snapshot = running(head = head, headTimestamp = null, headNotAfter = notAfter)
+        engine.base.snapshot = running(head = head, headTimestamp = null, ownHead = notAfter?.let { OwnHead(it, 12) })
         engine.transacting.mined = 0
         engine.transacting.minedAt = provenAt
         engine.transacting.minedTime = time
@@ -61,14 +63,33 @@ class DatedHeadsTest {
     }
 
     @Test
-    fun aHeadBelowTheLightClientsOwnHasTheEarliestTimeItCanHaveUntilItsProof() = runTest {
+    fun aHeadALittleBehindTheLightClientsOwnNeedsNoProof() = runTest {
         val chain = datedAt100()
         clock += 12.seconds
-        // A slot was missed before 101.
-        served(101, 1_036, 1_024)
+        served(101, 1_036, null)
         assertEquals(101L to 1_012L, chain.head())
-        assertNull(chain.headTime(101), "a bound is not remembered")
         runCurrent()
+        assertEquals(1, engine.transacting.asked)
+        assertNull(chain.headTime(101), "a bound is not remembered")
+    }
+
+    @Test
+    fun afterMissedSlotsTheHeadHasTheEarliestTimeItCanHaveUntilItsProof() = runTest {
+        val chain = datedAt100()
+        clock += 12.seconds
+        served(101, 1_048, 1_036)
+        assertEquals(101L to 1_012L, chain.head())
+        runCurrent()
+        assertEquals(101L to 1_036L, chain.head())
+    }
+
+    @Test
+    fun aBalanceProvenAnywayDatesItsBlock() = runTest {
+        val chain = datedAt100()
+        served(101, 1_036, null)
+        val account = Address.of("0x" + "11".repeat(20))
+        engine.base.proofs[account] = ProvenBalance("1", 101, time = 1_024)
+        chain.proveBalance(account)
         assertEquals(101L to 1_024L, chain.head())
     }
 
@@ -102,7 +123,7 @@ class DatedHeadsTest {
             chain.head()
         }
         clock += 12.seconds
-        served(101, 1_048, 1_036)
+        served(101, 1_060, 1_036)
         assertEquals(101L to 1_012L, chain.head())
         runCurrent()
         assertEquals(101L to 1_036L, chain.head())
@@ -113,7 +134,7 @@ class DatedHeadsTest {
     fun aProofOfAnOlderBlockDropsNoNewerTime() = runTest {
         val chain = datedAt100()
         clock += 12.seconds
-        served(101, 1_036, 960, provenAt = 97)
+        served(101, 1_060, 960, provenAt = 97)
         chain.head()
         runCurrent()
         assertEquals(listOf<Long?>(960, 1_000), listOf(97L, 100L).map(chain::headTime))
@@ -134,7 +155,7 @@ class DatedHeadsTest {
         runCurrent()
         assertEquals(2, engine.transacting.asked)
 
-        engine.base.snapshot = running(head = 101, headTimestamp = null, paused = true)
+        engine.base.snapshot = running(head = 101, headTimestamp = null, paused = true, ownHead = OwnHead(1_024, 12))
         clock += 4.seconds
         chain.head()
         runCurrent()

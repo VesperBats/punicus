@@ -160,8 +160,8 @@ internal fun running(
     upgrade: NetworkUpgrade? = null,
     finalized: Long = 0,
     finalizedHeader: FinalizedBlock? = null,
-    headNotAfter: Long? = null,
+    ownHead: EngineSnapshot.Running.OwnHead? = null,
 ) = EngineSnapshot.Running(
     phase, paused, start, current, target, hunting, proofPeers, head, headTimestamp, headAgeMs, bound, upgrade,
-    finalized, finalizedHeader, headNotAfter,
+    finalized, finalizedHeader, ownHead,
 )

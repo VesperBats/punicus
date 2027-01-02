@@ -158,9 +158,10 @@ consumer developed against an unreleased engine, Myotis's
   holds while that is at most 45 s old (`latestMaxAgeSeconds`, set to
   `FRESH_HEAD_MS`), the same block for every method and for the status's head, so
   that head can be below the light client's own. The status gives only the
-  latter's slot, so `DatedHeads` dates the head: from that slot and the heads
-  dated before when the two agree, else from an account proof at it (of the
-  zero address). A kept mined
+  latter's slot, so `DatedHeads` dates the head: from the accounts proven at it,
+  and until one is, as a slot per block after the last dated head, which is a
+  slot early for each slot missed since. At a start and after missed slots it
+  proves the zero address for the time alone. A kept mined
   count is labelled with its proof's own block (`MinedCount`) and a fee quote
   with the block its history ends at. While
   reads cannot be verified, the row shows why ("Syncing…", "Sync refused", "Not

@@ -75,14 +75,14 @@ class VerifiedPriceFeeds internal constructor(
     ) { verified, id ->
         val feed = pinned.getValue(id)
         // The head's time before the calls: the calls block, and the head may move meanwhile.
-        val headTime = (verified.snapshot() as? EngineSnapshot.Running)?.headTimestamp
+        val before = (verified.snapshot() as? EngineSnapshot.Running)?.headTimestamp
         val decimals = verified.call(feed.address, Abi.DECIMALS) ?: return@ProvenReads null
         if (decimals == CallOutcome.Refused) return@ProvenReads REFUSED
         val round = verified.call(feed.address, Abi.LATEST_ROUND_DATA) ?: return@ProvenReads null
         if (round == CallOutcome.Refused) return@ProvenReads REFUSED
         // A refusal is said whatever the head's time; an answer cannot be dated without it.
-        if (headTime == null) return@ProvenReads null
         val block = (round as? CallOutcome.Returned)?.blockNumber
+        val headTime = before ?: block?.let(verified::headTime) ?: return@ProvenReads null
         val hash = (round as? CallOutcome.Returned)?.blockHash
         // Only where a kept price could stand: a chain whose blocks show account activity, and
         // a round whose block is proven, read at the same one as its decimals.

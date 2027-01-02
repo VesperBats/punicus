@@ -804,6 +804,7 @@ class MyotisHost private constructor(
                     if (result.exists) result.balanceWei ?: return null else "0",
                     result.blockNumber,
                     result.blockHashHex?.lowercase(),
+                    result.blockTimestamp.takeIf { it > 0 },
                 )
             }
 

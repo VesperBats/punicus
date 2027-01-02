@@ -12,30 +12,33 @@ import kotlin.time.TimeSource
 
 /**
  * [inner] with the time of a head it reports without one: [EngineSnapshot.Running.headTimestamp] null, and the
- * light client's own head's time in [EngineSnapshot.Running.headNotAfter].
+ * light client's own head in [EngineSnapshot.Running.ownHead].
  *
  * While the engine reads Ethereum from Swarm, the head of its status is the block `latest` is served at, which can
  * be below the light client's own head, and the status gives only the latter's slot. Two verified facts bound the
  * head's time:
  *
  * - it is not after the light client's own head;
- * - each block is at least a slot ([secondsPerSlot]) after its parent, so it is at least as many slots after an
+ * - each block is at least a slot after its parent, so it is at least as many slots after an
  *   earlier dated head as there are blocks between them. Only a missed slot makes it later.
  *
- * Where the two meet, that is the time. Else an account's proof at `latest` says it ([MinedCount]): of the zero
- * address, which says nothing about the user, read in [scope], never in the poll, which must not block, and not
- * again within [retryAfter]. Until it is had the earlier bound stands, which is a slot early for each slot missed
- * since, and only while the bounds are at most [MAX_DOUBT_SECONDS] apart; past that, or with no head dated yet, the
- * head has no time. The head's number is never changed.
+ * Where the two meet, that is the time. Usually they do not, the served block being a slot or two behind: then the
+ * earlier bound stands for it, which is the time unless a slot was missed since the last dated head, and a slot
+ * early for each that was. Past [MAX_DOUBT_SECONDS] apart, or with no head dated yet, the head has no time. Its
+ * number is never changed.
  *
- * The last [KEPT] heads' times are remembered ([headTime]), bounds never. A head that goes down drops its own and
+ * Heads are dated by every account the wallet proves anyway: the answer carries its block's proven time. Only when
+ * the bounds are more than [USUAL_LAG_SLOTS] apart, so at a start and after missed slots, is an account proven for
+ * the time alone: the zero address, which says nothing about the user, in [scope], never in the poll, which must not
+ * block, and not again within [retryAfter].
+ *
+ * The last [KEPT] heads' times are remembered ([headTime]), bounds not. A head that goes down drops its own and
  * all above it: the chain reorganised. Safe from several threads: a change replaces the
  * state whole, a lost one only costs another proof, and one proof runs at a time.
  */
 internal class DatedHeads(
     private val inner: EngineChain,
     private val scope: CoroutineScope,
-    private val secondsPerSlot: Long = ETHEREUM_SECONDS_PER_SLOT,
     private val retryAfter: Duration = 3.seconds,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : EngineChain by inner {
@@ -54,6 +57,14 @@ internal class DatedHeads(
 
     override fun headTime(number: Long): Long? = times[number]
 
+    override fun proveBalance(address: Address): ProvenBalance? = inner.proveBalance(address)?.also { proven ->
+        if (proven.time != null && proven.blockNumber > 0) remember(proven.blockNumber, proven.time)
+    }
+
+    override fun minedNonce(address: Address): MinedCount? = inner.minedNonce(address)?.also { mined ->
+        if (mined.time != null && mined.block > 0) remember(mined.block, mined.time)
+    }
+
     override fun snapshot(): EngineSnapshot {
         val snapshot = inner.snapshot()
         if (snapshot !is EngineSnapshot.Running || snapshot.headBlock <= 0) return snapshot
@@ -65,15 +76,14 @@ internal class DatedHeads(
             return snapshot
         }
         times[head]?.let { return snapshot.copy(headTimestamp = it) }
-        val notBefore = times.entries.lastOrNull { it.key < head }?.let { it.value + (head - it.key) * secondsPerSlot }
-        val notAfter = snapshot.headNotAfter
-        if (notBefore != null && notBefore == notAfter) {
-            remember(head, notBefore)
-            return snapshot.copy(headTimestamp = notBefore)
-        }
-        if (snapshot.phase == EngineSnapshot.Phase.SYNCED && !snapshot.paused) read()
-        val near = notBefore != null && notAfter != null && notAfter - notBefore in 0..MAX_DOUBT_SECONDS
-        return if (near) snapshot.copy(headTimestamp = notBefore) else snapshot
+        val own = snapshot.ownHead ?: return snapshot
+        val last = times.entries.lastOrNull { it.key < head }
+        val notBefore = last?.let { it.value + (head - it.key) * own.secondsPerSlot }
+        val doubt = notBefore?.let { own.time - it }?.takeIf { it in 0..MAX_DOUBT_SECONDS }
+        if (doubt == 0L) remember(head, own.time)
+        val usual = doubt != null && doubt <= USUAL_LAG_SLOTS * own.secondsPerSlot
+        if (!usual && snapshot.phase == EngineSnapshot.Phase.SYNCED && !snapshot.paused) read()
+        return if (doubt != null) snapshot.copy(headTimestamp = notBefore) else snapshot
     }
 
     /** Reads the time of the block `latest` is served at, in [scope], unless a read runs or one just did. */
@@ -85,13 +95,9 @@ internal class DatedHeads(
         }
         scope.launch {
             try {
-                val at = try {
-                    inner.minedNonce(NOBODY)
-                } catch (e: Throwable) {
-                    // An engine that fails, a broken native library's Error included, is no answer.
-                    null
-                }
-                if (at?.time != null && at.block > 0) remember(at.block, at.time)
+                minedNonce(NOBODY)
+            } catch (e: Throwable) {
+                // An engine that fails, a broken native library's Error included, is no answer.
             } finally {
                 asked = timeSource.markNow()
                 reading.unlock()
@@ -106,13 +112,14 @@ internal class DatedHeads(
     }
 
     private companion object {
-        const val ETHEREUM_SECONDS_PER_SLOT = 12L
-
         /** More heads than `latest` can lag behind the newest one. */
         const val KEPT = 16
 
         /** As much as `latest` may lag behind the light client's head, and a missed slot or so. */
         const val MAX_DOUBT_SECONDS = 60L
+
+        /** How many slots a block read from Swarm is usually behind the light client's head, at most. */
+        const val USUAL_LAG_SLOTS = 2
 
         val NOBODY: Address = Address.of("0x0000000000000000000000000000000000000000")
     }

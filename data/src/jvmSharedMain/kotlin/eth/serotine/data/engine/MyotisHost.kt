@@ -901,7 +901,8 @@ class MyotisHost private constructor(
                     finalizedBlock = status.finalizedBlockNumber(),
                     // Filled by FinalizedHeaders, which reads the header through this chain.
                     finalizedHeader = null,
-                    headNotAfter = slotTime.takeIf { fromSwarm },
+                    ownHead = slotTime?.takeIf { fromSwarm }
+                        ?.let { EngineSnapshot.Running.OwnHead(it, running.secondsPerSlot.toLong()) },
                 )
             }
 
@@ -919,6 +920,7 @@ class MyotisHost private constructor(
                     if (result.exists()) result.balanceWei() ?: return null else "0",
                     result.blockNumber(),
                     result.blockHashHex()?.lowercase(),
+                    result.blockTimestamp().takeIf { it > 0 },
                 )
             }
 
@@ -1194,11 +1196,15 @@ private fun txtLookupPort(lookup: (String) -> List<String>) = DnsTxtLookup { nam
  * `.claude/rules/data-sources.md`, *Ethereum is read from Swarm first*). Every answer is verified on the device as
  * a peer's is. Its `latest` may then be a block below the light client's own head, but never one older than
  * [EngineSnapshot.FRESH_HEAD_MS], past which Punicus calls a head stale; the engine's own limit would be 60 s. An
- * engine that does not take it has no Swarm reader and reads from its peers alone, said on stderr.
+ * engine that refuses them would keep its own settings, 60 s included: it is set to its peers alone instead, said
+ * on stderr.
  */
 private fun readFromSwarmFirst(engine: MyotisEngine) {
     val answer = engine.setSwarmSettingsJson(SWARM_FIRST)
-    if (answer.trim() != "{}") System.err.println("Punicus: the engine does not read from Swarm: $answer")
+    if (answer.trim() == "{}") return
+    val peersAlone = engine.setSwarmSettingsJson("{}").trim() == "{}"
+    val instead = if (peersAlone) "it reads from its peers alone" else "it keeps its own"
+    System.err.println("Punicus: the engine refused the Swarm settings, $instead: $answer")
 }
 
 /** Every dataset of Myotis 0.1.28's `setSwarmSettingsJson`; one left out would be off. */
