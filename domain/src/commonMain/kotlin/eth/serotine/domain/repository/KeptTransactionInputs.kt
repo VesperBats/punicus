@@ -27,7 +27,7 @@ interface KeptTransactionInputs {
 }
 
 /**
- * A count of mined transactions, [count], verified at the head [blockNumber], which was produced at
+ * A count of mined transactions, [count], verified at block [blockNumber], which was produced at
  * [asOf] (unix seconds; null when unknown). Every nonce below [count] was used on chain then; one
  * may have been used since.
  */
@@ -38,7 +38,7 @@ data class KeptNonce(val count: Long, val blockNumber: Long, val asOf: Long?) {
 }
 
 /**
- * A fee quote, [quote], from the verified fee history up to [FeeQuote.blockNumber], read at a head
+ * A fee quote, [quote], from the verified fee history up to [FeeQuote.blockNumber], whose block was
  * produced at [asOf] (unix seconds; null when unknown). The fees may have risen since.
  */
 data class KeptFees(val quote: FeeQuote, val asOf: Long?)

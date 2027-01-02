@@ -19,8 +19,8 @@ import kotlinx.serialization.json.Json
 /**
  * The transaction inputs the light client last verified, kept in the file at [path] (a
  * [VersionedJsonFile]) for a lenient draft (docs/lenient-mode.md, *What a draft is built on*):
- * each account's count of mined transactions, and each network's fee quote, each with the block
- * and the time of the head it was verified at. [EngineTransactionInputs] saves each verified
+ * each account's count of mined transactions, and each network's fee quote, each with its block
+ * and when that was produced. [EngineTransactionInputs] saves each verified
  * answer here ([saveNonce], [saveFees]); [KeptTransactionInputs] reads them back. Every entry is
  * public chain data under a network's chain id and, for a count, an address; no key material.
  *
@@ -77,7 +77,7 @@ internal class KeptInputsFile(
         return KeptFees(FeeQuote(nextBaseFee, tips, stored.block), stored.asOf)
     }
 
-    /** Keeps [count], [account]'s mined count on [network] verified at [block] (a head of [asOf]). Never throws. */
+    /** Keeps [count], [account]'s mined count on [network] verified at [block], produced at [asOf]. Never throws. */
     suspend fun saveNonce(network: Network, account: Address, count: Long, block: Long, asOf: Long?) {
         if (count < 0 || block <= 0) return
         val id = nonceId(network, account)
@@ -98,7 +98,7 @@ internal class KeptInputsFile(
         }
     }
 
-    /** Keeps [quote], [network]'s fee quote, read at a head of [asOf]. Never throws. */
+    /** Keeps [quote], [network]'s fee quote, whose newest block was produced at [asOf]. Never throws. */
     suspend fun saveFees(network: Network, quote: FeeQuote, asOf: Long?) {
         fun wanted(stored: StoredFees?): Boolean =
             stored == null || quote.blockNumber - stored.block >= REWRITE_AFTER_BLOCKS
@@ -137,7 +137,7 @@ internal class KeptInputsFile(
     @Serializable
     private class StoredInputs(val version: Int, val nonces: List<StoredNonce>, val fees: List<StoredFees>)
 
-    /** One mined count: [count] under [id] (`<chain id>:<address>`), verified at [block], a head of [asOf]. */
+    /** One mined count: [count] under [id] (`<chain id>:<address>`), verified at [block], produced at [asOf]. */
     @Serializable
     private data class StoredNonce(val id: String, val count: Long, val block: Long, val asOf: Long?)
 
