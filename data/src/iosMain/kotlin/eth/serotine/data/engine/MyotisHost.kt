@@ -804,6 +804,7 @@ class MyotisHost private constructor(
                     if (result.exists) result.balanceWei ?: return null else "0",
                     result.blockNumber,
                     result.blockHashHex?.lowercase(),
+                    result.blockTimestamp.takeIf { it > 0 },
                 )
             }
 
@@ -859,8 +860,16 @@ class MyotisHost private constructor(
             override fun pendingNonce(address: Address): Long? =
                 handle()?.reads()?.getTransactionCount(address.bytes(), "pending")
 
-            override fun minedNonce(address: Address): Long? =
-                handle()?.reads()?.getTransactionCount(address.bytes(), "latest")
+            override fun minedNonce(address: Address): MinedCount? {
+                val result = handle()?.requestAccount(address.hex) ?: return null
+                if (result.failReason != null || result.verifyMethod == null) return null
+                // A proven absence is a count of zero.
+                return MinedCount(
+                    if (result.exists) result.nonce else 0,
+                    result.blockNumber,
+                    result.blockTimestamp.takeIf { it > 0 },
+                )
+            }
 
             override fun feeHistory(blocks: Int, percentiles: DoubleArray): String? =
                 handle()?.reads()?.feeHistory(blocks.toLong(), "latest", percentiles)

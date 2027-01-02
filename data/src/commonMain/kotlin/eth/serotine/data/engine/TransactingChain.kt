@@ -23,8 +23,8 @@ internal interface TransactingChain : VerifiedChain {
      */
     fun pendingNonce(address: Address): Long?
 
-    /** [address]'s verified count of mined transactions at `latest`; null: no answer. */
-    fun minedNonce(address: Address): Long?
+    /** [address]'s verified count of mined transactions at `latest`, with the block it is of; null: no answer. */
+    fun minedNonce(address: Address): MinedCount?
 
     /** `eth_feeHistory` over the last [blocks] blocks up to `latest`, with [percentiles]: its JSON, or null. */
     fun feeHistory(blocks: Int, percentiles: DoubleArray): String?
@@ -70,6 +70,13 @@ internal interface TransactingChain : VerifiedChain {
     fun reverseName(addressHex: String): ReverseNameAnswer =
         ReverseNameAnswer(null, -1, verified = false, error = "this engine reads no primary names")
 }
+
+/**
+ * A verified count of mined transactions: [count] at [block], produced at [time] (unix seconds) when the
+ * engine's proof dates it, else null. The head can have moved since the status was read, and an answer from
+ * block access lists is up to two blocks below it, so the head is not the block of a count.
+ */
+internal data class MinedCount(val count: Long, val block: Long, val time: Long?)
 
 /** An engine's gas estimate. */
 internal sealed interface EstimateAnswer {

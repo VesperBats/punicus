@@ -10,6 +10,35 @@ and issues of this repository.
 
 ## [Unreleased]
 
+### Changed
+
+- The embedded Myotis engine is 0.1.28 (was 0.1.25). **Update before
+  2027-01-26**: from Ethereum's Glamsterdam upgrade that day on, earlier
+  releases of Punicus can no longer verify Ethereum. The engine also dates
+  the logs of its index from their blocks' verified headers, no longer lets a
+  silent peer hold up reads, and moves the embedded checkpoints to
+  2026-12-29.
+- On the desktop and Android, Ethereum is read from the Swarm network first
+  and from Ethereum's peers where Swarm does not deliver: balances and other
+  state, blocks, and where a transaction was mined. Every answer is still
+  verified on the device. Swarm peers see your IP address and can often tell
+  which accounts you look at; this runs on mobile data too, and its bytes are
+  not in the Traffic tab. The embedded Swarm node now runs while Ethereum's
+  light client does, and a crash in it would end the app. Turning Ethereum
+  off in Settings → Networks stops it. Not on iOS.
+- On Android, the light client's search for peers in DNS goes through the
+  system's resolver, so Private DNS, a VPN's DNS and per-app rules apply to
+  it. Before, it asked the network's DNS servers directly.
+
+### Security
+
+- A consensus peer could take the light client's head back to an older block
+  and hold it there, for up to about 27 hours on Ethereum: what Punicus showed
+  was still verified, but no longer the latest. Fixed in the engine
+  (Myotis #1009).
+- The publisher of the addr1 index, the holder of the pinned importer key,
+  could have crashed the app with an oversized index file (Myotis #1016).
+
 ## [0.7.0] - 2026-12-16
 
 ### Added

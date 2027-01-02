@@ -26,7 +26,7 @@ import eth.serotine.data.account.FileAccountRepository
 import eth.serotine.data.clearsigning.BuiltInClearSigningCatalog
 import eth.serotine.data.cow.FileCowOrders
 import eth.serotine.data.cow.HttpCowApi
-import eth.serotine.data.engine.AndroidDnsServers
+import eth.serotine.data.engine.AndroidDnsTxtLookup
 import eth.serotine.data.engine.MyotisHost
 import eth.serotine.data.history.FileHistoryStarts
 import eth.serotine.data.history.FileAddressIndexArchive
@@ -171,7 +171,7 @@ class SerotineApplication : Application() {
     private val node: MyotisHost by lazy {
         MyotisHost.start(
             filesDir.resolve("myotis"),
-            AndroidDnsServers(this),
+            AndroidDnsTxtLookup(),
             lastBalances = filesDir.resolve("last-balances.json").path,
             debugLog = if (debuggable) { line -> Log.d(LOG_TAG, line) } else null,
             apiLog = debugLog,

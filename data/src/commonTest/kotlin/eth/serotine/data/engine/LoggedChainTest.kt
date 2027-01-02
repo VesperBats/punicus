@@ -57,7 +57,7 @@ class LoggedChainTest {
         val (detail, line) = records()
         assertEquals(LogLevel.DEBUG, detail.level)
         assertEquals(
-            "requestAccount(address=${account.hex}) → ProvenBalance(wei=1000, blockNumber=9412118, blockHash=null)",
+            "requestAccount(address=${account.hex}) → ProvenBalance(wei=1000, blockNumber=9412118, blockHash=null, time=null)",
             detail.message,
         )
         assertEquals("requestAccount: ok, 0 ms", line.message)
@@ -175,6 +175,8 @@ internal class FakeEngineChain(
     val transacting: FakeTransactingChain = FakeTransactingChain(base),
     val index: FakeLogIndexChain = FakeLogIndexChain(base),
 ) : EngineChain, TransactingChain by transacting, LogIndexChain by index {
+    override fun headTime(number: Long): Long? = transacting.headTime(number)
+
     /** What each balance proof does before it answers: a test's time passing. */
     var takes: () -> Unit = {}
 

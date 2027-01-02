@@ -2,6 +2,7 @@ package eth.serotine.data.engine
 
 import eth.serotine.domain.model.Address
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -40,6 +41,25 @@ class ProvenReadsTest {
         assertEquals(1, chain.proofRequests.size, "vouched: not proven again")
         assertEquals(EngineReading.Proven("1", 7, "0xabc", provenAt = 1_024), seen.last(), "current as of head 9")
         collecting.cancel()
+    }
+
+    @Test
+    fun aBalanceProvenBeforeAnyHeadIsDatedIsKeptWithItsOwnBlocksTime() = runTest {
+        val engine = FakeEngineChain()
+        engine.base.snapshot = running(
+            head = 7, headTimestamp = null, ownHead = EngineSnapshot.Running.OwnHead(1_012, 12),
+        )
+        engine.base.proofs[address] = ProvenBalance("1", 7, time = 1_000)
+        val dated = DatedHeads(engine, this)
+        val reads = ProvenReads<Address, String>(
+            dated,
+            StandardTestDispatcher(testScheduler),
+            POLL,
+        ) { verified, key ->
+            verified.proveBalance(key)?.let { EngineReading.Proven(it.wei, it.blockNumber, null) }
+        }
+        val first = reads.observe(address).first { it is EngineReading.Proven }
+        assertEquals(EngineReading.Proven("1", 7, null, provenAt = 1_000), first)
     }
 
     private companion object {

@@ -145,23 +145,56 @@ class KeptInputsFileTest {
     }
 
     @Test
-    fun aValueWhoseHeadMovedDuringTheReadIsNotKeptAndAnOlderFeeHistoryIsNotDated() = runTest {
+    fun anAnswerBelowTheHeadIsKeptWithItsOwnBlockAndTime() = runTest {
+        // `latest` served a block below the light client's head, as from Swarm.
+        val chain = FakeTransactingChain()
+        chain.base.snapshot = running(head = 322, headTimestamp = 1_792_200_012)
+        chain.mined = 9
+        chain.minedAt = 321
+        chain.headTimes[321] = 1_792_200_000
+        chain.feeHistory = """{"oldestBlock":"0x141","baseFeePerGas":["0x10","0x10"],"reward":[["0x1","0x2","0x3"]]}"""
+        val kept = kept()
+        val inputs = EngineTransactionInputs(Network.SEPOLIA, chain, StandardTestDispatcher(testScheduler), kept = kept)
+
+        assertEquals(NonceReading.Read(9), inputs.minedNonce(Network.SEPOLIA, alice))
+        assertEquals(KeptNonce(9, 321, 1_792_200_000), kept.minedNonce(Network.SEPOLIA, alice))
+        val fees = inputs.fees(Network.SEPOLIA)
+        assertTrue(fees is FeeReading.Quoted)
+        assertEquals(KeptFees(fees.quote, 1_792_200_000), kept.fees(Network.SEPOLIA))
+    }
+
+    @Test
+    fun aBlockWhoseTimeIsNotKnownIsNeverDatedAsTheHead() = runTest {
         val chain = FakeTransactingChain()
         chain.base.snapshot = running(head = 321, headTimestamp = 1_792_200_000)
         chain.mined = 9
-        chain.onMinedNonce = { chain.base.snapshot = running(head = 322, headTimestamp = 1_792_200_012) }
+        chain.minedAt = 320
         // A history ending at block 299: older than the head it was read at.
         chain.feeHistory = """{"oldestBlock":"0x12a","baseFeePerGas":["0x10","0x10","0x10"],"reward":[["0x1","0x2","0x3"],["0x1","0x2","0x3"]]}"""
         val kept = kept()
         val inputs = EngineTransactionInputs(Network.SEPOLIA, chain, StandardTestDispatcher(testScheduler), kept = kept)
 
-        assertEquals(NonceReading.Read(9), inputs.minedNonce(Network.SEPOLIA, alice), "the answer is the same")
-        assertNull(kept.minedNonce(Network.SEPOLIA, alice), "a count of an unknown head is not kept")
+        inputs.minedNonce(Network.SEPOLIA, alice)
+        assertEquals(KeptNonce(9, 320, asOf = null), kept.minedNonce(Network.SEPOLIA, alice))
 
         val fees = inputs.fees(Network.SEPOLIA)
         assertTrue(fees is FeeReading.Quoted)
         assertEquals(299, fees.quote.blockNumber)
         assertEquals(KeptFees(fees.quote, asOf = null), kept.fees(Network.SEPOLIA), "kept, but not dated as the head")
+    }
+
+    @Test
+    fun theProofsOwnTimeDatesACount() = runTest {
+        val chain = FakeTransactingChain()
+        chain.base.snapshot = running(head = 322, headTimestamp = 1_792_200_012)
+        chain.mined = 9
+        chain.minedAt = 321
+        chain.minedTime = 1_792_200_000
+        val kept = kept()
+        val inputs = EngineTransactionInputs(Network.SEPOLIA, chain, StandardTestDispatcher(testScheduler), kept = kept)
+
+        inputs.minedNonce(Network.SEPOLIA, alice)
+        assertEquals(KeptNonce(9, 321, 1_792_200_000), kept.minedNonce(Network.SEPOLIA, alice))
     }
 
     @Test

@@ -22,7 +22,7 @@ version. On Android, Punicus takes JNA's classes from the libsodium bindings'
 JNA AAR instead of the engine's jar (the two would duplicate them), and the app
 re-states the strict pin as a constraint (`android-app/build.gradle.kts`). Entry point: `io.myotis.engine.Myotis` (`isAvailable()`,
 `newEngine()`, `defaultPorts(...)`); the consumer guide is
-`docs/android-library.md` in the Myotis repository.
+`docs/guides/android-library.md` in the Myotis repository.
 
 ## Where it comes from
 
@@ -56,7 +56,8 @@ consumer developed against an unreleased engine, Myotis's
   created where the `AppGraph` is built, with the engine's state directory
   under the app's private files (Android: `filesDir/myotis`; desktop: the
   app's data directory). Each host supplies its platform's ports (on Android,
-  the DNS servers of the active network, as the consumer guide shows).
+  DNS TXT lookups through the system's resolver, as the consumer guide
+  shows).
 - **Android:** the `:data` module's Android target is what resolves the AAR;
   minSdk 29, two ABIs — a build that ships other ABIs has no engine there.
   The engine's start belongs in a foreground service once sync runs in the
@@ -108,7 +109,7 @@ consumer developed against an unreleased engine, Myotis's
   (docs/networks.md, *The engine host*): a `ChainNode` per `Network`, created
   in the engine (`MyotisEngine.create`) when it is to run and unregistered
   (`MyotisEngine.stop`) when it is not. Each composition root creates it with
-  `MyotisHost.start(dataDir, dnsServers)` and runs `FollowNetworks` beside it,
+  `MyotisHost.start(dataDir, dnsTxtLookup)` and runs `FollowNetworks` beside it,
   which starts a network's light client while the network is on and an
   account or a screen needs it, and stops it 30 s after nothing does, or at
   once when it is turned off (`LightClientControl`). Its ports route each call
@@ -120,7 +121,9 @@ consumer developed against an unreleased engine, Myotis's
   its window closes. Android pauses every running light client's networking
   30 s after nothing holds the engine any more (a visible activity, the daily
   network-upgrade check) and resumes them with the next hold;
-  `AndroidDnsServers` supplies the active network's resolvers. After the last
+  `AndroidDnsTxtLookup` looks up the peer lists' TXT records through the
+  system's resolver (`DnsResolver.rawQuery`), so Private DNS and a VPN's DNS
+  apply, and no other resolver is asked (Myotis 0.1.28). After the last
   visible activity it waits 60 s instead, so a quick switch to another app
   (to copy an address, say) comes back to synced light clients: an expedited
   job (`GracePeriodJob`, Android 12 and later) holds the engine for that
@@ -144,13 +147,23 @@ consumer developed against an unreleased engine, Myotis's
   proof carried forward by verified BALs, Myotis's docs/address-activity.md),
   labelled with the block it answers at, up to 2 below the head; its
   `matchedBeaconSlot` attests that block's state root, so a code read anchors
-  to it as to a `stateRootMatch` (`accountProofAnchor`). A Myotis release
-  after 0.1.27 (its #994 and #995; the pinned 0.1.25 never reports it) may
-  answer an account or a storage slot from Swarm instead of a peer
-  (`verifyMethod` `swarmState`: proved on the device against the block's
-  attested state root); the adapter labels and anchors that as a
-  `stateRootMatch`. Whether Punicus reads state that way is decided with the
-  engine bump, and `.claude/rules/data-sources.md` says so first. While
+  to it as to a `stateRootMatch` (`accountProofAnchor`). From
+  Myotis 0.1.28 (its #994 and #995) the engine reads Ethereum from Swarm
+  before its peers on the desktop and Android (owner's decision, 2027-01-02;
+  `.claude/rules/data-sources.md`): state, light-client updates, blocks and
+  transactions. `MyotisHost` sets it before a chain starts
+  (`setSwarmSettingsJson`). Such an answer's `verifyMethod` is `swarmState`:
+  proved on the device against the block's attested state root, and labelled
+  and anchored as a `stateRootMatch`. `latest` is then the newest block Swarm
+  holds while that is at most 45 s old (`latestMaxAgeSeconds`, set to
+  `FRESH_HEAD_MS`), the same block for every method and for the status's head, so
+  that head can be below the light client's own. The status gives only the
+  latter's slot, so `DatedHeads` dates the head: from the accounts proven at it,
+  and until one is, as a slot per block after the last dated head, which is a
+  slot early for each slot missed since. At a start and after missed slots it
+  proves the zero address for the time alone. A kept mined
+  count is labelled with its proof's own block (`MinedCount`) and a fee quote
+  with the block its history ends at. While
   reads cannot be verified, the row shows why ("Syncing…", "Sync refused", "Not
   verified", "No light client"), with one exception: while there is no head
   to read at (not synced, asleep, a stale head, no proof peer), a balance
@@ -167,8 +180,8 @@ consumer developed against an unreleased engine, Myotis's
   amount. For a lenient draft (docs/lenient-mode.md) `EngineTransactionInputs`
   keeps each verified mined count and fee quote the same way, in
   `KeptInputsFile` (`kept-inputs.json`, another path the host passes): each
-  with the head it was read at, kept only when that head did not move during
-  the read, a fee quote dated only when its history ends at that head, and
+  with its own block, dated when that block's time is known (the proof's, or
+  that of a recent head), and
   rewritten when a count changes or a value is 25 blocks old. Why a node is
   down is written to stderr, with the engine's own log when it refused to
   start.
@@ -609,9 +622,9 @@ answered with an empty list.
     shape has it, or a number as the engine's other verified-read shapes
     carry theirs), when the engine reports it from the walk that verified
     the block's header, dates the event (`IndexedLog.blockTimestamp`); the
-    Activity dates and orders its rows by it. From an engine that does not
-    report it (none does as of Myotis 0.1.25; Myotis #940 asks for it),
-    the block's header is read instead (`EngineBlockTimes`): the verified
+    Activity dates and orders its rows by it. Myotis reports it from
+    0.1.26 on (its #940), for a log indexed earlier once the engine has dated
+    it in the background. For a log without it, the block's header is read instead (`EngineBlockTimes`): the verified
     `getBlockByNumber` without transactions, as for the finalized block's
     time, taken only when its `number` is the block and its `hash` the
     log's block hash. `getBlockByNumber` serves one header window anchored
@@ -809,7 +822,7 @@ user to update — before it, and, after it, nothing else.
   applied checkpoint is said with its operators and the peers that confirmed
   it. The remembered choice (`setStaleAnchorPolicy`) is not used: Punicus
   asks each time. The engine has it from Myotis 0.1.21; pinned
-  at 0.1.25.
+  at 0.1.28.
 - **A parameter that can change the answer is applied or refused**, never
   accepted and ignored — the Myotis rule, and the reason a port's contract
   spells out what each argument does.

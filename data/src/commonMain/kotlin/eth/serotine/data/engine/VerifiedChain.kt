@@ -68,6 +68,12 @@ internal interface VerifiedChain {
      * engine that offers no such read. Blocks, bounded by the engine.
      */
     fun blockByNumber(number: Long): String? = null
+
+    /**
+     * When block [number] was produced (unix seconds), if it was a recent verified head ([DatedHeads]);
+     * null for any other. Never blocks and reads nothing.
+     */
+    fun headTime(number: Long): Long? = null
 }
 
 /** A verified call's answer. */
@@ -88,9 +94,15 @@ internal sealed interface CallOutcome {
 
 /**
  * A balance in decimal wei, proven at [blockNumber], the block the proof anchors to, whose hash
- * is [blockHash] when the engine proved it (lower-case `0x` hex).
+ * is [blockHash] when the engine proved it (lower-case `0x` hex), produced at [time] (unix seconds) when the
+ * engine's proof dates it.
  */
-internal data class ProvenBalance(val wei: String, val blockNumber: Long, val blockHash: String? = null)
+internal data class ProvenBalance(
+    val wei: String,
+    val blockNumber: Long,
+    val blockHash: String? = null,
+    val time: Long? = null,
+)
 
 /**
  * A storage word as 64 lower-case hex digits ([valueHex]; all zero for an empty slot), shown as
@@ -115,7 +127,7 @@ internal sealed interface ProofAnchor {
     /**
      * The state root of the account's block is the one the beacon slot [slot] attests: a proof
      * matched it, (Myotis 0.1.20's `blockAccessList`) verified block access lists carried an
-     * earlier proof's state to that block, or (`swarmState`, a Myotis release after 0.1.27) the engine rebuilt
+     * earlier proof's state to that block, or (`swarmState`, from Myotis 0.1.28) the engine rebuilt
      * that root from the state dataset on Swarm.
      */
     data class Attested(val slot: Long) : ProofAnchor
@@ -215,7 +227,16 @@ internal sealed interface EngineSnapshot {
          * [finalizedBlock], or an older one until its header is had; null while none was.
          */
         val finalizedHeader: FinalizedBlock?,
+        /**
+         * The light client's own head, where [headBlock] can be below it and [headTimestamp] is so unknown:
+         * the head is not later. [DatedHeads] dates it, at times a slot or two early until a proof says
+         * ([DatedHeads]). Null everywhere else.
+         */
+        val ownHead: OwnHead? = null,
     ) : EngineSnapshot {
+
+        /** The light client's own head: produced at [time] (unix seconds), on a chain of [secondsPerSlot]. */
+        data class OwnHead(val time: Long, val secondsPerSlot: Long)
 
         /**
          * The head reads can be verified at, or null when none can: synced, awake, with a

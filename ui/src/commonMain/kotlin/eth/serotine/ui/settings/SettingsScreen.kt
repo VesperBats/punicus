@@ -427,8 +427,8 @@ private const val ADDRESS_INDEX_TITLE = "Account history from the addr1 index"
 private const val ADDRESS_INDEX_TEXT = "Experimental, on by default. Activity also lists the entries of the addr1 " +
     "index on Swarm, each checked against the chain before it is listed. Whether entries are missing rests on the " +
     "importer. While it is on, Swarm peers see your IP address and which part of the index is read, not through " +
-    "Tor, and archive peers learn which past blocks matter to you (privacy policy). Turn it off here to keep them " +
-    "from it."
+    "Tor, and archive peers learn which past blocks matter to you (privacy policy). Turn it off here to keep this " +
+    "history from them. Ethereum's other reads ask Swarm peers too, until Ethereum is off under Networks."
 
 /**
  * The experimental addr1 history's switch: the whole row toggles it, or, greyed out, says what it needs through

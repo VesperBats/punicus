@@ -46,7 +46,8 @@ figure reaches a signature, and nothing on the tab can be acted on.
 - **The app's own connections**, `AppTrafficCounters`: the text of the
   relay's WebSocket frames and CoW's request and response bodies, as UTF-8.
 - **Not counted**: IP, TCP and UDP headers; TLS; WebSocket framing and HTTP
-  headers; the address history's Swarm reader, fresh checkpoints and Tor,
+  headers; the engine's Swarm node (Ethereum's reads from Swarm and the
+  address history), fresh checkpoints and Tor,
   which the engine does not count yet. The figures are a floor. With several
   networks running, the engine shares the consensus layer's discovery
   (discv5) out evenly among them.

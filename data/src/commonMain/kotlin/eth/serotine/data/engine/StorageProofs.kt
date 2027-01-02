@@ -21,7 +21,7 @@ package eth.serotine.data.engine
  *   [finalizedBlockNumber] only bounds the block shown from below. That number is shown, never
  *   relied on: whether two proofs are of one state is the anchor's to say. A block of 0, or one
  *   below the finalized block, is no label.
- * - `swarmState` (a Myotis release after 0.1.27): read from the state dataset on Swarm instead of a peer, and
+ * - `swarmState` (from Myotis 0.1.28, while it is set to read from Swarm): read from the state dataset on Swarm instead of a peer, and
  *   proved on the device against the same attested state root; labelled as a `stateRootMatch`.
  * - Any other match (none, below the finalized slot, above the resolved head): null.
  */
@@ -58,7 +58,7 @@ internal fun storageProofLabel(
  * verified block access lists, no proof fetched; its docs/address-activity.md) is anchored as a
  * `stateRootMatch` is: its [matchedBeaconSlot] is the attestation of the state root of the block
  * it answers at, so it names the same state a storage proof matched at that slot does. So is a
- * `swarmState` answer (a Myotis release after 0.1.27): the engine read the account from the state dataset on
+ * `swarmState` answer (from Myotis 0.1.28, while it is set to read from Swarm): the engine read the account from the state dataset on
  * Swarm and rebuilt that block's attested state root from it.
  */
 internal fun accountProofAnchor(verifyMethod: String?, matchedBeaconSlot: Long, blockNumber: Long): ProofAnchor? =
