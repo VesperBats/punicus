@@ -130,7 +130,7 @@ class StorageProofsTest {
 
     @Test
     fun aReadAnsweredFromSwarmIsLabelledAndAnchoredAsAProofAgainstTheSameRoot() {
-        // A Myotis release after 0.1.27: proved on the device against the block's attested state root.
+        // Myotis 0.1.28: proved on the device against the block's attested state root.
         assertEquals(label(), label(method = "swarmState"))
         assertNull(label(method = "swarmState", matched = 11_378_900), "below the finalized slot")
         assertNull(label(method = "swarmState", peerBlock = 0))

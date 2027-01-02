@@ -68,8 +68,8 @@ by Punicus.
 - Following an account's history fetches the receipts of the blocks that
   mention it, which tells the serving peer which blocks matter to you.
 
-To find peers, the light client also uses your network's DNS servers. They
-see those lookups, not your accounts.
+To find peers, the light client also asks your device's own DNS resolver. It
+sees those lookups, not your accounts.
 
 ### Checkpoint servers (only if you ask for a fresh checkpoint)
 

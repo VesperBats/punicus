@@ -60,11 +60,12 @@ import io.myotis.api.EnsRoot
 import io.myotis.api.LifecycleState
 import io.myotis.api.MyotisEngine
 import io.myotis.api.NetworkMetering
-import io.myotis.api.ports.DnsServers
+import io.myotis.api.ports.DnsTxtLookup
 import io.myotis.api.ports.EnginePorts
 import io.myotis.engine.Myotis
 import io.myotis.engine.ports.DefaultEnginePorts
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
@@ -110,7 +111,7 @@ import kotlinx.coroutines.withContext
  */
 class MyotisHost private constructor(
     private val dataDir: File,
-    private val dnsServers: DnsServers?,
+    private val dnsTxtLookup: DnsTxtLookup?,
     lastBalancesPath: String?,
     private val debugLog: ((String) -> Unit)?,
     private val apiLog: LogSink?,
@@ -497,7 +498,7 @@ class MyotisHost private constructor(
             return null
         }
         val created = try {
-            Myotis.newEngine()
+            Myotis.newEngine().also(::readFromPeersAlone)
         } catch (e: Throwable) {
             // A native library that loads but cannot run (a missing symbol, an ABI mismatch).
             report("the engine failed to load: $e")
@@ -793,7 +794,7 @@ class MyotisHost private constructor(
             val dir = dataDir.toPath()
             // One directory for every network's default ports and the engine: the ports name each
             // network's peer caches and sync snapshot apart (`peers-gnosis.cache`).
-            val ports = Myotis.defaultPorts(engine, dir, dir, name, dnsServers)
+            val ports = Myotis.defaultPorts(engine, dir, dir, name, dnsTxtLookup)
             // No CCIP-Read gateway: an off-chain ENS answer (EIP-3668) comes from an HTTP gateway the
             // resolver names, an off-chain source no ruling allows, and the request would tell it the
             // name and this device's address. With none, the engine refuses such a name, and says so.
@@ -802,7 +803,7 @@ class MyotisHost private constructor(
                 defaults.keyStore(),
                 defaults.peerCache(),
                 defaults.clPeerCache(),
-                defaults.dnsServers(),
+                defaults.dnsTxtLookup(),
                 null,
                 defaults.logger(),
                 defaults.clock(),
@@ -1121,9 +1122,10 @@ class MyotisHost private constructor(
          * A host for the networks' light clients with their state under [dataDir]. Nothing runs
          * until [set] starts a network, on the control thread: loading the native library,
          * creating the engine and starting a chain all block, and none of it may run on a
-         * caller's main thread. [dnsServers] returns the host's resolver IPs for EIP-1459 peer
-         * discovery, which a mobile host must supply (null where the engine reads the system's);
-         * a plain function, so no Myotis type leaves this module. [debugLog] takes the adapters'
+         * caller's main thread. [dnsTxtLookup] returns the TXT records at a name, for EIP-1459 peer
+         * discovery, and throws an [IOException] when the resolver did not say; a mobile host must
+         * supply it, over the system's own resolver (null where the engine asks the system's itself).
+         * A plain function, so no Myotis type leaves this module. [debugLog] takes the adapters'
          * diagnostics and, while the engine runs, the engine's own log ([EngineLogPump]): a debug
          * build's log, null in a release build. Public chain data only; no key material is on any
          * path that writes to it. [lastBalances] is the file the balances last verified are kept
@@ -1143,7 +1145,7 @@ class MyotisHost private constructor(
          */
         fun start(
             dataDir: File,
-            dnsServers: (() -> List<String>)? = null,
+            dnsTxtLookup: ((String) -> List<String>)? = null,
             lastBalances: String? = null,
             debugLog: ((String) -> Unit)? = null,
             apiLog: LogSink? = null,
@@ -1153,7 +1155,7 @@ class MyotisHost private constructor(
             blockTimes: String? = null,
         ): MyotisHost = MyotisHost(
             dataDir,
-            dnsServers?.let { servers -> DnsServers { servers() } },
+            dnsTxtLookup?.let(::txtLookupPort),
             lastBalances,
             debugLog,
             apiLog,
@@ -1163,6 +1165,26 @@ class MyotisHost private constructor(
             blockTimes,
         )
     }
+}
+
+/** [lookup] as the engine's port: an [IOException] is the resolver not saying, which the engine respects. */
+private fun txtLookupPort(lookup: (String) -> List<String>) = DnsTxtLookup { name ->
+    try {
+        lookup(name)
+    } catch (e: IOException) {
+        throw DnsTxtLookup.Refused(e.message, e)
+    }
+}
+
+/**
+ * Turns off [engine]'s reading of chain data from Swarm, before any chain starts. From Myotis 0.1.28 it is
+ * on by default for Ethereum; whether Punicus reads that way is the owner's to decide (docs/embedding-myotis.md,
+ * *Verified balances*), and until then it reads from the network's own peers. The address history has its own settings, which this leaves alone. Throws when the engine does not
+ * take it: an engine that would ask Swarm peers all the same is not used.
+ */
+private fun readFromPeersAlone(engine: MyotisEngine) {
+    val answer = engine.setSwarmSettingsJson("{}")
+    check(answer.trim() == "{}") { "it refused to read from its peers alone: $answer" }
 }
 
 /**
