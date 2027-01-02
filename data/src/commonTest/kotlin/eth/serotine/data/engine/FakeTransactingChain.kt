@@ -21,12 +21,18 @@ internal class FakeTransactingChain(val base: FakeChain = FakeChain()) : Transac
 
     var mined: Long? = null
 
-    /** Run as each mined count is read, before it answers: what a test moves the head with. */
-    var onMinedNonce: (() -> Unit)? = null
+    /** The block the mined count is of, and its time as the proof has it; unset, the head's and none. */
+    var minedAt: Long? = null
+    var minedTime: Long? = null
 
-    override fun minedNonce(address: Address): Long? = answer {
-        onMinedNonce?.invoke()
-        mined
+    /** Blocks that were heads recently, with their times. */
+    val headTimes = mutableMapOf<Long, Long>()
+
+    override fun headTime(number: Long): Long? = headTimes[number]
+
+    override fun minedNonce(address: Address): MinedCount? = answer {
+        val block = minedAt ?: (base.snapshot as EngineSnapshot.Running).headBlock
+        mined?.let { MinedCount(it, block, minedTime) }
     }
 
     /** What each fee history read answers; unset, [feeHistory]. */

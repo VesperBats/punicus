@@ -68,7 +68,7 @@ internal class LoggedChain(
             inner.pendingNonce(address)
         }
 
-    override fun minedNonce(address: Address): Long? =
+    override fun minedNonce(address: Address): MinedCount? =
         request("getTransactionCount", { "address=${address.hex}, block=latest" }, ::answered) {
             inner.minedNonce(address)
         }

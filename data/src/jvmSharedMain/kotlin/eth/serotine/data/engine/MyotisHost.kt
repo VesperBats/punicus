@@ -498,7 +498,7 @@ class MyotisHost private constructor(
             return null
         }
         val created = try {
-            Myotis.newEngine().also(::readFromPeersAlone)
+            Myotis.newEngine().also(::readFromSwarmFirst)
         } catch (e: Throwable) {
             // A native library that loads but cannot run (a missing symbol, an ABI mismatch).
             report("the engine failed to load: $e")
@@ -550,7 +550,8 @@ class MyotisHost private constructor(
         /** The handle, each request written to [apiLog] when there is one, its status reads shared. */
         private val chain: EngineChain = handleChain.let { handle ->
             val logged = apiLog?.let { LoggedChain(handle, it) } ?: handle
-            SharedSnapshots(FinalizedHeaders(logged, FinalizedTimes(headerScope)), SNAPSHOT_REUSE)
+            val dated = DatedHeads(logged, headerScope)
+            SharedSnapshots(FinalizedHeaders(dated, FinalizedTimes(headerScope)), SNAPSHOT_REUSE)
         }
 
         /**
@@ -870,11 +871,14 @@ class MyotisHost private constructor(
                 // payload's timestamp (genesis + slot × seconds per slot): verified data only. The
                 // optimistic slot is the head block's own, not the later signature slot (Myotis #658).
                 val slot = handle.beaconStatus()?.optimisticSlot() ?: 0
-                val headTimestamp = if (slot > 0 && running.genesisTime > 0 && running.secondsPerSlot > 0) {
+                val slotTime = if (slot > 0 && running.genesisTime > 0 && running.secondsPerSlot > 0) {
                     running.genesisTime + slot * running.secondsPerSlot
                 } else {
                     null
                 }
+                // While state is read from Swarm, the head block is the one `latest` is served at, and the slot
+                // is still the light client's own head's, which can be later: DatedHeads dates the head.
+                val fromSwarm = status.swarm()?.state() == true
                 return EngineSnapshot.Running(
                     phase = when (status.beaconState()) {
                         BeaconState.SYNCING -> EngineSnapshot.Phase.SYNCING
@@ -890,13 +894,14 @@ class MyotisHost private constructor(
                     huntingLightClientServers = status.lcHunting(),
                     proofPeers = status.snapServingPeers(),
                     headBlock = status.optimisticBlockNumber(),
-                    headTimestamp = headTimestamp,
+                    headTimestamp = slotTime.takeUnless { fromSwarm },
                     headAgeMs = status.verifiedHeadAgeMs(),
                     wsBoundPeriods = status.wsBoundPeriods(),
                     upgrade = status.upgradeAdvisory()?.toNetworkUpgrade(),
                     finalizedBlock = status.finalizedBlockNumber(),
                     // Filled by FinalizedHeaders, which reads the header through this chain.
                     finalizedHeader = null,
+                    headNotAfter = slotTime.takeIf { fromSwarm },
                 )
             }
 
@@ -996,9 +1001,17 @@ class MyotisHost private constructor(
                 return handle.reads().getTransactionCount(address.bytes(), "pending")
             }
 
-            override fun minedNonce(address: Address): Long? {
+            // requestAccount, as for a balance: it says which block the count is of, and when that was.
+            override fun minedNonce(address: Address): MinedCount? {
                 val handle = (state as? ChainState.Running)?.handle ?: return null
-                return handle.reads().getTransactionCount(address.bytes(), "latest")
+                val result = handle.requestAccount(address.hex)
+                if (result.failReason() != null || result.verifyMethod() == null) return null
+                // A proven absence is a count of zero.
+                return MinedCount(
+                    if (result.exists()) result.nonce() else 0,
+                    result.blockNumber(),
+                    result.blockTimestamp().takeIf { it > 0 },
+                )
             }
 
             override fun feeHistory(blocks: Int, percentiles: DoubleArray): String? {
@@ -1177,15 +1190,20 @@ private fun txtLookupPort(lookup: (String) -> List<String>) = DnsTxtLookup { nam
 }
 
 /**
- * Turns off [engine]'s reading of chain data from Swarm, before any chain starts. From Myotis 0.1.28 it is
- * on by default for Ethereum; whether Punicus reads that way is the owner's to decide (docs/embedding-myotis.md,
- * *Verified balances*), and until then it reads from the network's own peers. The address history has its own settings, which this leaves alone. Throws when the engine does not
- * take it: an engine that would ask Swarm peers all the same is not used.
+ * Has [engine] read Ethereum from Swarm before its peers, before any chain starts (owner's decision, 2027-01-02;
+ * `.claude/rules/data-sources.md`, *Ethereum is read from Swarm first*). Every answer is verified on the device as
+ * a peer's is. Its `latest` may then be a block below the light client's own head, but never one older than
+ * [EngineSnapshot.FRESH_HEAD_MS], past which Punicus calls a head stale; the engine's own limit would be 60 s. An
+ * engine that does not take it has no Swarm reader and reads from its peers alone, said on stderr.
  */
-private fun readFromPeersAlone(engine: MyotisEngine) {
-    val answer = engine.setSwarmSettingsJson("{}")
-    check(answer.trim() == "{}") { "it refused to read from its peers alone: $answer" }
+private fun readFromSwarmFirst(engine: MyotisEngine) {
+    val answer = engine.setSwarmSettingsJson(SWARM_FIRST)
+    if (answer.trim() != "{}") System.err.println("Punicus: the engine does not read from Swarm: $answer")
 }
+
+/** Every dataset of Myotis 0.1.28's `setSwarmSettingsJson`; one left out would be off. */
+private const val SWARM_FIRST = """{"state":true,"lightClient":true,"blocks":true,"transactions":true,""" +
+    """"latestMaxAgeSeconds":${EngineSnapshot.FRESH_HEAD_MS / 1_000}}"""
 
 /**
  * Why there is no light client, on stderr (logcat's System.err on Android): the one fact a

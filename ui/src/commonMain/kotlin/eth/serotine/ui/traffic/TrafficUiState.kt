@@ -40,8 +40,8 @@ data class TrafficRow(val period: String, val received: String, val sent: String
 /** What the tab says about what it counts, under the figures. */
 internal val TRAFFIC_NOTES = listOf(
     "The light clients' bytes are counted by the engine on the wire: execution layer (devp2p, discv4) and " +
-        "consensus layer (libp2p, discv5). Not counted: IP, TCP and UDP headers, the address history's Swarm " +
-        "reader, fresh checkpoints and Tor. The figures are a floor.",
+        "consensus layer (libp2p, discv5). Not counted: IP, TCP and UDP headers, what is read from " +
+        "Swarm, fresh checkpoints and Tor. The figures are a floor.",
     "With several networks running, the consensus layer's discovery (discv5) is shared out evenly among them.",
     "The app's own connections count the bodies of what they send and receive, not headers or encryption.",
     "This week starts on Monday and this month on the 1st, local time. About two months are kept on this " +

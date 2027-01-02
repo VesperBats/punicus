@@ -175,6 +175,8 @@ internal class FakeEngineChain(
     val transacting: FakeTransactingChain = FakeTransactingChain(base),
     val index: FakeLogIndexChain = FakeLogIndexChain(base),
 ) : EngineChain, TransactingChain by transacting, LogIndexChain by index {
+    override fun headTime(number: Long): Long? = transacting.headTime(number)
+
     /** What each balance proof does before it answers: a test's time passing. */
     var takes: () -> Unit = {}
 

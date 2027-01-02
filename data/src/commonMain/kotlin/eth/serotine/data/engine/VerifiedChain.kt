@@ -68,6 +68,12 @@ internal interface VerifiedChain {
      * engine that offers no such read. Blocks, bounded by the engine.
      */
     fun blockByNumber(number: Long): String? = null
+
+    /**
+     * When block [number] was produced (unix seconds), if it was a recent verified head ([DatedHeads]);
+     * null for any other. Never blocks and reads nothing.
+     */
+    fun headTime(number: Long): Long? = null
 }
 
 /** A verified call's answer. */
@@ -215,6 +221,11 @@ internal sealed interface EngineSnapshot {
          * [finalizedBlock], or an older one until its header is had; null while none was.
          */
         val finalizedHeader: FinalizedBlock?,
+        /**
+         * When the light client's own head was produced (unix seconds), where [headBlock] can be below it and
+         * [headTimestamp] is so unknown: the head is not later. [DatedHeads] dates it. Null everywhere else.
+         */
+        val headNotAfter: Long? = null,
     ) : EngineSnapshot {
 
         /**

@@ -7,7 +7,7 @@ package eth.serotine.data.engine
  * What a record says is not trusted here or by its caller: the engine checks the signature of the
  * EIP-1459 tree the records make up.
  */
-object DnsTxtMessage {
+internal object DnsTxtMessage {
 
     /** TXT's IANA record type. `DnsResolver` has no constant for it. */
     const val TYPE_TXT = 16

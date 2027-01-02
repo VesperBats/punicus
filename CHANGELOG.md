@@ -17,8 +17,15 @@ and issues of this repository.
   releases of Punicus can no longer verify Ethereum. The engine also dates
   the logs of its index from their blocks' verified headers, no longer lets a
   silent peer hold up reads, and moves the embedded checkpoints to
-  2026-12-29. This Myotis release can read Ethereum's state from Swarm before
-  asking peers; Punicus leaves that off.
+  2026-12-29.
+- On the desktop and Android, Ethereum is read from the Swarm network first
+  and from Ethereum's peers where Swarm does not deliver: balances and other
+  state, blocks, and where a transaction was mined. Every answer is still
+  verified on the device. Swarm peers see your IP address and can often tell
+  which accounts you look at; this runs on mobile data too, and its bytes are
+  not in the Traffic tab. The embedded Swarm node now runs while Ethereum's
+  light client does, and a crash in it would end the app. Turning Ethereum
+  off in Settings → Networks stops it. Not on iOS.
 - On Android, the light client's search for peers in DNS goes through the
   system's resolver, so Private DNS, a VPN's DNS and per-app rules apply to
   it. Before, it asked the network's DNS servers directly.

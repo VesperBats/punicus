@@ -6,6 +6,8 @@ import android.os.CancellationSignal
 import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
@@ -13,9 +15,15 @@ import java.util.concurrent.TimeoutException
  * DNS TXT lookups for the engine's EIP-1459 peer discovery, which the host supplies to
  * [MyotisHost.start] (docs/guides/android-library.md in Myotis): through the system's own resolver on
  * the active network, so Private DNS, a VPN's DNS and per-app network rules apply. No other resolver
- * is ever asked. Blocking, called on the engine's threads, several at a time; holds no state.
+ * is ever asked. Blocking, called on the engine's threads, several at a time; never on the main thread,
+ * which the platform delivers the answer through. Each answer is read and parsed on a thread of this class.
  */
 class AndroidDnsTxtLookup : (String) -> List<String> {
+
+    /** Reads the answers, off the main thread; gone while there are none. */
+    private val answers = ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, LinkedBlockingQueue()) { task ->
+        Thread(task, "dns-txt").apply { isDaemon = true }
+    }.apply { allowCoreThreadTimeOut(true) }
 
     /** The TXT records at [name], empty when it has none; an [IOException] when the resolver did not say. */
     override fun invoke(name: String): List<String> {
@@ -41,6 +49,7 @@ class AndroidDnsTxtLookup : (String) -> List<String> {
     @SuppressLint("WrongConstant")
     private fun query(name: String, cancel: CancellationSignal, answer: CompletableFuture<List<String>>) {
         val callback = object : DnsResolver.Callback<ByteArray> {
+            // Nothing here throws, DnsTxtMessage included: an exception would end the app.
             override fun onAnswer(message: ByteArray, rcode: Int) {
                 when {
                     DnsTxtMessage.truncated(message) -> answer.completeExceptionally(IOException("a truncated answer"))
@@ -61,7 +70,7 @@ class AndroidDnsTxtLookup : (String) -> List<String> {
                 DnsResolver.CLASS_IN,
                 DnsTxtMessage.TYPE_TXT,
                 DnsResolver.FLAG_NO_CACHE_LOOKUP,
-                Runnable::run, // the callback only reads one message
+                answers,
                 cancel,
                 callback,
             )

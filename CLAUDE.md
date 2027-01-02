@@ -282,6 +282,9 @@ rulings to the screens.
 
 - The only source of chain data is the embedded Myotis engine. HTTP to a node
   is for debugging only.
+- On the desktop and Android the engine reads Ethereum from Swarm first, each
+  answer verified on the device, then from its peers (owner's decision,
+  2027-01-02).
 - The engine asks the checkpoint-sync servers for a fresh checkpoint only at
   a stale checkpoint and on the user's tap; it is a trust anchor, never chain
   state (owner's request, 2026-11-14).

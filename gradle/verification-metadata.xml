@@ -3306,10 +3306,10 @@
       </component>
       <component group="eth.myotis" name="myotis-engine-natives-darwin-aarch64" version="0.1.28">
          <artifact name="myotis-engine-natives-darwin-aarch64-0.1.28.jar">
-            <sha256 value="f7eee70aca1bf6a6c3725afb806af3d63fe3c902124ba743c988d6eb1c282671" origin="Taken from the attested v0.1.28 maven-repo.zip (engine-library.yml at 7fba5609), equal to maven-repo's .sha256; macos-arm64 had no runner"/>
+            <sha256 value="f7eee70aca1bf6a6c3725afb806af3d63fe3c902124ba743c988d6eb1c282671" origin="Taken from maven-repo and its .sha256, equal to the attested v0.1.28 maven-repo.zip (engine-library.yml at 73731e6c)"/>
          </artifact>
          <artifact name="myotis-engine-natives-darwin-aarch64-0.1.28.pom">
-            <sha256 value="a4eb8ea796eedf4f46ed371364acad61fe21d28e2c0af89e1623de0b560888bf" origin="Taken from the attested v0.1.28 maven-repo.zip (engine-library.yml at 7fba5609), equal to maven-repo's .sha256; macos-arm64 had no runner"/>
+            <sha256 value="a4eb8ea796eedf4f46ed371364acad61fe21d28e2c0af89e1623de0b560888bf" origin="Taken from maven-repo and its .sha256, equal to the attested v0.1.28 maven-repo.zip (engine-library.yml at 73731e6c)"/>
          </artifact>
       </component>
       <component group="eth.myotis" name="myotis-engine-natives-darwin-x86-64" version="0.1.20">

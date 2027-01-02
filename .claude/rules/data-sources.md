@@ -1,5 +1,5 @@
 ---
-description: "Data sources. The embedded engine is the only source of chain data; the three networks; Chainlink prices; the built-in token list; the built-in clear-signing descriptors; Safe co-signing without a service; history from the log index, and verified addr1 rows from Swarm on the desktop and Android; an account's NFTs, on chain only; swaps on Uniswap and CoW; CoW's order API; dApp connections over WalletConnect."
+description: "Data sources. The embedded engine is the only source of chain data; Ethereum read from Swarm first; the three networks; Chainlink prices; the built-in token list; the built-in clear-signing descriptors; Safe co-signing without a service; history from the log index, and verified addr1 rows from Swarm on the desktop and Android; an account's NFTs, on chain only; swaps on Uniswap and CoW; CoW's order API; dApp connections over WalletConnect."
 paths:
   - "domain/**/*"
   - "data/**/*"
@@ -22,6 +22,31 @@ rulings to the screens.
 The embedded Myotis engine (devp2p/libp2p inside it). Calling a node over
 HTTP may be used for debugging only. It is never a production path (the
 Myotis rule, carried over).
+
+## Ethereum is read from Swarm first, then from peers
+
+(Owner's decision, 2027-01-02, with the move to Myotis 0.1.28: "Turn it on in
+this upgrade".)
+
+- On the desktop and on Android the engine asks Swarm before its peers for
+  Ethereum mainnet's state, light-client updates, blocks and transactions,
+  through its own embedded light node (`MyotisEngine.setSwarmSettingsJson`,
+  set in `MyotisHost`). Gnosis Chain, Sepolia and iOS read from peers alone.
+- Nothing is trusted for it: each answer is checked on the device against a
+  block the light client verified, as a peer's is, and where Swarm lacks the
+  data, is slow or fails the check the peers are asked. Punicus adds no Swarm
+  client, no gateway and no HTTP.
+- **What others learn.** Swarm peers see the device's IP address, and can
+  tell from what is asked which accounts it looks at. The node runs while
+  Ethereum's light client does, on any connection, mobile data included, and
+  not through Tor. The privacy policy says so.
+- A panic in that node ends the app, as the next Swarm section records for
+  the address history. Myotis's full audit of it is open (Myotis #1015).
+- How it is applied, not part of the decision: `latest` may be a block or so
+  below the light client's head, never one older than 45 s
+  (`EngineSnapshot.FRESH_HEAD_MS`, past which a head is stale; the engine's
+  own limit is 60 s). So the light client's head slot alone never dates that
+  block: `DatedHeads` does. There is no switch for it in Settings.
 
 ## Networks: Ethereum and Gnosis Chain beside Sepolia, one chain per account
 
@@ -374,7 +399,9 @@ contradicted entries and what others learn.)
   wallet, outbox sends and dApp sessions included; the owner accepts that
   for Android too, with the setting on by default (owner's decision,
   2026-11-25, on #367). The node runs only for a read, so with the setting
-  off it never runs. The changelog says so.
+  off it never runs for the history. The changelog says so. Since 2027-01-02
+  it also runs for Ethereum's reads, whatever this setting (*Ethereum is read
+  from Swarm first, then from peers*, above).
 - **What was read is kept between runs** (owner's request, 2026-11-25:
   "Make the downloaded list persistent. The results will never change. So
   it's ok to store them locally. And prepend the newest txs on the next

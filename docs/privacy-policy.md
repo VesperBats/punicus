@@ -4,7 +4,7 @@ Punicus is a wallet app for Ethereum accounts and Safe accounts. It runs on
 your device. This page says what it keeps there and what reaches anyone else.
 Its developer runs no server for Punicus and receives nothing from the app.
 
-Last updated: 2026-11-25.
+Last updated: 2027-01-02.
 
 ## What Punicus does not do
 
@@ -68,8 +68,28 @@ by Punicus.
 - Following an account's history fetches the receipts of the blocks that
   mention it, which tells the serving peer which blocks matter to you.
 
-To find peers, the light client also asks your device's own DNS resolver. It
-sees those lookups, not your accounts.
+To find peers, the light client also looks up the networks' peer lists in DNS,
+through the DNS service your device is set to use: your network's servers, or
+those of your Private DNS or VPN provider. That service sees those lookups, not
+your accounts.
+
+### Swarm peers (on the desktop and Android, while Ethereum is on)
+
+On the desktop and on Android the light client asks Swarm, a peer-to-peer
+storage network, for Ethereum's data before it asks the peers above:
+balances and other state, blocks, and where a transaction was mined. It
+checks every answer on your device, and asks the peers above when Swarm does
+not have it.
+
+- The light client's own Swarm node is connected to Swarm peers while
+  Ethereum is on and its light client runs, on whatever connection the device
+  has, mobile data included. They see your device's IP address.
+- A Swarm peer that serves a read learns which piece of the data was asked
+  for. From several of them it can often tell which account you look at.
+- That node does not go through Tor. Its bytes are not in the Traffic tab.
+- The Swarm peers are not run by Punicus. Gnosis Chain and Sepolia are not
+  read this way, and neither is anything on iOS. Turning Ethereum off in
+  Settings → Networks stops it.
 
 ### Checkpoint servers (only if you ask for a fresh checkpoint)
 
@@ -117,7 +137,7 @@ peer-to-peer storage network, by an importer whose key the release pins:
 one key per network, for Ethereum and for Gnosis Chain (Sepolia has none).
 The one setting covers both.
 Nothing is read while the release pins no importer key, or while the app's
-engine has no Swarm reader. To keep the peers below from learning anything,
+engine has no Swarm reader. To keep the peers below from learning this,
 turn the setting off in Settings → Experimental before you open an account's
 Activity: turned off, it stays off.
 
@@ -139,7 +159,7 @@ Activity: turned off, it stays off.
   again asks Swarm peers only for the newest part of the account's index,
   and archive peers only for the blocks of entries not checked before.
 - The Swarm peers and archive peers are not run by Punicus. With the setting
-  turned off, none of this happens.
+  turned off, none of this happens; the reads from Swarm above do.
 
 ### Another wallet app (only if you hand a transfer to one)
 
@@ -156,7 +176,8 @@ IP address. Their privacy policies apply.
   checkpoint servers are never contacted.
 - Keep Uniswap as the swap venue, and CoW is never contacted.
 - Turn the experimental addr1 history off (Settings →
-  Experimental), and no Swarm peer is asked for your history.
+  Experimental), and no Swarm peer is asked for your history. Ethereum's
+  other reads from Swarm stop with Ethereum itself (Settings → Networks).
 - Remove an account or the app to delete what is stored for it: removing an
   account also takes it out of what each site remembers, and the last
   account of a per-app address takes its links to other sites with it. If

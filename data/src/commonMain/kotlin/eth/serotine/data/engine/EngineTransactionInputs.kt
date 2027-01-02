@@ -27,7 +27,7 @@ import kotlinx.coroutines.delay
  * starting a read that could end past [feeWait] from the first, given the [engineFeeWait] the
  * engine itself may take, measured on [timeSource].
  *
- * Each verified mined count and fee quote is kept in [kept], with the head it was read at, for a
+ * Each verified mined count and fee quote is kept in [kept], with its own block and that block's time, for a
  * lenient draft after a restart (docs/lenient-mode.md); null keeps none. Keeping it never changes
  * the answer.
  */
@@ -49,15 +49,14 @@ class EngineTransactionInputs internal constructor(
     }
 
     override suspend fun minedNonce(network: Network, account: Address): NonceReading {
-        val (reading, head) = ask(network, { Answered(NonceReading.Unavailable(it), null) }) { chain ->
-            val before = chain.readableHeadAt()
-            val reading = chain.minedNonce(account)?.takeIf { it >= 0 }?.let(NonceReading::Read)
-                ?: NonceReading.Unavailable(ReadUnavailable.UNPROVEN)
-            // The engine reads at `latest`: the head the answer is of is known only while it did not move.
-            Answered(reading, before?.takeIf { it == chain.readableHeadAt() })
+        val (reading, at) = ask(network, { Answered(NonceReading.Unavailable(it), null) }) { chain ->
+            val mined = chain.minedNonce(account)?.takeIf { it.count >= 0 }
+                ?: return@ask Answered(NonceReading.Unavailable(ReadUnavailable.UNPROVEN), null)
+            // The head can move during the read: the count is of its proof's own block.
+            Answered(NonceReading.Read(mined.count), BlockAt(mined.block, mined.time ?: chain.timeOf(mined.block)))
         }
-        if (reading is NonceReading.Read && head != null) {
-            kept?.saveNonce(network, account, reading.nonce, head.block, head.asOf)
+        if (reading is NonceReading.Read && at != null) {
+            kept?.saveNonce(network, account, reading.nonce, at.block, at.asOf)
         }
         return reading
     }
@@ -76,18 +75,13 @@ class EngineTransactionInputs internal constructor(
     override suspend fun fees(network: Network): FeeReading {
         val started = timeSource.markNow()
         while (true) {
-            val (reading, head) = ask(network, { Answered(FeeReading.Unavailable(it), null) }) { chain ->
-                val head = chain.readableHeadAt()
-                val reading = chain.feeHistory(FEE_BLOCKS, EngineJson.PERCENTILES)
-                    ?.let(EngineJson::feeQuote)
-                    ?.let(FeeReading::Quoted)
-                    ?: COLD
-                Answered(reading, head)
+            val (reading, at) = ask(network, { Answered(FeeReading.Unavailable(it), null) }) { chain ->
+                val quote = chain.feeHistory(FEE_BLOCKS, EngineJson.PERCENTILES)?.let(EngineJson::feeQuote)
+                    ?: return@ask Answered(COLD, null)
+                // The engine's history may end below the head: dated by the block it ends at.
+                Answered(FeeReading.Quoted(quote), BlockAt(quote.blockNumber, chain.timeOf(quote.blockNumber)))
             }
-            // The engine's history may be older than the head: dated only when it ends at it.
-            if (reading is FeeReading.Quoted) {
-                kept?.saveFees(network, reading.quote, head?.takeIf { it.block == reading.quote.blockNumber }?.asOf)
-            }
+            if (reading is FeeReading.Quoted) kept?.saveFees(network, reading.quote, at?.asOf)
             if (reading !== COLD) return reading
             // No room for another wait and a read the engine may hold for its own wait: no answer.
             if (started.elapsedNow() + feeRetryInterval + engineFeeWait > feeWait) return COLD
@@ -139,15 +133,16 @@ class EngineTransactionInputs internal constructor(
                 ReadUnavailable.NO_ENGINE,
             ) else chain.askVerified(dispatcher, unavailable, read)
 
-    /** A [reading], and the verified [head] it was read at (null: none could be told). */
-    private data class Answered<T>(val reading: T, val head: HeadAt?)
+    /** A [reading], and the verified block it is of (null: no answer). */
+    private data class Answered<T>(val reading: T, val at: BlockAt?)
 
-    /** A verified head: [block], produced at [asOf] (unix seconds; null when unknown). */
-    private data class HeadAt(val block: Long, val asOf: Long?)
+    /** A verified block: [block], produced at [asOf] (unix seconds; null when unknown). */
+    private data class BlockAt(val block: Long, val asOf: Long?)
 
-    /** The head reads are verified at right now, from the engine's snapshot, or null when none can be told. */
-    private fun TransactingChain.readableHeadAt(): HeadAt? = (snapshot() as? EngineSnapshot.Running)
-        ?.let { running -> running.readableHead?.let { HeadAt(it, running.headTimestamp) } }
+    /** When [block] was produced, if it is the verified head or was one recently; null when unknown. */
+    private fun TransactingChain.timeOf(block: Long): Long? = (snapshot() as? EngineSnapshot.Running)
+        ?.takeIf { it.readableHead == block }?.headTimestamp
+        ?: headTime(block)
 
     private companion object {
         /** The blocks the fee history covers: about two minutes of Sepolia. */

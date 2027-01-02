@@ -22,7 +22,7 @@ version. On Android, Punicus takes JNA's classes from the libsodium bindings'
 JNA AAR instead of the engine's jar (the two would duplicate them), and the app
 re-states the strict pin as a constraint (`android-app/build.gradle.kts`). Entry point: `io.myotis.engine.Myotis` (`isAvailable()`,
 `newEngine()`, `defaultPorts(...)`); the consumer guide is
-`docs/android-library.md` in the Myotis repository.
+`docs/guides/android-library.md` in the Myotis repository.
 
 ## Where it comes from
 
@@ -147,18 +147,22 @@ consumer developed against an unreleased engine, Myotis's
   proof carried forward by verified BALs, Myotis's docs/address-activity.md),
   labelled with the block it answers at, up to 2 below the head; its
   `matchedBeaconSlot` attests that block's state root, so a code read anchors
-  to it as to a `stateRootMatch` (`accountProofAnchor`). Myotis
-  0.1.28 (its #994 and #995) can answer an account or a storage slot from
-  Swarm instead of a peer (`verifyMethod` `swarmState`: proved on the device
-  against the block's attested state root), and on the desktop and Android
-  does so by default on Ethereum, for light-client updates, blocks and
-  transactions too. Punicus turns all of it off before a chain starts
-  (`setSwarmSettingsJson("{}")`, `MyotisHost`); an engine that refuses that is
-  not used. The adapter labels and anchors a `swarmState` answer as a
-  `stateRootMatch`, so it is ready for either choice. Whether Punicus reads
-  that way is the owner's decision, still open, and
-  `.claude/rules/data-sources.md` says so first. The address history's own
-  Swarm settings are separate (*History*). While
+  to it as to a `stateRootMatch` (`accountProofAnchor`). From
+  Myotis 0.1.28 (its #994 and #995) the engine reads Ethereum from Swarm
+  before its peers on the desktop and Android (owner's decision, 2027-01-02;
+  `.claude/rules/data-sources.md`): state, light-client updates, blocks and
+  transactions. `MyotisHost` sets it before a chain starts
+  (`setSwarmSettingsJson`). Such an answer's `verifyMethod` is `swarmState`:
+  proved on the device against the block's attested state root, and labelled
+  and anchored as a `stateRootMatch`. `latest` is then the newest block Swarm
+  holds while that is at most 45 s old (`latestMaxAgeSeconds`, set to
+  `FRESH_HEAD_MS`), the same block for every method and for the status's head, so
+  that head can be below the light client's own. The status gives only the
+  latter's slot, so `DatedHeads` dates the head: from that slot and the heads
+  dated before when the two agree, else from an account proof at it (of the
+  zero address). A kept mined
+  count is labelled with its proof's own block (`MinedCount`) and a fee quote
+  with the block its history ends at. While
   reads cannot be verified, the row shows why ("Syncing…", "Sync refused", "Not
   verified", "No light client"), with one exception: while there is no head
   to read at (not synced, asleep, a stale head, no proof peer), a balance
@@ -175,8 +179,8 @@ consumer developed against an unreleased engine, Myotis's
   amount. For a lenient draft (docs/lenient-mode.md) `EngineTransactionInputs`
   keeps each verified mined count and fee quote the same way, in
   `KeptInputsFile` (`kept-inputs.json`, another path the host passes): each
-  with the head it was read at, kept only when that head did not move during
-  the read, a fee quote dated only when its history ends at that head, and
+  with its own block, dated when that block's time is known (the proof's, or
+  that of a recent head), and
   rewritten when a count changes or a value is 25 blocks old. Why a node is
   down is written to stderr, with the engine's own log when it refused to
   start.
